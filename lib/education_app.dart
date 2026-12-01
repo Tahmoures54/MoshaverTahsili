@@ -1384,6 +1384,7 @@ class _LearningSnapshot {
     required this.weekTasks,
     required this.weekMinutes,
     required this.todayMinutes,
+    required this.activeStudyDays,
     required this.dailyMinutes,
     required this.totalCards,
     required this.dueCards,
@@ -1403,6 +1404,7 @@ class _LearningSnapshot {
   final int weekTasks;
   final int weekMinutes;
   final int todayMinutes;
+  final int activeStudyDays;
   final int dailyMinutes;
   final int totalCards;
   final int dueCards;
@@ -1550,6 +1552,7 @@ class _LearningSnapshot {
       weekTasks: weekTasks,
       weekMinutes: weekMinutes,
       todayMinutes: todayMinutes,
+      activeStudyDays: activeStudyDaysInLastWeek(tasks: store.tasks, now: now),
       dailyMinutes: storedMinutes == null
           ? _defaultDailyMinutes
           : _safeHomeMinutes(storedMinutes),
@@ -1724,9 +1727,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               _DailyGoalCard(snapshot: snapshot),
               const NoticeCard(
                 text:
-                    'زمان‌های نمایش‌داده‌شده، مجموع زمان برنامه‌های '
-                    'انجام‌شده با تاریخ تکمیل معتبر هستند؛ '
-                    'این عدد اندازه‌گیری خودکار زمان مطالعه نیست.',
+                    'دقیقه‌ها و روزهای فعال از تاریخ تکمیل کارهای ثبت‌شده '
+                    'محاسبه می‌شوند؛ این شاخص‌ها اندازه‌گیری خودکار زمان '
+                    'مطالعه یا اثبات کیفیت یادگیری نیستند.',
                 icon: Icons.timer_outlined,
               ),
               const SimorghSectionTitle(title: 'دسترسی سریع'),
@@ -1899,6 +1902,11 @@ class _StatsGrid extends StatelessWidget {
         icon: Icons.pending_actions,
         value: faNumber(snapshot.pendingTasks),
         label: 'کار باقی‌مانده',
+      ),
+      _StatCard(
+        icon: Icons.calendar_today_outlined,
+        value: faNumber(snapshot.activeStudyDays),
+        label: 'روز فعال از ۷ روز',
       ),
       _StatCard(
         icon: Icons.style_outlined,
