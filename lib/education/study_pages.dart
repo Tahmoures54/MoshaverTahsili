@@ -64,9 +64,15 @@ Map<String, double> _topicScoresBySubject({
 }) {
   final subjectByTopic = <String, String>{};
 
+  String normalize(String value) => value
+      .replaceAll('ي', 'ی')
+      .replaceAll('ك', 'ک')
+      .replaceAll(RegExp(r'\\s+'), ' ')
+      .trim();
+
   for (final card in cards) {
-    final topic = _safeLabel(card['topic'], fallback: '');
-    final subject = _safeLabel(card['subject'], fallback: '');
+    final topic = normalize(_safeLabel(card['topic'], fallback: ''));
+    final subject = normalize(_safeLabel(card['subject'], fallback: ''));
     if (topic.isNotEmpty && subject.isNotEmpty) {
       subjectByTopic[topic] = subject;
     }
@@ -76,7 +82,8 @@ Map<String, double> _topicScoresBySubject({
   final weights = <String, double>{};
 
   for (final item in evidence) {
-    final subject = subjectByTopic[item.topic] ?? item.topic;
+    final topic = normalize(item.topic);
+    final subject = subjectByTopic[topic] ?? topic;
     final weight = item.effectiveEvidence > 0 ? item.effectiveEvidence : 1.0;
     weightedTotals[subject] = (weightedTotals[subject] ?? 0) +
         item.estimate * weight;
