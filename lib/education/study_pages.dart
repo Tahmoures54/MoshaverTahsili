@@ -62,7 +62,7 @@ Map<String, double> _topicScoresBySubject({
   required List<Map<String, dynamic>> cards,
   required List<TopicMastery> evidence,
 }) {
-  final subjectByTopic = <String, String>{};
+  final subjectsByTopic = <String, Set<String>>{};
 
   String normalize(String value) => value
       .replaceAll('ي', 'ی')
@@ -74,7 +74,7 @@ Map<String, double> _topicScoresBySubject({
     final topic = normalize(_safeLabel(card['topic'], fallback: ''));
     final subject = normalize(_safeLabel(card['subject'], fallback: ''));
     if (topic.isNotEmpty && subject.isNotEmpty) {
-      subjectByTopic[topic] = subject;
+      subjectsByTopic.putIfAbsent(topic, () => <String>{}).add(subject);
     }
   }
 
@@ -83,7 +83,11 @@ Map<String, double> _topicScoresBySubject({
 
   for (final item in evidence) {
     final topic = normalize(item.topic);
-    final subject = subjectByTopic[topic] ?? topic;
+    final candidates = subjectsByTopic[topic];
+    // Conflicting topic-to-subject labels are ambiguous; do not guess.
+    final subject = candidates != null && candidates.length == 1
+        ? candidates.single
+        : topic;
     final weight = item.effectiveEvidence > 0 ? item.effectiveEvidence : 1.0;
     weightedTotals[subject] = (weightedTotals[subject] ?? 0) +
         item.estimate * weight;
