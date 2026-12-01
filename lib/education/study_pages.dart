@@ -56,6 +56,39 @@ String _formatDate(Object? value) {
   return faNumber(text);
 }
 
+/// Maps flashcard topic evidence to a task subject when the card has one.
+/// Legacy cards without a subject remain usable when topic and subject match.
+Map<String, double> _topicScoresBySubject({
+  required List<Map<String, dynamic>> cards,
+  required List<TopicMastery> evidence,
+}) {
+  final subjectByTopic = <String, String>{};
+
+  for (final card in cards) {
+    final topic = _safeLabel(card['topic'], fallback: '');
+    final subject = _safeLabel(card['subject'], fallback: '');
+    if (topic.isNotEmpty && subject.isNotEmpty) {
+      subjectByTopic[topic] = subject;
+    }
+  }
+
+  final weightedTotals = <String, double>{};
+  final weights = <String, double>{};
+
+  for (final item in evidence) {
+    final subject = subjectByTopic[item.topic] ?? item.topic;
+    final weight = item.effectiveEvidence > 0 ? item.effectiveEvidence : 1.0;
+    weightedTotals[subject] = (weightedTotals[subject] ?? 0) +
+        item.estimate * weight;
+    weights[subject] = (weights[subject] ?? 0) + weight;
+  }
+
+  return {
+    for (final entry in weightedTotals.entries)
+      entry.key: entry.value / weights[entry.key]!,
+  };
+}
+
 Future<bool> _confirmDelete(
   BuildContext context, {
   required String title,
@@ -271,9 +304,10 @@ class _PlannerPageState extends State<PlannerPage> {
 
     final now = DateTime.now();
     final topicEvidence = estimateTopicMastery(widget.store.cards, now: now);
-    final topicScores = <String, double>{
-      for (final item in topicEvidence) item.topic: item.estimate,
-    };
+    final topicScores = _topicScoresBySubject(
+      cards: widget.store.cards,
+      evidence: topicEvidence,
+    );
 
     final plan = buildAdaptivePlan(
       tasks: widget.store.tasks,
@@ -907,6 +941,7 @@ class _CardsPageState extends State<CardsPage> {
     final question = result['q']?.trim() ?? '';
     final answer = result['a']?.trim() ?? '';
     final topic = result['topic']?.trim() ?? '';
+    final subject = result['subject']?.trim() ?? '';
 
     if (question.isEmpty || answer.isEmpty) {
       showMessage(context, 'پرسش و پاسخ فلش‌کارت نباید خالی باشند.');
@@ -919,6 +954,7 @@ class _CardsPageState extends State<CardsPage> {
         'q': question,
         'a': answer,
         'topic': topic,
+        if (subject.isNotEmpty) 'subject': subject,
         'interval': 0,
         'ease': 2.5,
         'reps': 0,
@@ -1554,12 +1590,14 @@ class _CardDialogState extends State<_CardDialog> {
   final q = TextEditingController();
   final a = TextEditingController();
   final topic = TextEditingController();
+  final subject = TextEditingController();
 
   @override
   void dispose() {
     q.dispose();
     a.dispose();
     topic.dispose();
+    subject.dispose();
     super.dispose();
   }
 
@@ -1593,10 +1631,17 @@ class _CardDialogState extends State<_CardDialog> {
                     : null,
               ),
               TextFormField(
+                controller: subject,
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'نام درس (اختیاری؛ برای برنامه‌ریزی هوشمند)',
+                ),
+              ),
+              TextFormField(
                 controller: topic,
                 maxLength: 80,
                 decoration: const InputDecoration(
-                  labelText: 'مبحث (اختیاری؛ برای گزارش یادگیری)',
+                  labelText: 'مبحث یا فصل (اختیاری؛ برای گزارش یادگیری)',
                 ),
               ),
             ],
@@ -1616,6 +1661,7 @@ class _CardDialogState extends State<_CardDialog> {
               'q': q.text.trim(),
               'a': a.text.trim(),
               'topic': topic.text.trim(),
+              'subject': subject.text.trim(),
             });
           }
         },
