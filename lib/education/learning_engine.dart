@@ -961,6 +961,36 @@ LearningReport buildLearningReport({
   );
 }
 
+/// Counts distinct local calendar days with at least one completed task
+/// in the seven-day window ending today.
+///
+/// This measures recorded task-completion dates, not verified study time.
+int activeStudyDaysInLastWeek({
+  required List<Entry> tasks,
+  required DateTime now,
+}) {
+  final today = startOfDay(now);
+  final firstDay = _addCalendarDays(today, -6);
+  final activeDays = <String>{};
+
+  for (final task in tasks) {
+    if (task['done'] != true) continue;
+
+    final completedAt = _parseInstant(task['completedAt']);
+    if (completedAt == null || completedAt.isAfter(now)) continue;
+
+    final completedDay = startOfDay(completedAt.toLocal());
+
+    if (completedDay.isBefore(firstDay) || completedDay.isAfter(today)) {
+      continue;
+    }
+
+    activeDays.add(isoDay(completedDay));
+  }
+
+  return activeDays.length;
+}
+
 // ---------------------------------------------------------------------------
 // Daily suggestions
 // ---------------------------------------------------------------------------
