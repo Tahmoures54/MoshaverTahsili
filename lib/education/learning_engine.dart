@@ -456,6 +456,7 @@ AdaptivePlan buildAdaptivePlan({
   int dailyMinutes = 120,
   int horizonDays = 14,
   Set<int> restWeekdays = const {},
+  Map<String, double> topicMastery = const {},
 }) {
   final start = startOfDay(today);
   final cap = dailyMinutes.clamp(15, 240).toInt();
@@ -483,10 +484,28 @@ AdaptivePlan buildAdaptivePlan({
   double priority(Entry task) {
     final subject = _subjectOf(task['subject']);
     final recordedAverage = mastery[subject];
+    final rawRecall = topicMastery[subject];
+    final recordedRecall = rawRecall != null &&
+            rawRecall.isFinite &&
+            rawRecall >= 0 &&
+            rawRecall <= 1
+        ? rawRecall
+        : null;
 
-    final practiceWeight = recordedAverage == null
-        ? 50.0
+    // Exam results and flashcard retrieval are complementary signals.
+    // Invalid/missing evidence is ignored rather than interpreted as failure.
+    final examWeakness = recordedAverage == null
+        ? null
         : 100.0 - recordedAverage;
+    final recallWeakness = recordedRecall == null
+        ? null
+        : 100.0 * (1.0 - recordedRecall);
+    final practiceWeight = switch ((examWeakness, recallWeakness)) {
+      (final exam?, final recall?) => exam * 0.6 + recall * 0.4,
+      (final exam?, null) => exam,
+      (null, final recall?) => recall,
+      (null, null) => 50.0,
+    };
 
     final days = nearestDeadline[subject];
     final urgency = days == null ? 0 : (30 - days).clamp(0, 30).toInt() * 2;
