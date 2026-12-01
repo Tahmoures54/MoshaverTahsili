@@ -67,7 +67,7 @@ Map<String, double> _topicScoresBySubject({
   String normalize(String value) => value
       .replaceAll('ي', 'ی')
       .replaceAll('ك', 'ک')
-      .replaceAll(RegExp(r'\\s+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 
   for (final card in cards) {
