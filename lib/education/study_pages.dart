@@ -56,6 +56,50 @@ String _formatDate(Object? value) {
   return faNumber(text);
 }
 
+/// Maps flashcard topic evidence to a task subject when the card has one.
+/// Legacy cards without a subject remain usable when topic and subject match.
+Map<String, double> _topicScoresBySubject({
+  required List<Map<String, dynamic>> cards,
+  required List<TopicMastery> evidence,
+}) {
+  final subjectsByTopic = <String, Set<String>>{};
+
+  String normalize(String value) => value
+      .replaceAll('ي', 'ی')
+      .replaceAll('ك', 'ک')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  for (final card in cards) {
+    final topic = normalize(_safeLabel(card['topic'], fallback: ''));
+    final subject = normalize(_safeLabel(card['subject'], fallback: ''));
+    if (topic.isNotEmpty && subject.isNotEmpty) {
+      subjectsByTopic.putIfAbsent(topic, () => <String>{}).add(subject);
+    }
+  }
+
+  final weightedTotals = <String, double>{};
+  final weights = <String, double>{};
+
+  for (final item in evidence) {
+    final topic = normalize(item.topic);
+    final candidates = subjectsByTopic[topic];
+    // Conflicting topic-to-subject labels are ambiguous; do not guess.
+    final subject = candidates != null && candidates.length == 1
+        ? candidates.single
+        : topic;
+    final weight = item.effectiveEvidence > 0 ? item.effectiveEvidence : 1.0;
+    weightedTotals[subject] =
+        (weightedTotals[subject] ?? 0) + item.estimate * weight;
+    weights[subject] = (weights[subject] ?? 0) + weight;
+  }
+
+  return {
+    for (final entry in weightedTotals.entries)
+      entry.key: entry.value / weights[entry.key]!,
+  };
+}
+
 Future<bool> _confirmDelete(
   BuildContext context, {
   required String title,
@@ -269,13 +313,21 @@ class _PlannerPageState extends State<PlannerPage> {
   Future<void> smartPlan() async {
     if (saving) return;
 
+    final now = DateTime.now();
+    final topicEvidence = estimateTopicMastery(widget.store.cards, now: now);
+    final topicScores = _topicScoresBySubject(
+      cards: widget.store.cards,
+      evidence: topicEvidence,
+    );
+
     final plan = buildAdaptivePlan(
       tasks: widget.store.tasks,
       exams: widget.store.exams,
       deadlines: widget.store.deadlines,
-      today: DateTime.now(),
+      today: now,
       dailyMinutes: dailyMinutes,
       restWeekdays: const {DateTime.friday},
+      topicMastery: topicScores,
     );
 
     if (!mounted) return;
@@ -310,6 +362,10 @@ class _PlannerPageState extends State<PlannerPage> {
 
     final pending = tasks.length - completed;
     final tasksError = widget.store.dataError('edu.tasks');
+    final topicEvidence = estimateTopicMastery(
+      widget.store.cards,
+      now: DateTime.now(),
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -332,6 +388,50 @@ class _PlannerPageState extends State<PlannerPage> {
             icon: Icons.timer_outlined,
           ),
           if (tasksError != null) NoticeCard(text: tasksError, warning: true),
+          if (topicEvidence.isNotEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.insights_outlined),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'مباحث نیازمند مرور',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'این برآورد فقط از پاسخ‌های ثبت‌شده در فلش‌کارت‌هاست؛ '
+                      'به‌تنهایی اثبات‌کننده تسلط درسی نیست.',
+                      style: TextStyle(fontSize: 12, height: 1.6),
+                    ),
+                    const SizedBox(height: 8),
+                    for (final item in topicEvidence.take(3))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(item.topic)),
+                            Text(
+                              '${faNumber((item.estimate * 100).round())}٪ · '
+                              '${item.confidence}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -369,8 +469,9 @@ class _PlannerPageState extends State<PlannerPage> {
                   const SizedBox(height: 8),
                   const Text(
                     'جمعه‌ها روز استراحت است. برنامه با توجه به '
-                    'نمره‌های ثبت‌شده، امتحان‌های پیش‌رو و موعد کارها '
-                    'پیشنهاد می‌شود. پیش از اعمال، تغییرها را بررسی می‌کنی.',
+                    'نمره‌های ثبت‌شده، شواهد مرور فلش‌کارت، امتحان‌های '
+                    'پیش‌رو و موعد کارها پیشنهاد می‌شود. '
+                    'پیش از اعمال، تغییرها را بررسی می‌کنی.',
                     style: TextStyle(fontSize: 12.5, height: 1.7),
                   ),
                 ],
@@ -851,6 +952,7 @@ class _CardsPageState extends State<CardsPage> {
     final question = result['q']?.trim() ?? '';
     final answer = result['a']?.trim() ?? '';
     final topic = result['topic']?.trim() ?? '';
+    final subject = result['subject']?.trim() ?? '';
 
     if (question.isEmpty || answer.isEmpty) {
       showMessage(context, 'پرسش و پاسخ فلش‌کارت نباید خالی باشند.');
@@ -863,6 +965,7 @@ class _CardsPageState extends State<CardsPage> {
         'q': question,
         'a': answer,
         'topic': topic,
+        if (subject.isNotEmpty) 'subject': subject,
         'interval': 0,
         'ease': 2.5,
         'reps': 0,
@@ -1498,12 +1601,14 @@ class _CardDialogState extends State<_CardDialog> {
   final q = TextEditingController();
   final a = TextEditingController();
   final topic = TextEditingController();
+  final subject = TextEditingController();
 
   @override
   void dispose() {
     q.dispose();
     a.dispose();
     topic.dispose();
+    subject.dispose();
     super.dispose();
   }
 
@@ -1537,10 +1642,17 @@ class _CardDialogState extends State<_CardDialog> {
                     : null,
               ),
               TextFormField(
+                controller: subject,
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'نام درس (اختیاری؛ برای برنامه‌ریزی هوشمند)',
+                ),
+              ),
+              TextFormField(
                 controller: topic,
                 maxLength: 80,
                 decoration: const InputDecoration(
-                  labelText: 'مبحث (اختیاری؛ برای گزارش یادگیری)',
+                  labelText: 'مبحث یا فصل (اختیاری؛ برای گزارش یادگیری)',
                 ),
               ),
             ],
@@ -1560,6 +1672,7 @@ class _CardDialogState extends State<_CardDialog> {
               'q': q.text.trim(),
               'a': a.text.trim(),
               'topic': topic.text.trim(),
+              'subject': subject.text.trim(),
             });
           }
         },
