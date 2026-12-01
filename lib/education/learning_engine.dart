@@ -485,7 +485,8 @@ AdaptivePlan buildAdaptivePlan({
     final subject = _subjectOf(task['subject']);
     final recordedAverage = mastery[subject];
     final rawRecall = topicMastery[subject];
-    final recordedRecall = rawRecall != null &&
+    final recordedRecall =
+        rawRecall != null &&
             rawRecall.isFinite &&
             rawRecall >= 0 &&
             rawRecall <= 1

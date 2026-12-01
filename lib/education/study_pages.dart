@@ -89,8 +89,8 @@ Map<String, double> _topicScoresBySubject({
         ? candidates.single
         : topic;
     final weight = item.effectiveEvidence > 0 ? item.effectiveEvidence : 1.0;
-    weightedTotals[subject] = (weightedTotals[subject] ?? 0) +
-        item.estimate * weight;
+    weightedTotals[subject] =
+        (weightedTotals[subject] ?? 0) + item.estimate * weight;
     weights[subject] = (weights[subject] ?? 0) + weight;
   }
 

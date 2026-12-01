@@ -207,21 +207,24 @@ void main() {
       expect(plan.assignments['strong-topic'], '2026-11-19');
     });
 
-    test('invalid flashcard mastery is ignored instead of treated as failure', () {
-      final plan = buildAdaptivePlan(
-        tasks: [
-          task('a', subject: 'ریاضی', minutes: 120),
-          task('b', subject: 'ادبیات', minutes: 120),
-        ],
-        exams: const [],
-        deadlines: const [],
-        today: today,
-        dailyMinutes: 120,
-        topicMastery: const {'ریاضی': double.nan, 'ادبیات': 1.5},
-      );
-      expect(plan.assignments['a'], '2026-11-18');
-      expect(plan.assignments['b'], '2026-11-19');
-    });
+    test(
+      'invalid flashcard mastery is ignored instead of treated as failure',
+      () {
+        final plan = buildAdaptivePlan(
+          tasks: [
+            task('a', subject: 'ریاضی', minutes: 120),
+            task('b', subject: 'ادبیات', minutes: 120),
+          ],
+          exams: const [],
+          deadlines: const [],
+          today: today,
+          dailyMinutes: 120,
+          topicMastery: const {'ریاضی': double.nan, 'ادبیات': 1.5},
+        );
+        expect(plan.assignments['a'], '2026-11-18');
+        expect(plan.assignments['b'], '2026-11-19');
+      },
+    );
 
     test('a near exam raises the priority of its subject', () {
       final plan = buildAdaptivePlan(
