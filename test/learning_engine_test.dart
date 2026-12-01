@@ -363,6 +363,41 @@ void main() {
     });
   });
 
+  group('weekly study consistency', () {
+    final now = DateTime(2026, 11, 18, 12);
+
+    test('counts distinct completed-task days in the seven-day window', () {
+      final count = activeStudyDaysInLastWeek(
+        now: now,
+        tasks: [
+          {'done': true, 'completedAt': '2026-11-18T09:00:00'},
+          {'done': true, 'completedAt': '2026-11-18T10:00:00'},
+          {'done': true, 'completedAt': '2026-11-17T10:00:00'},
+          {'done': true, 'completedAt': '2026-11-12T10:00:00'},
+          {'done': true, 'completedAt': '2026-11-11T10:00:00'},
+          {'done': true, 'completedAt': '2026-11-19T10:00:00'},
+          {'done': false, 'completedAt': '2026-11-16T10:00:00'},
+          {'done': true, 'completedAt': 'not-a-date'},
+        ],
+      );
+
+      expect(count, 3);
+    });
+
+    test('returns zero when no completed task has a valid date', () {
+      expect(
+        activeStudyDaysInLastWeek(
+          now: now,
+          tasks: [
+            {'done': false, 'completedAt': '2026-11-18T10:00:00'},
+            {'done': true, 'completedAt': 'invalid'},
+          ],
+        ),
+        0,
+      );
+    });
+  });
+
   group('daily suggestions', () {
     test(
       'lists overdue work, weak subjects and near deadlines without guarantees',
