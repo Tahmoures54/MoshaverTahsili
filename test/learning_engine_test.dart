@@ -325,6 +325,16 @@ void main() {
       expect(result.answeredCount, 0);
     });
 
+    test('returns an empty result for an empty question bank', () {
+      final result = scoreQuiz(questions: const [], answers: const {});
+
+      expect(result.questionCount, 0);
+      expect(result.answeredCount, 0);
+      expect(result.correctCount, 0);
+      expect(result.percentage, isNull);
+      expect(result.topicAccuracy, isEmpty);
+    });
+
     test('rejects duplicate IDs, invalid options and out-of-range answers', () {
       expect(
         () => scoreQuiz(
