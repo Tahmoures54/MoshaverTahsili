@@ -269,13 +269,20 @@ class _PlannerPageState extends State<PlannerPage> {
   Future<void> smartPlan() async {
     if (saving) return;
 
+    final now = DateTime.now();
+    final topicEvidence = estimateTopicMastery(widget.store.cards, now: now);
+    final topicScores = <String, double>{
+      for (final item in topicEvidence) item.topic: item.estimate,
+    };
+
     final plan = buildAdaptivePlan(
       tasks: widget.store.tasks,
       exams: widget.store.exams,
       deadlines: widget.store.deadlines,
-      today: DateTime.now(),
+      today: now,
       dailyMinutes: dailyMinutes,
       restWeekdays: const {DateTime.friday},
+      topicMastery: topicScores,
     );
 
     if (!mounted) return;
@@ -310,6 +317,10 @@ class _PlannerPageState extends State<PlannerPage> {
 
     final pending = tasks.length - completed;
     final tasksError = widget.store.dataError('edu.tasks');
+    final topicEvidence = estimateTopicMastery(
+      widget.store.cards,
+      now: DateTime.now(),
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -332,6 +343,50 @@ class _PlannerPageState extends State<PlannerPage> {
             icon: Icons.timer_outlined,
           ),
           if (tasksError != null) NoticeCard(text: tasksError, warning: true),
+          if (topicEvidence.isNotEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.insights_outlined),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'مباحث نیازمند مرور',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'این برآورد فقط از پاسخ‌های ثبت‌شده در فلش‌کارت‌هاست؛ '
+                      'به‌تنهایی اثبات‌کننده تسلط درسی نیست.',
+                      style: TextStyle(fontSize: 12, height: 1.6),
+                    ),
+                    const SizedBox(height: 8),
+                    for (final item in topicEvidence.take(3))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(item.topic)),
+                            Text(
+                              '${faNumber((item.estimate * 100).round())}٪ · '
+                              '${item.confidence}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -369,8 +424,9 @@ class _PlannerPageState extends State<PlannerPage> {
                   const SizedBox(height: 8),
                   const Text(
                     'جمعه‌ها روز استراحت است. برنامه با توجه به '
-                    'نمره‌های ثبت‌شده، امتحان‌های پیش‌رو و موعد کارها '
-                    'پیشنهاد می‌شود. پیش از اعمال، تغییرها را بررسی می‌کنی.',
+                    'نمره‌های ثبت‌شده، شواهد مرور فلش‌کارت، امتحان‌های '
+                    'پیش‌رو و موعد کارها پیشنهاد می‌شود. '
+                    'پیش از اعمال، تغییرها را بررسی می‌کنی.',
                     style: TextStyle(fontSize: 12.5, height: 1.7),
                   ),
                 ],
