@@ -629,6 +629,103 @@ AdaptivePlan buildAdaptivePlan({
 }
 
 // ---------------------------------------------------------------------------
+// Offline assessment engine
+// ---------------------------------------------------------------------------
+
+class QuizResult {
+  const QuizResult({
+    required this.questionCount,
+    required this.answeredCount,
+    required this.correctCount,
+    required this.topicAccuracy,
+    required this.missedQuestionIds,
+  });
+
+  final int questionCount;
+  final int answeredCount;
+  final int correctCount;
+  final Map<String, double> topicAccuracy;
+  final List<String> missedQuestionIds;
+
+  double? get percentage =>
+      answeredCount == 0 ? null : correctCount / answeredCount * 100;
+}
+
+/// Scores a locally authored multiple-choice assessment.
+///
+/// Each question must contain a unique non-empty `id`, a non-empty `options`
+/// list, an integer `correctIndex` within that list, and an optional `topic`.
+/// Answers map question IDs to selected option indices. Missing answers are
+/// counted as unanswered, never as incorrect. Invalid question records are
+/// rejected so malformed content cannot silently distort a learner's result.
+QuizResult scoreQuiz({
+  required List<Entry> questions,
+  required Map<String, int> answers,
+}) {
+  final ids = <String>{};
+  final topicCorrect = <String, int>{};
+  final topicAnswered = <String, int>{};
+  final missed = <String>[];
+  var answered = 0;
+  var correct = 0;
+
+  for (final question in questions) {
+    final id = question['id']?.toString().trim() ?? '';
+    final options = question['options'];
+    final correctIndex = question['correctIndex'];
+
+    if (id.isEmpty || !ids.add(id)) {
+      throw ArgumentError('Quiz question IDs must be unique and non-empty.');
+    }
+    if (options is! List || options.length < 2 || options.length > 8) {
+      throw ArgumentError('Each quiz question must have 2 to 8 options.');
+    }
+    if (correctIndex is! int ||
+        correctIndex < 0 ||
+        correctIndex >= options.length) {
+      throw ArgumentError('Quiz question has an invalid correctIndex.');
+    }
+    if (options.any((option) => option is! String || option.trim().isEmpty)) {
+      throw ArgumentError('Quiz options must be non-empty text.');
+    }
+
+    final selected = answers[id];
+    if (selected == null) continue;
+    if (selected < 0 || selected >= options.length) {
+      throw ArgumentError('An answer index is outside its question options.');
+    }
+
+    answered++;
+    final topic = _subjectOf(question['topic']);
+    if (topic.isNotEmpty) {
+      topicAnswered[topic] = (topicAnswered[topic] ?? 0) + 1;
+    }
+
+    if (selected == correctIndex) {
+      correct++;
+      if (topic.isNotEmpty) {
+        topicCorrect[topic] = (topicCorrect[topic] ?? 0) + 1;
+      }
+    } else {
+      missed.add(id);
+    }
+  }
+
+  final accuracy = <String, double>{
+    for (final topic in topicAnswered.keys)
+      topic: (topicCorrect[topic] ?? 0) / topicAnswered[topic]!,
+  };
+
+  return QuizResult(
+    questionCount: questions.length,
+    answeredCount: answered,
+    correctCount: correct,
+    topicAccuracy: Map<String, double>.unmodifiable(accuracy),
+    missedQuestionIds: List<String>.unmodifiable(missed),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Analytics
 // ---------------------------------------------------------------------------
 

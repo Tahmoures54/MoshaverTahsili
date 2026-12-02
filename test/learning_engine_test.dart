@@ -269,6 +269,97 @@ void main() {
     });
   });
 
+  group('offline assessment engine', () {
+    final questions = <Map<String, dynamic>>[
+      {
+        'id': 'q1',
+        'topic': 'معادله',
+        'options': ['الف', 'ب', 'ج'],
+        'correctIndex': 1,
+      },
+      {
+        'id': 'q2',
+        'topic': 'معادله',
+        'options': ['الف', 'ب'],
+        'correctIndex': 0,
+      },
+      {
+        'id': 'q3',
+        'topic': 'هندسه',
+        'options': ['الف', 'ب'],
+        'correctIndex': 1,
+      },
+    ];
+
+    test('scores answers and calculates topic-level accuracy', () {
+      final result = scoreQuiz(
+        questions: questions,
+        answers: const {'q1': 1, 'q2': 1, 'q3': 1},
+      );
+
+      expect(result.questionCount, 3);
+      expect(result.answeredCount, 3);
+      expect(result.correctCount, 2);
+      expect(result.percentage, closeTo(66.6667, 0.001));
+      expect(result.topicAccuracy['معادله'], 0.5);
+      expect(result.topicAccuracy['هندسه'], 1.0);
+      expect(result.missedQuestionIds, ['q2']);
+    });
+
+    test('unanswered questions are not counted as wrong', () {
+      final result = scoreQuiz(questions: questions, answers: const {'q3': 1});
+
+      expect(result.answeredCount, 1);
+      expect(result.correctCount, 1);
+      expect(result.percentage, 100);
+      expect(result.missedQuestionIds, isEmpty);
+      expect(result.topicAccuracy.keys, ['هندسه']);
+    });
+
+    test('empty answers have no fabricated percentage', () {
+      final result = scoreQuiz(questions: questions, answers: const {});
+      expect(result.percentage, isNull);
+      expect(result.answeredCount, 0);
+    });
+
+    test('returns an empty result for an empty question bank', () {
+      final result = scoreQuiz(questions: const [], answers: const {});
+
+      expect(result.questionCount, 0);
+      expect(result.answeredCount, 0);
+      expect(result.correctCount, 0);
+      expect(result.percentage, isNull);
+      expect(result.topicAccuracy, isEmpty);
+    });
+
+    test('rejects duplicate IDs, invalid options and out-of-range answers', () {
+      expect(
+        () => scoreQuiz(
+          questions: [questions.first, questions.first],
+          answers: const {},
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => scoreQuiz(
+          questions: [
+            {
+              'id': 'bad',
+              'options': ['تنها'],
+              'correctIndex': 0,
+            },
+          ],
+          answers: const {},
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => scoreQuiz(questions: questions, answers: const {'q1': 8}),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('analytics', () {
     final now = DateTime(2026, 11, 18, 12);
 
