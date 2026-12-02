@@ -66,7 +66,9 @@ class AssessmentQuestion {
       options.add(option.trim());
     }
     final correctIndex = value['correctIndex'];
-    if (correctIndex is! int || correctIndex < 0 || correctIndex >= options.length) {
+    if (correctIndex is! int ||
+        correctIndex < 0 ||
+        correctIndex >= options.length) {
       throw const FormatException('پاسخ صحیح سؤال معتبر نیست.');
     }
 
@@ -76,7 +78,9 @@ class AssessmentQuestion {
     }
     final tags = <String>[];
     for (final tag in (rawTags as List? ?? const [])) {
-      if (tag is! String || tag.trim().isEmpty || tag.length > maxMetadataLength) {
+      if (tag is! String ||
+          tag.trim().isEmpty ||
+          tag.length > maxMetadataLength) {
         throw const FormatException('یکی از برچسب‌های سؤال معتبر نیست.');
       }
       final normalized = tag.trim();

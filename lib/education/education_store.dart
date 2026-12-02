@@ -1465,9 +1465,9 @@ class EducationStore extends ChangeNotifier {
   /// Validated local question bank. Questions are included in encrypted
   /// workspace storage and user-controlled backups, never in the AI wallet.
   List<AssessmentQuestion> get assessmentQuestions {
-    return readList('edu.question.bank')
-        .map(AssessmentQuestion.fromMap)
-        .toList(growable: false);
+    return readList(
+      'edu.question.bank',
+    ).map(AssessmentQuestion.fromMap).toList(growable: false);
   }
 
   Future<void> saveAssessmentQuestion(AssessmentQuestion question) {

@@ -38,10 +38,7 @@ void main() {
     expect(item.correctIndex, 1);
     expect(() => item.options.add('۶'), throwsUnsupportedError);
     expect(
-      () => AssessmentQuestion.fromMap({
-        ...item.toMap(),
-        'correctIndex': 9,
-      }),
+      () => AssessmentQuestion.fromMap({...item.toMap(), 'correctIndex': 9}),
       throwsFormatException,
     );
     expect(
@@ -76,46 +73,56 @@ void main() {
     expect(reopened.assessmentAttempts.single['percentage'], 100);
   });
 
-  test('updates a question by ID and removes it without touching wallet', () async {
-    final store = await EducationStore.open();
-    await store.saveAssessmentQuestion(question());
-    await store.saveAssessmentQuestion(question(prompt: '۲ + ۲ چند می‌شود؟'));
+  test(
+    'updates a question by ID and removes it without touching wallet',
+    () async {
+      final store = await EducationStore.open();
+      await store.saveAssessmentQuestion(question());
+      await store.saveAssessmentQuestion(question(prompt: '۲ + ۲ چند می‌شود؟'));
 
-    expect(store.assessmentQuestions, hasLength(1));
-    expect(store.assessmentQuestions.single.prompt, '۲ + ۲ چند می‌شود؟');
+      expect(store.assessmentQuestions, hasLength(1));
+      expect(store.assessmentQuestions.single.prompt, '۲ + ۲ چند می‌شود؟');
 
-    final creditsBefore = store.credits;
-    await store.deleteAssessmentQuestion('math-q1');
-    expect(store.assessmentQuestions, isEmpty);
-    expect(store.credits, creditsBefore);
-  });
+      final creditsBefore = store.credits;
+      await store.deleteAssessmentQuestion('math-q1');
+      expect(store.assessmentQuestions, isEmpty);
+      expect(store.credits, creditsBefore);
+    },
+  );
 
-  test('question bank and attempts survive backup round-trip, wallet does not', () async {
-    final source = await EducationStore.open();
-    await source.saveAssessmentQuestion(question());
-    await source.saveAssessmentAttempt({
-      'id': 'attempt-backup',
-      'createdAt': '2026-12-02T08:10:00Z',
-      'grade': 'چهارم',
-      'subject': 'ریاضی',
-      'questionIds': ['math-q1'],
-      'answers': {'math-q1': 0},
-      'percentage': 0,
-    });
-    final backup = await source.exportBackup();
+  test(
+    'question bank and attempts survive backup round-trip, wallet does not',
+    () async {
+      final source = await EducationStore.open();
+      await source.saveAssessmentQuestion(question());
+      await source.saveAssessmentAttempt({
+        'id': 'attempt-backup',
+        'createdAt': '2026-12-02T08:10:00Z',
+        'grade': 'چهارم',
+        'subject': 'ریاضی',
+        'questionIds': ['math-q1'],
+        'answers': {'math-q1': 0},
+        'percentage': 0,
+      });
+      final backup = await source.exportBackup();
 
-    final destination = await EducationStore.open();
-    await destination.importBackup(backup);
+      final destination = await EducationStore.open();
+      await destination.importBackup(backup);
 
-    expect(destination.assessmentQuestions.single.id, 'math-q1');
-    expect(destination.assessmentAttempts.single['id'], 'attempt-backup');
-    expect(destination.credits, 5);
-  });
+      expect(destination.assessmentQuestions.single.id, 'math-q1');
+      expect(destination.assessmentAttempts.single['id'], 'attempt-backup');
+      expect(destination.credits, 5);
+    },
+  );
 
   test('backup validation rejects malformed assessment questions', () {
-    final raw = '{"app":"simorgh","format":1,"data":{"edu.question.bank":['
+    final raw =
+        '{"app":"simorgh","format":1,"data":{"edu.question.bank":['
         '{"id":"bad","subject":"ریاضی","prompt":"سؤال",'
         '"options":["الف"],"correctIndex":0}]}}';
-    expect(() => WorkspaceBackup.decode(raw), throwsA(isA<BackupFormatException>()));
+    expect(
+      () => WorkspaceBackup.decode(raw),
+      throwsA(isA<BackupFormatException>()),
+    );
   });
 }

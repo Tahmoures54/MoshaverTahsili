@@ -1530,7 +1530,9 @@ class WorkspaceBackup {
             (questionIds is! List ||
                 questionIds.length > maxItemsPerKey ||
                 questionIds.any((id) => id is! String || id.trim().isEmpty))) {
-          throw const BackupFormatException('فهرست سؤال‌های نتیجه آزمون معتبر نیست.');
+          throw const BackupFormatException(
+            'فهرست سؤال‌های نتیجه آزمون معتبر نیست.',
+          );
         }
         final answers = item['answers'];
         if (answers != null &&
@@ -1538,7 +1540,9 @@ class WorkspaceBackup {
                 answers.entries.any(
                   (entry) => entry.key is! String || entry.value is! int,
                 ))) {
-          throw const BackupFormatException('پاسخ‌های ثبت‌شده آزمون معتبر نیستند.');
+          throw const BackupFormatException(
+            'پاسخ‌های ثبت‌شده آزمون معتبر نیستند.',
+          );
         }
         break;
 
