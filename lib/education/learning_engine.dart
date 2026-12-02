@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'assessment_question.dart';
+
 /// Pure learning logic: a bounded SM-2 variant, an adaptive study planner,
 /// local analytics, daily suggestions and the backup file format.
 ///
@@ -1270,6 +1272,8 @@ class WorkspaceBackup {
     'edu.teaching.sessions',
     'edu.reports',
     'edu.deadlines',
+    'edu.question.bank',
+    'edu.assessment.attempts',
   };
 
   static Set<String> get allowedKeys => {...objectKeys, ...listKeys};
@@ -1507,6 +1511,39 @@ class WorkspaceBackup {
         checkText('subject');
         checkText('date');
         checkText('createdAt');
+        break;
+      case 'edu.question.bank':
+        try {
+          AssessmentQuestion.fromMap(Map<String, dynamic>.from(item));
+        } on FormatException catch (error) {
+          throw BackupFormatException(error.message);
+        }
+        break;
+
+      case 'edu.assessment.attempts':
+        checkText('createdAt');
+        checkText('grade');
+        checkText('subject');
+        checkNumber('percentage');
+        final questionIds = item['questionIds'];
+        if (questionIds != null &&
+            (questionIds is! List ||
+                questionIds.length > maxItemsPerKey ||
+                questionIds.any((id) => id is! String || id.trim().isEmpty))) {
+          throw const BackupFormatException(
+            'فهرست سؤال‌های نتیجه آزمون معتبر نیست.',
+          );
+        }
+        final answers = item['answers'];
+        if (answers != null &&
+            (answers is! Map ||
+                answers.entries.any(
+                  (entry) => entry.key is! String || entry.value is! int,
+                ))) {
+          throw const BackupFormatException(
+            'پاسخ‌های ثبت‌شده آزمون معتبر نیستند.',
+          );
+        }
         break;
 
       default:
