@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'assessment_question.dart';
 import 'learning_engine.dart';
 
 abstract interface class SecureLocalCipher {
@@ -131,6 +132,8 @@ class EducationStore extends ChangeNotifier {
     'edu.reports',
     'edu.career.draft',
     'edu.deadlines',
+    'edu.question.bank',
+    'edu.assessment.attempts',
   ];
 
   final Map<String, String> _secureData = {};
@@ -1457,6 +1460,55 @@ class EducationStore extends ChangeNotifier {
       'edu.cards',
       (all) => all.where((item) => item['id'] != id).toList(),
     );
+  }
+
+  /// Validated local question bank. Questions are included in encrypted
+  /// workspace storage and user-controlled backups, never in the AI wallet.
+  List<AssessmentQuestion> get assessmentQuestions {
+    return readList('edu.question.bank')
+        .map(AssessmentQuestion.fromMap)
+        .toList(growable: false);
+  }
+
+  Future<void> saveAssessmentQuestion(AssessmentQuestion question) {
+    final snapshot = question.toMap();
+    return _mutateList('edu.question.bank', (all) {
+      final index = all.indexWhere((item) => item['id'] == snapshot['id']);
+      if (index >= 0) {
+        all[index] = snapshot;
+      } else {
+        all.insert(0, snapshot);
+      }
+      return all;
+    });
+  }
+
+  Future<void> deleteAssessmentQuestion(String id) {
+    return _mutateList(
+      'edu.question.bank',
+      (all) => all.where((item) => item['id'] != id).toList(),
+    );
+  }
+
+  List<Map<String, dynamic>> get assessmentAttempts {
+    return readList('edu.assessment.attempts');
+  }
+
+  Future<void> saveAssessmentAttempt(Map<String, dynamic> attempt) {
+    final snapshot = _detachedMap(attempt);
+    final id = snapshot['id'];
+    if (id is! String || id.trim().isEmpty || id.length > 160) {
+      throw const LocalDataException('شناسه نتیجه آزمون معتبر نیست.');
+    }
+    return _mutateList('edu.assessment.attempts', (all) {
+      final index = all.indexWhere((item) => item['id'] == id);
+      if (index >= 0) {
+        all[index] = snapshot;
+      } else {
+        all.insert(0, snapshot);
+      }
+      return all.length <= 500 ? all : all.sublist(0, 500);
+    });
   }
 
   List<Map<String, dynamic>> get teachingSessions {
