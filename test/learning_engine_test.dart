@@ -307,10 +307,7 @@ void main() {
     });
 
     test('unanswered questions are not counted as wrong', () {
-      final result = scoreQuiz(
-        questions: questions,
-        answers: const {'q3': 1},
-      );
+      final result = scoreQuiz(questions: questions, answers: const {'q3': 1});
 
       expect(result.answeredCount, 1);
       expect(result.correctCount, 1);
@@ -346,17 +343,18 @@ void main() {
       expect(
         () => scoreQuiz(
           questions: [
-            {'id': 'bad', 'options': ['تنها'], 'correctIndex': 0},
+            {
+              'id': 'bad',
+              'options': ['تنها'],
+              'correctIndex': 0,
+            },
           ],
           answers: const {},
         ),
         throwsArgumentError,
       );
       expect(
-        () => scoreQuiz(
-          questions: questions,
-          answers: const {'q1': 8},
-        ),
+        () => scoreQuiz(questions: questions, answers: const {'q1': 8}),
         throwsArgumentError,
       );
     });
