@@ -23,6 +23,7 @@ class OfflineQuizPage extends StatefulWidget {
 
 class _OfflineQuizPageState extends State<OfflineQuizPage> {
   String _subject = '';
+  String _grade = '';
   List<AssessmentQuestion>? _quiz;
   final Map<String, int> _answers = {};
   QuizResult? _result;
@@ -30,7 +31,8 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
 
   List<AssessmentQuestion> get _filtered {
     final values = widget.store.assessmentQuestions
-        .where((q) => _subject.isEmpty || q.subject == _subject)
+        .where((q) => (_subject.isEmpty || q.subject == _subject) &&
+            (_grade.isEmpty || q.grade == _grade))
         .toList()
       ..sort((a, b) {
         final subject = a.subject.compareTo(b.subject);
@@ -41,9 +43,13 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
     return values;
   }
 
+  List<String> get _grades =>
+      widget.store.assessmentQuestions.map((q) => q.grade).where((v) => v.isNotEmpty).toSet().toList()..sort();
+
   List<String> get _subjects =>
-      widget.store.assessmentQuestions.map((q) => q.subject).toSet().toList()
-        ..sort();
+      widget.store.assessmentQuestions
+          .where((q) => _grade.isEmpty || q.grade == _grade)
+          .map((q) => q.subject).toSet().toList()..sort();
 
   Future<void> _addQuestion() async {
     if (_saving || _quiz != null) return;
@@ -56,7 +62,10 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
     try {
       await widget.store.saveAssessmentQuestion(question);
       if (mounted) {
-        setState(() => _subject = question.subject);
+        setState(() {
+          _grade = question.grade;
+          _subject = question.subject;
+        });
         showMessage(context, 'سؤال به بانک آفلاین اضافه شد.');
       }
     } on Object catch (error) {
@@ -69,6 +78,10 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
   void _start() {
     if (_saving || _quiz != null) return;
     final available = _filtered;
+    if (_subject.isEmpty) {
+      showMessage(context, 'ابتدا درس موردنظر را انتخاب کن.');
+      return;
+    }
     if (available.isEmpty) return;
     setState(() {
       _quiz = available.take(10).toList(growable: false);
@@ -199,6 +212,24 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                               faNumber(questions.length) + ' سؤال در فیلتر فعلی'),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
+                            key: const Key('quiz_grade_filter'),
+                            value: _grade,
+                            decoration: const InputDecoration(
+                              labelText: 'پایه تحصیلی',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              const DropdownMenuItem(value: '', child: Text('همه پایه‌ها')),
+                              for (final grade in _grades)
+                                DropdownMenuItem(value: grade, child: Text(grade)),
+                            ],
+                            onChanged: (value) => setState(() {
+                              _grade = value ?? '';
+                              if (!_subjects.contains(_subject)) _subject = '';
+                            }),
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
                             key: const Key('quiz_subject_filter'),
                             value: _subject,
                             decoration: const InputDecoration(
@@ -215,7 +246,7 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             key: const Key('start_quiz_button'),
-                            onPressed: questions.isEmpty || _saving ? null : _start,
+                            onPressed: questions.isEmpty || _saving || _subject.isEmpty ? null : _start,
                             icon: const Icon(Icons.play_arrow),
                             label: Text('شروع آزمون (' +
                                 faNumber(questions.length < 10 ? questions.length : 10) +
@@ -571,8 +602,12 @@ class _QuestionEditorDialogState extends State<_QuestionEditorDialog> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextFormField(controller: _grade,
-                        decoration: const InputDecoration(labelText: 'پایه تحصیلی (اختیاری)')),
+                    TextFormField(
+                      key: const Key('question_grade'),
+                      controller: _grade,
+                      decoration: const InputDecoration(labelText: 'پایه تحصیلی'),
+                      validator: _required,
+                    ),
                     TextFormField(
                       key: const Key('question_subject'),
                       controller: _subject,
