@@ -41,10 +41,10 @@ The offline runner is available from the Exams tab and provides:
   source attribution;
 - per-topic accuracy and local attempt history.
 
-The first version uses the currently stored question set in deterministic
-order. It does not yet include curated curriculum content, bulk import,
-randomized question selection, timed exams, grade filtering, or a full
-question-bank management/editor workflow.
+The first version filters by grade and subject and uses the currently stored
+question set in deterministic order. It does not yet include curated
+curriculum content, bulk import, randomized question selection, timed exams,
+or a full question-bank management/editor workflow.
 
 ## Privacy and backup
 
