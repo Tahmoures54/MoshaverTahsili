@@ -21,8 +21,8 @@ void main() {
   testWidgets('creates an authored question and completes an offline quiz', (
     tester,
   ) async {
-    await tester.view.physicalSize = const Size(1080, 1920);
-    await tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -67,8 +67,8 @@ void main() {
   });
 
   testWidgets('does not save or score an empty attempt', (tester) async {
-    await tester.view.physicalSize = const Size(1080, 1920);
-    await tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
