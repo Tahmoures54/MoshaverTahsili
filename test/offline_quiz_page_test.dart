@@ -32,6 +32,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
+      find.byKey(const Key('question_grade')),
+      'هفتم',
+    );
+    await tester.enterText(
       find.byKey(const Key('question_subject')),
       'ریاضی',
     );
