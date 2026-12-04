@@ -97,6 +97,14 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(home: OfflineQuizPage(store: store)));
+    await tester.tap(find.byKey(const Key('quiz_grade_filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هفتم').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quiz_subject_filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('علوم').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('start_quiz_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
