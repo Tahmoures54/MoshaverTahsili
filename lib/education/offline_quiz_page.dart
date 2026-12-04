@@ -622,8 +622,9 @@ class _QuestionReviewTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(question.prompt),
-            if (selectedIndex != null)
-              Text('پاسخ تو: ' + question.options[selectedIndex]),
+            final selected = selectedIndex;
+            if (selected != null)
+              Text('پاسخ تو: ' + question.options[selected]),
             Text('پاسخ درست: ' + question.options[question.correctIndex]),
             if (question.explanation.isNotEmpty)
               Text('توضیح: ' + question.explanation),
