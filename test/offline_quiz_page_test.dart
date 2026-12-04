@@ -18,8 +18,9 @@ void main() {
     store = await EducationStore.open();
   });
 
-  testWidgets('creates an authored question and completes an offline quiz',
-      (tester) async {
+  testWidgets('creates an authored question and completes an offline quiz', (
+    tester,
+  ) async {
     await tester.view.setPhysicalSize(const Size(1080, 1920));
     await tester.view.setDevicePixelRatio(1);
     addTearDown(tester.view.resetPhysicalSize);
@@ -31,14 +32,8 @@ void main() {
     await tester.tap(find.byKey(const Key('add_question_button')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('question_grade')),
-      'هفتم',
-    );
-    await tester.enterText(
-      find.byKey(const Key('question_subject')),
-      'ریاضی',
-    );
+    await tester.enterText(find.byKey(const Key('question_grade')), 'هفتم');
+    await tester.enterText(find.byKey(const Key('question_subject')), 'ریاضی');
     await tester.enterText(
       find.byKey(const Key('question_prompt')),
       'حاصل ۲ + ۲ چیست؟',
