@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'education_store.dart';
+import 'offline_quiz_page.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
 import 'ui.dart';
@@ -862,6 +863,29 @@ class _ExamsPageState extends State<ExamsPage> {
                 'نمره‌ها به‌صورت محلی روی گوشی نگهداری می‌شوند. '
                 'برای بررسی دقیق‌تر نقاط قوت و بخش‌های نیازمند تمرین، '
                 'از خانه بخش «بررسی وضعیت تحصیلی» را باز کن.',
+          ),
+          Card(
+            child: ListTile(
+              key: const Key('open_offline_quiz_button'),
+              leading: const Icon(Icons.quiz_outlined),
+              title: const Text(
+                'اجرای آزمون آفلاین',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text(
+                'تمرین چندگزینه‌ای، مرور پاسخ‌ها و تحلیل مبحث؛ بدون اینترنت',
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: saving
+                  ? null
+                  : () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => OfflineQuizPage(store: widget.store),
+                        ),
+                      );
+                    },
+            ),
           ),
           if (examsError != null) NoticeCard(text: examsError, warning: true),
           if (exams.isEmpty)
