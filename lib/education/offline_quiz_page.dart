@@ -597,7 +597,8 @@ class _QuestionReviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final correct = selectedIndex == question.correctIndex;
+    final selected = selectedIndex;
+    final correct = selected == question.correctIndex;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -622,7 +623,6 @@ class _QuestionReviewTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(question.prompt),
-            final selected = selectedIndex;
             if (selected != null)
               Text('پاسخ تو: ' + question.options[selected]),
             Text('پاسخ درست: ' + question.options[question.correctIndex]),
