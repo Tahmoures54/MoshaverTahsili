@@ -104,7 +104,9 @@ void main() {
     await tester.tap(find.byKey(const Key('start_quiz_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
-    await tester.pumpAndSettle();
+    // Empty submission intentionally displays a SnackBar. Do not wait for
+    // its full auto-dismiss animation in a widget test.
+    await tester.pump();
 
     expect(store.assessmentAttempts, isEmpty);
     expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
