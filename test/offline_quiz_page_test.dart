@@ -47,13 +47,15 @@ void main() {
       'تألیف شخصی',
     );
     await tester.tap(find.byKey(const Key('save_question_button')));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    // The dialog result starts an async encrypted write in its parent. Give
-    // that write a frame before asserting against the store's persisted state.
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump(const Duration(milliseconds: 300));
+
+    // The dialog closes before its parent finishes the encrypted write.
+    // Let real asynchronous plugin/future work complete, then rebuild.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
 
     expect(store.assessmentQuestions, hasLength(1));
     expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
