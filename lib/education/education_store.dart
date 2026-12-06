@@ -350,6 +350,10 @@ class EducationStore extends ChangeNotifier {
     _secureData[key] = plaintext;
   }
 
+  /// Waits for already-enqueued writes in deterministic widget/unit tests.
+  @visibleForTesting
+  Future<void> flushPendingWritesForTesting() => _tail;
+
   Future<T> _serialized<T>(Future<T> Function() action) {
     final result = _tail.then((_) => action());
 
