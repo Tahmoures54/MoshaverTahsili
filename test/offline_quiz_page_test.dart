@@ -55,6 +55,7 @@ void main() {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
+    await store.flushPendingWritesForTesting();
     await tester.pump();
 
     expect(store.assessmentQuestions, hasLength(1));
