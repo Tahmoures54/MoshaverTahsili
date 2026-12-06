@@ -496,9 +496,20 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: widget.saving ? null : widget.onSubmit,
+                key: const Key('submit_quiz_button'),
+                onPressed: widget.saving || widget.answers.isEmpty
+                    ? null
+                    : widget.onSubmit,
                 child: const Text('بازبینی و ثبت نهایی'),
               ),
+              if (widget.answers.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
             ],
           ),
         ),
