@@ -124,5 +124,10 @@ void main() {
 
     expect(store.assessmentAttempts, isEmpty);
     expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
+
+    // Advance the fake clock so the intentionally shown SnackBar is closed
+    // before widget-test teardown.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300));
   });
 }
