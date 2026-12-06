@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.text('علوم').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('start_quiz_button')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
     // Empty submission intentionally displays a SnackBar. Do not wait for
     // its full auto-dismiss animation in a widget test.
