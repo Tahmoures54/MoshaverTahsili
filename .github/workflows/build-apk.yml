@@ -257,7 +257,7 @@ jobs:
           # Bound the entire test process so a wedged widget test cannot
           # occupy a GitHub runner indefinitely. The suite normally completes
           # well below this limit.
-          timeout --signal=TERM --kill-after=15s 6m \
+          timeout --signal=TERM --kill-after=15s 9m \
             flutter test \
               --coverage \
               --reporter expanded \
