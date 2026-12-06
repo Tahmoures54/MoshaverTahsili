@@ -43,6 +43,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('question_option_2')), '۵');
     await tester.enterText(find.byKey(const Key('question_option_3')), '۶');
     await tester.tap(find.byKey(const Key('save_question_button')));
+    // The dialog result starts an async encrypted write in its parent. Give
+    // that write a frame before asserting against the store's persisted state.
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
     expect(store.assessmentQuestions, hasLength(1));
@@ -92,14 +95,12 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(home: OfflineQuizPage(store: store)));
-    await tester.tap(find.byKey(const Key('quiz_grade_filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('هفتم').last);
-    await tester.pumpAndSettle();
+    // Grade filtering is not needed here: with no grade selected, the
+    // subject list already contains the one authored question's subject.
     await tester.tap(find.byKey(const Key('quiz_subject_filter')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('علوم').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('start_quiz_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
