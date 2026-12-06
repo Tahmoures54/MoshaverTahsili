@@ -150,6 +150,9 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
         'grade': questions.first.grade,
         'subject': questions.first.subject,
         'questionIds': questions.map((q) => q.id).toList(),
+        // Keep an immutable content snapshot so later bank edits or deletion
+        // cannot rewrite the learner's historical attempt evidence.
+        'questionSnapshots': questions.map((q) => q.toMap()).toList(),
         'answers': Map<String, int>.from(_answers),
         'percentage': result.percentage,
         'answeredCount': result.answeredCount,
