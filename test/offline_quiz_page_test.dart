@@ -77,7 +77,8 @@ void main() {
     await store.deleteAssessmentQuestion(questionId);
     expect(store.assessmentQuestions, isEmpty);
     expect(
-      (store.assessmentAttempts.single['questionSnapshots'] as List).single['prompt'],
+      (store.assessmentAttempts.single['questionSnapshots'] as List)
+          .single['prompt'],
       'حاصل ۲ + ۲ چیست؟',
     );
   });
