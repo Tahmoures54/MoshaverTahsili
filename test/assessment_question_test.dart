@@ -101,6 +101,7 @@ void main() {
         'grade': 'چهارم',
         'subject': 'ریاضی',
         'questionIds': ['math-q1'],
+        'questionSnapshots': [question().toMap()],
         'answers': {'math-q1': 0},
         'percentage': 0,
       });
@@ -111,6 +112,9 @@ void main() {
 
       expect(destination.assessmentQuestions.single.id, 'math-q1');
       expect(destination.assessmentAttempts.single['id'], 'attempt-backup');
+      final restoredSnapshots =
+          destination.assessmentAttempts.single['questionSnapshots'] as List;
+      expect(restoredSnapshots.single['prompt'], 'حاصل ۲ + ۲ چیست؟');
       expect(destination.credits, 5);
     },
   );
