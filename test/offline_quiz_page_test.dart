@@ -42,7 +42,13 @@ void main() {
     await tester.enterText(find.byKey(const Key('question_option_1')), '۴');
     await tester.enterText(find.byKey(const Key('question_option_2')), '۵');
     await tester.enterText(find.byKey(const Key('question_option_3')), '۶');
+    await tester.enterText(
+      find.byKey(const Key('question_source')),
+      'تألیف شخصی',
+    );
     await tester.tap(find.byKey(const Key('save_question_button')));
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
     // The dialog result starts an async encrypted write in its parent. Give
     // that write a frame before asserting against the store's persisted state.
     await tester.pump(const Duration(milliseconds: 100));
