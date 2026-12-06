@@ -127,14 +127,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('start_quiz_button')));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('بازبینی و ثبت نهایی'));
-    // Empty submission intentionally displays a SnackBar. Do not wait for
-    // its full auto-dismiss animation in a widget test.
-    await tester.pump();
-
+    final submitButton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('submit_quiz_button')),
+    );
+    expect(submitButton.onPressed, isNull);
+    expect(find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'), findsOneWidget);
     expect(store.assessmentAttempts, isEmpty);
     expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
-
-    // Do not wait for SnackBar auto-dismissal in this guard test.
   });
 }
