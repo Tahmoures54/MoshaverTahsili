@@ -30,7 +30,7 @@ void main() {
     expect(find.text('بانک سؤال هنوز خالی است'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('add_question_button')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.enterText(find.byKey(const Key('question_grade')), 'هفتم');
     await tester.enterText(find.byKey(const Key('question_subject')), 'ریاضی');
@@ -47,26 +47,28 @@ void main() {
       'تألیف شخصی',
     );
     await tester.tap(find.byKey(const Key('save_question_button')));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(AlertDialog), findsNothing);
     // The dialog result starts an async encrypted write in its parent. Give
     // that write a frame before asserting against the store's persisted state.
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(store.assessmentQuestions, hasLength(1));
     expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('start_quiz_button')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     final questionId = store.assessmentQuestions.single.id;
     await tester.tap(find.byKey(Key('answer_' + questionId + '_1')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('نتیجه آزمون'), findsOneWidget);
     expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
