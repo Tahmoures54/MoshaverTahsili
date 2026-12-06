@@ -132,7 +132,10 @@ void main() {
       find.byKey(const Key('submit_quiz_button')),
     );
     expect(submitButton.onPressed, isNull);
-    expect(find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'), findsOneWidget);
+    expect(
+      find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'),
+      findsOneWidget,
+    );
     expect(store.assessmentAttempts, isEmpty);
     expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
   });
