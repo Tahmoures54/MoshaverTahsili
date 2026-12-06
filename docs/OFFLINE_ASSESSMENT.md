@@ -18,12 +18,14 @@ answer or option order.
 ## Attempt record
 
 An attempt has a stable ID, creation time, grade, subject, question IDs,
-selected answer indexes, and a percentage when at least one answer was
-submitted. An unanswered quiz must not be represented as a zero-percent
+immutable question-content snapshots, selected answer indexes, and a
+percentage when at least one answer was submitted. An unanswered quiz must not be represented as a zero-percent
 attempt.
 
 Attempts are historical evidence: changing or deleting a question must not
-rewrite a previously completed attempt. The runner persists an attempt only
+rewrite a previously completed attempt. The runner stores a question snapshot
+(prompt, ordered options, correct answer, explanation and attribution) with
+each completed attempt so the original assessment remains auditable. The runner persists an attempt only
 after the learner has answered at least one question and explicitly confirms
 submission.
 
