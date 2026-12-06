@@ -67,6 +67,19 @@ void main() {
     expect(store.assessmentAttempts, hasLength(1));
     expect(store.assessmentAttempts.single['percentage'], 100);
     expect(store.assessmentAttempts.single['correctCount'], 1);
+
+    final savedAttempt = store.assessmentAttempts.single;
+    final snapshots = savedAttempt['questionSnapshots'] as List;
+    expect(snapshots.single['prompt'], 'حاصل ۲ + ۲ چیست؟');
+    expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
+
+    // Historical evidence must remain readable after the bank item is removed.
+    await store.deleteAssessmentQuestion(questionId);
+    expect(store.assessmentQuestions, isEmpty);
+    expect(
+      (store.assessmentAttempts.single['questionSnapshots'] as List).single['prompt'],
+      'حاصل ۲ + ۲ چیست؟',
+    );
   });
 
   testWidgets('does not save or score an empty attempt', (tester) async {
