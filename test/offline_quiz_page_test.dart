@@ -63,7 +63,6 @@ void main() {
       await store.saveAssessmentQuestion(
         question(id: questionId, subject: 'ریاضی'),
       );
-      await store.flushPendingWritesForTesting();
       // ignore: avoid_print
       print('offline-quiz: question persisted');
 
@@ -118,7 +117,6 @@ void main() {
     await store.saveAssessmentQuestion(
       question(id: 'q-empty-submit', subject: 'علوم'),
     );
-    await store.flushPendingWritesForTesting();
 
     await startQuiz(tester, 'علوم');
 
