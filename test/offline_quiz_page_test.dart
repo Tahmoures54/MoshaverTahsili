@@ -100,6 +100,19 @@ void main() {
       );
       // ignore: avoid_print
       print('offline-quiz: submitted');
+      // ignore: avoid_print
+      print('offline-quiz: attempts=${store.assessmentAttempts.length}');
+      final snackTexts = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((widget) => widget.data ?? '')
+          .toList();
+      // ignore: avoid_print
+      print('offline-quiz: snackbars=$snackTexts');
 
       expect(find.text('نتیجه آزمون'), findsOneWidget);
       expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
