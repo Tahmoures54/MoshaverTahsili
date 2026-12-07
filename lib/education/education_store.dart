@@ -350,6 +350,12 @@ class EducationStore extends ChangeNotifier {
     _secureData[key] = plaintext;
   }
 
+  /// Rebinds the completed write queue to the current test zone.
+  @visibleForTesting
+  void resetWriteQueueForTesting() {
+    _tail = Future<void>.value();
+  }
+
   Future<T> _serialized<T>(Future<T> Function() action) {
     final result = _tail.then((_) => action());
 
