@@ -15,8 +15,14 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
-    store = await EducationStore.open();
   });
+
+  Future<EducationStore> openStore(WidgetTester tester) async {
+    final opened = await tester.runAsync(() => EducationStore.open());
+    if (opened == null) throw StateError('EducationStore did not open.');
+    opened.resetWriteQueueForTesting();
+    return opened;
+  }
 
   AssessmentQuestion question({required String id, required String subject}) {
     return AssessmentQuestion.fromMap({
@@ -54,6 +60,7 @@ void main() {
   testWidgets(
     'completes an offline quiz and preserves its question snapshot',
     (tester) async {
+      store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -128,6 +135,7 @@ void main() {
   );
 
   testWidgets('does not save or score an empty attempt', (tester) async {
+    store = await openStore(tester);
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
