@@ -65,20 +65,31 @@ class AiAdvisorService {
   }) : _ownsClient = client == null,
        client = client ?? http.Client(),
        apiKey = (apiKey ?? const String.fromEnvironment('AI_API_KEY')).trim(),
-       endpoint =
-           (endpoint ??
-                   const String.fromEnvironment(
-                     'AI_API_ENDPOINT',
-                     defaultValue: 'https://api.avalai.ir/v1',
-                   ))
-               .trim(),
-       model =
-           (model ??
-                   const String.fromEnvironment(
-                     'AI_MODEL',
-                     defaultValue: 'deepseek-chat',
-                   ))
-               .trim();
+       endpoint = (endpoint ?? _defaultEndpoint).trim(),
+       model = _resolveModel(
+         requested: model,
+         configured: const String.fromEnvironment('AI_MODEL'),
+         endpoint: endpoint ?? _defaultEndpoint,
+       );
+
+  static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
+
+  /// Keep the existing DeepSeek default while making an OpenAI endpoint
+  /// usable without a second model setting. An explicit model always wins.
+  static String _resolveModel({
+    required String? requested,
+    required String configured,
+    required String endpoint,
+  }) {
+    final explicit = requested?.trim() ?? '';
+    if (explicit.isNotEmpty) return explicit;
+
+    final fromBuild = configured.trim();
+    if (fromBuild.isNotEmpty) return fromBuild;
+
+    final host = Uri.tryParse(endpoint.trim())?.host.toLowerCase();
+    return host == 'api.openai.com' ? 'gpt-4o-mini' : 'deepseek-chat';
+  }
 
   final EducationStore? store;
 
