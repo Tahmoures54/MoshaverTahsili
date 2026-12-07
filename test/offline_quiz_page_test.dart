@@ -13,19 +13,10 @@ void main() {
   late EducationStore store;
 
   setUp(() async {
-    // ignore: avoid_print
-    print('offline-quiz: setUp started');
     SharedPreferences.setMockInitialValues({});
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
+    store = await EducationStore.open();
   });
-
-  Future<EducationStore> openStore(WidgetTester tester) async {
-    final opened = await tester.runAsync(() => EducationStore.open());
-    if (opened == null) throw StateError('EducationStore did not open.');
-    // ignore: avoid_print
-    print('offline-quiz: store opened');
-    return opened;
-  }
 
   AssessmentQuestion question({required String id, required String subject}) {
     return AssessmentQuestion.fromMap({
@@ -63,17 +54,14 @@ void main() {
   testWidgets(
     'completes an offline quiz and preserves its question snapshot',
     (tester) async {
-      store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
       const questionId = 'q-offline-complete';
-      await tester.runAsync(
-        () => store.saveAssessmentQuestion(
-          question(id: questionId, subject: 'ریاضی'),
-        ),
+      await store.saveAssessmentQuestion(
+        question(id: questionId, subject: 'ریاضی'),
       );
       // ignore: avoid_print
       print('offline-quiz: question persisted');
@@ -128,7 +116,7 @@ void main() {
       expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
 
       // Historical evidence remains readable after the bank item is removed.
-      await tester.runAsync(() => store.deleteAssessmentQuestion(questionId));
+      await store.deleteAssessmentQuestion(questionId);
       expect(store.assessmentQuestions, isEmpty);
       expect(
         (store.assessmentAttempts.single['questionSnapshots'] as List)
@@ -140,16 +128,13 @@ void main() {
   );
 
   testWidgets('does not save or score an empty attempt', (tester) async {
-    store = await openStore(tester);
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.runAsync(
-      () => store.saveAssessmentQuestion(
-        question(id: 'q-empty-submit', subject: 'علوم'),
-      ),
+    await store.saveAssessmentQuestion(
+      question(id: 'q-empty-submit', subject: 'علوم'),
     );
 
     await startQuiz(tester, 'علوم');
