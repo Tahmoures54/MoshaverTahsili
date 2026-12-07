@@ -53,7 +53,9 @@ void main() {
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
   });
 
-  test('provider defaults preserve DeepSeek and select OpenAI model by endpoint', () {
+  test(
+    'provider defaults preserve DeepSeek and select OpenAI model by endpoint',
+    () {
     final deepSeek = AiAdvisorService(apiKey: 'test-key');
     final openAi = AiAdvisorService(
       apiKey: 'test-key',
@@ -69,10 +71,11 @@ void main() {
     expect(openAi.model, 'gpt-4o-mini');
     expect(explicit.model, 'gpt-4.1-mini');
 
-    deepSeek.dispose();
-    openAi.dispose();
-    explicit.dispose();
-  });
+      deepSeek.dispose();
+      openAi.dispose();
+      explicit.dispose();
+    },
+  );
 
   test(
     'explicit crisis intent is answered locally before network or credit reservation',
