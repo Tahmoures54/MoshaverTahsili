@@ -17,10 +17,15 @@ void main() {
     print('offline-quiz: setUp started');
     SharedPreferences.setMockInitialValues({});
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
-    store = await EducationStore.open();
+  });
+
+  Future<EducationStore> openStore(WidgetTester tester) async {
+    final opened = await tester.runAsync(() => EducationStore.open());
+    if (opened == null) throw StateError('EducationStore did not open.');
     // ignore: avoid_print
     print('offline-quiz: store opened');
-  });
+    return opened;
+  }
 
   AssessmentQuestion question({required String id, required String subject}) {
     return AssessmentQuestion.fromMap({
@@ -117,6 +122,7 @@ void main() {
   );
 
   testWidgets('does not save or score an empty attempt', (tester) async {
+    store = await openStore(tester);
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
