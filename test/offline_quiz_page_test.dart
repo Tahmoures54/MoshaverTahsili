@@ -53,61 +53,61 @@ void main() {
 
   testWidgets(
     'completes an offline quiz and preserves its question snapshot',
-    (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1080, 1920);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    const questionId = 'q-offline-complete';
-    await store.saveAssessmentQuestion(
-      question(id: questionId, subject: 'ریاضی'),
-    );
-    await store.flushPendingWritesForTesting();
-    // ignore: avoid_print
-    print('offline-quiz: question persisted');
+      const questionId = 'q-offline-complete';
+      await store.saveAssessmentQuestion(
+        question(id: questionId, subject: 'ریاضی'),
+      );
+      await store.flushPendingWritesForTesting();
+      // ignore: avoid_print
+      print('offline-quiz: question persisted');
 
-    await startQuiz(tester, 'ریاضی');
-    // ignore: avoid_print
-    print('offline-quiz: runner opened');
-    expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
+      await startQuiz(tester, 'ریاضی');
+      // ignore: avoid_print
+      print('offline-quiz: runner opened');
+      expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('answer_q-offline-complete_1')));
-    await pumpQuizUi(tester);
-    // ignore: avoid_print
-    print('offline-quiz: answer selected');
+      await tester.tap(find.byKey(const Key('answer_q-offline-complete_1')));
+      await pumpQuizUi(tester);
+      // ignore: avoid_print
+      print('offline-quiz: answer selected');
 
-    await tester.tap(find.text('بازبینی و ثبت نهایی'));
-    await pumpQuizUi(tester);
-    // ignore: avoid_print
-    print('offline-quiz: review opened');
-    await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
-    await pumpQuizUi(tester);
-    // ignore: avoid_print
-    print('offline-quiz: submitted');
+      await tester.tap(find.text('بازبینی و ثبت نهایی'));
+      await pumpQuizUi(tester);
+      // ignore: avoid_print
+      print('offline-quiz: review opened');
+      await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
+      await pumpQuizUi(tester);
+      // ignore: avoid_print
+      print('offline-quiz: submitted');
 
-    expect(find.text('نتیجه آزمون'), findsOneWidget);
-    expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
-    expect(store.assessmentAttempts, hasLength(1));
-    expect(store.assessmentAttempts.single['percentage'], 100);
-    expect(store.assessmentAttempts.single['correctCount'], 1);
+      expect(find.text('نتیجه آزمون'), findsOneWidget);
+      expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
+      expect(store.assessmentAttempts, hasLength(1));
+      expect(store.assessmentAttempts.single['percentage'], 100);
+      expect(store.assessmentAttempts.single['correctCount'], 1);
 
-    final snapshots =
-        store.assessmentAttempts.single['questionSnapshots'] as List;
-    expect(snapshots.single['prompt'], 'حاصل ۲ + ۲ چیست؟');
-    expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
+      final snapshots =
+          store.assessmentAttempts.single['questionSnapshots'] as List;
+      expect(snapshots.single['prompt'], 'حاصل ۲ + ۲ چیست؟');
+      expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
 
-    // Historical evidence remains readable after the bank item is removed.
-    await store.deleteAssessmentQuestion(questionId);
-    expect(store.assessmentQuestions, isEmpty);
-    expect(
-      (store.assessmentAttempts.single['questionSnapshots'] as List)
-          .single['prompt'],
-      'حاصل ۲ + ۲ چیست؟',
-    );
-  }, timeout: const Timeout(Duration(seconds: 90)));
+      // Historical evidence remains readable after the bank item is removed.
+      await store.deleteAssessmentQuestion(questionId);
+      expect(store.assessmentQuestions, isEmpty);
+      expect(
+        (store.assessmentAttempts.single['questionSnapshots'] as List)
+            .single['prompt'],
+        'حاصل ۲ + ۲ چیست؟',
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
 
   testWidgets('does not save or score an empty attempt', (tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
