@@ -63,6 +63,7 @@ void main() {
   testWidgets(
     'completes an offline quiz and preserves its question snapshot',
     (tester) async {
+      store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
