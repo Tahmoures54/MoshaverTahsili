@@ -220,7 +220,16 @@ Workflow اصلی: [`.github/workflows/build-apk.yml`](.github/workflows/build-a
 - `AI_API_ENDPOINT` یا `DEEPSEEK_API_ENDPOINT`
 - `AI_MODEL` یا `DEEPSEEK_MODEL`
 
-مقدار پیش‌فرض شناخته‌شده endpoint برابر `https://api.avalai.ir/v1` و مدل `deepseek-chat` است؛ مقدار واقعی Workflow و نسخه‌ای را که می‌سازید بررسی کنید.
+مقدار پیش‌فرض endpoint برابر `https://api.avalai.ir/v1` و مدل `deepseek-chat` است.
+
+برای استفاده از OpenAI به‌جای ارائه‌دهنده پیش‌فرض، همین تنظیمات را در GitHub Actions ثبت کنید:
+- `AI_API_ENDPOINT=https://api.openai.com/v1`
+- `AI_API_KEY`: کلید API پروژه OpenAI
+- `AI_MODEL=gpt-4o-mini` (اختیاری؛ اگر خالی باشد، برنامه برای دامنه رسمی OpenAI همین مدل را انتخاب می‌کند)
+
+سرویس فعلی از قالب سازگار با Chat Completions استفاده می‌کند؛ بنابراین این اتصال، فراخوانی مستقیم قابلیت داخلی **Study and Learn** در ChatGPT نیست. روش آموزشی آن قابلیت در خود سیمرغ پیاده‌سازی شده است: ارزیابی آغازین، توضیح مرحله‌ای، تمرین هدایت‌شده، بازآموزی و سنجش انتقال یادگیری. موتور تدریس از ارائه‌دهنده مستقل است و می‌تواند با مدل سازگار دیگری نیز کار کند.
+
+اشتراک ChatGPT شامل اعتبار API نمی‌شود؛ هزینه API جداگانه است. کلید را در سورس یا APK ثابت قرار ندهید؛ توجه کنید که در معماری فعلی کلیدِ زمان ساخت داخل برنامه قرار می‌گیرد و برای کاربر نهایی قابل استخراج است.
 
 ### Variables
 
