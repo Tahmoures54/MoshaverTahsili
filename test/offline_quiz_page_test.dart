@@ -108,9 +108,7 @@ void main() {
       expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
 
       // Historical evidence remains readable after the bank item is removed.
-      await tester.runAsync(
-        () => store.deleteAssessmentQuestion(questionId),
-      );
+      await tester.runAsync(() => store.deleteAssessmentQuestion(questionId));
       expect(store.assessmentQuestions, isEmpty);
       expect(
         (store.assessmentAttempts.single['questionSnapshots'] as List)
