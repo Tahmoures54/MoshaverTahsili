@@ -41,17 +41,20 @@ void main() {
     await tester.tap(find.byKey(const Key('quiz_subject_filter')));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 50),
-      timeout: const Duration(seconds: 3),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 3),
     );
     await tester.tap(find.text(subject).last);
     await tester.pumpAndSettle(
       const Duration(milliseconds: 50),
-      timeout: const Duration(seconds: 3),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 3),
     );
     await tester.tap(find.byKey(const Key('start_quiz_button')));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 50),
-      timeout: const Duration(seconds: 3),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 3),
     );
   }
 
