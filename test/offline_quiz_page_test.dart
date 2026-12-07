@@ -134,28 +134,32 @@ void main() {
     timeout: const Timeout(Duration(seconds: 90)),
   );
 
-  testWidgets('does not save or score an empty attempt', (tester) async {
-    store = await openStore(tester);
-    tester.view.physicalSize = const Size(1080, 1920);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'does not save or score an empty attempt',
+    (tester) async {
+      store = await openStore(tester);
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await store.saveAssessmentQuestion(
-      question(id: 'q-empty-submit', subject: 'علوم'),
-    );
+      await store.saveAssessmentQuestion(
+        question(id: 'q-empty-submit', subject: 'علوم'),
+      );
 
-    await startQuiz(tester, 'علوم');
+      await startQuiz(tester, 'علوم');
 
-    final submitButton = tester.widget<OutlinedButton>(
-      find.byKey(const Key('submit_quiz_button')),
-    );
-    expect(submitButton.onPressed, isNull);
-    expect(
-      find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'),
-      findsOneWidget,
-    );
-    expect(store.assessmentAttempts, isEmpty);
-    expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
-  }, timeout: const Timeout(Duration(seconds: 90)));
+      final submitButton = tester.widget<OutlinedButton>(
+        find.byKey(const Key('submit_quiz_button')),
+      );
+      expect(submitButton.onPressed, isNull);
+      expect(
+        find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'),
+        findsOneWidget,
+      );
+      expect(store.assessmentAttempts, isEmpty);
+      expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
+    },
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
 }
