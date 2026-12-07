@@ -36,26 +36,19 @@ void main() {
     });
   }
 
+  Future<void> pumpQuizUi(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
   Future<void> startQuiz(WidgetTester tester, String subject) async {
     await tester.pumpWidget(MaterialApp(home: OfflineQuizPage(store: store)));
     await tester.tap(find.byKey(const Key('quiz_subject_filter')));
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 50),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 3),
-    );
+    await pumpQuizUi(tester);
     await tester.tap(find.text(subject).last);
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 50),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 3),
-    );
+    await pumpQuizUi(tester);
     await tester.tap(find.byKey(const Key('start_quiz_button')));
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 50),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 3),
-    );
+    await pumpQuizUi(tester);
   }
 
   testWidgets('completes an offline quiz and preserves its question snapshot', (
@@ -76,12 +69,12 @@ void main() {
     expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('answer_q-offline-complete_1')));
-    await tester.pumpAndSettle();
+    await pumpQuizUi(tester);
 
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
-    await tester.pumpAndSettle();
+    await pumpQuizUi(tester);
     await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
-    await tester.pumpAndSettle();
+    await pumpQuizUi(tester);
 
     expect(find.text('نتیجه آزمون'), findsOneWidget);
     expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
