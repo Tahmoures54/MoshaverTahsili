@@ -93,7 +93,11 @@ void main() {
       // ignore: avoid_print
       print('offline-quiz: review opened');
       await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
-      await pumpQuizUi(tester);
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 50),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 3),
+      );
       // ignore: avoid_print
       print('offline-quiz: submitted');
 
