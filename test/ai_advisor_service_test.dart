@@ -56,20 +56,20 @@ void main() {
   test(
     'provider defaults preserve DeepSeek and select OpenAI model by endpoint',
     () {
-    final deepSeek = AiAdvisorService(apiKey: 'test-key');
-    final openAi = AiAdvisorService(
-      apiKey: 'test-key',
-      endpoint: 'https://api.openai.com/v1',
-    );
-    final explicit = AiAdvisorService(
-      apiKey: 'test-key',
-      endpoint: 'https://api.openai.com/v1',
-      model: 'gpt-4.1-mini',
-    );
+      final deepSeek = AiAdvisorService(apiKey: 'test-key');
+      final openAi = AiAdvisorService(
+        apiKey: 'test-key',
+        endpoint: 'https://api.openai.com/v1',
+      );
+      final explicit = AiAdvisorService(
+        apiKey: 'test-key',
+        endpoint: 'https://api.openai.com/v1',
+        model: 'gpt-4.1-mini',
+      );
 
-    expect(deepSeek.model, 'deepseek-chat');
-    expect(openAi.model, 'gpt-4o-mini');
-    expect(explicit.model, 'gpt-4.1-mini');
+      expect(deepSeek.model, 'deepseek-chat');
+      expect(openAi.model, 'gpt-4o-mini');
+      expect(explicit.model, 'gpt-4.1-mini');
 
       deepSeek.dispose();
       openAi.dispose();
