@@ -136,6 +136,7 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
         ],
       ),
     );
+    debugPrint('offline quiz submit: confirmed=$confirmed mounted=$mounted');
     if (confirmed != true || !mounted) return;
 
     setState(() => _saving = true);
@@ -161,8 +162,10 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
         'missedQuestionIds': result.missedQuestionIds,
         'topicAccuracy': result.topicAccuracy,
       });
+      debugPrint('offline quiz submit: persisted=${widget.store.assessmentAttempts.length}');
       if (mounted) setState(() => _result = result);
     } on Object catch (error) {
+      debugPrint('offline quiz submit: error=$error');
       if (mounted) showMessage(context, friendlyError(error));
     } finally {
       if (mounted) setState(() => _saving = false);
