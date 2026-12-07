@@ -70,23 +70,15 @@ void main() {
       await store.saveAssessmentQuestion(
         question(id: questionId, subject: 'ریاضی'),
       );
-      // ignore: avoid_print
-      print('offline-quiz: question persisted');
 
       await startQuiz(tester, 'ریاضی');
-      // ignore: avoid_print
-      print('offline-quiz: runner opened');
       expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('answer_q-offline-complete_1')));
       await pumpQuizUi(tester);
-      // ignore: avoid_print
-      print('offline-quiz: answer selected');
 
       await tester.tap(find.text('بازبینی و ثبت نهایی'));
       await pumpQuizUi(tester);
-      // ignore: avoid_print
-      print('offline-quiz: review opened');
       expect(find.text('ثبت نهایی آزمون؟'), findsOneWidget);
       await tester.tap(find.text('ثبت و مشاهده نتیجه'));
       await tester.pumpAndSettle(
@@ -95,21 +87,6 @@ void main() {
         const Duration(seconds: 3),
       );
       expect(find.text('ثبت نهایی آزمون؟'), findsNothing);
-      // ignore: avoid_print
-      print('offline-quiz: submitted');
-      // ignore: avoid_print
-      print('offline-quiz: attempts=${store.assessmentAttempts.length}');
-      final snackTexts = tester
-          .widgetList<Text>(
-            find.descendant(
-              of: find.byType(SnackBar),
-              matching: find.byType(Text),
-            ),
-          )
-          .map((widget) => widget.data ?? '')
-          .toList();
-      // ignore: avoid_print
-      print('offline-quiz: snackbars=$snackTexts');
 
       expect(find.text('نتیجه آزمون'), findsOneWidget);
       expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
