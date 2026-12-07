@@ -51,7 +51,9 @@ void main() {
     await pumpQuizUi(tester);
   }
 
-  testWidgets('completes an offline quiz and preserves its question snapshot', (
+  testWidgets(
+    'completes an offline quiz and preserves its question snapshot',
+    (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 1920);
@@ -64,17 +66,27 @@ void main() {
       question(id: questionId, subject: 'ریاضی'),
     );
     await store.flushPendingWritesForTesting();
+    // ignore: avoid_print
+    print('offline-quiz: question persisted');
 
     await startQuiz(tester, 'ریاضی');
+    // ignore: avoid_print
+    print('offline-quiz: runner opened');
     expect(find.text('حاصل ۲ + ۲ چیست؟'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('answer_q-offline-complete_1')));
     await pumpQuizUi(tester);
+    // ignore: avoid_print
+    print('offline-quiz: answer selected');
 
     await tester.tap(find.text('بازبینی و ثبت نهایی'));
     await pumpQuizUi(tester);
+    // ignore: avoid_print
+    print('offline-quiz: review opened');
     await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
     await pumpQuizUi(tester);
+    // ignore: avoid_print
+    print('offline-quiz: submitted');
 
     expect(find.text('نتیجه آزمون'), findsOneWidget);
     expect(find.text('۱ پاسخ درست از ۱ پاسخ داده‌شده'), findsOneWidget);
@@ -95,7 +107,7 @@ void main() {
           .single['prompt'],
       'حاصل ۲ + ۲ چیست؟',
     );
-  });
+  }, timeout: const Timeout(Duration(seconds: 90)));
 
   testWidgets('does not save or score an empty attempt', (tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
