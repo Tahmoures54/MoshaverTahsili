@@ -60,8 +60,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       const questionId = 'q-offline-complete';
-      await store.saveAssessmentQuestion(
-        question(id: questionId, subject: 'ریاضی'),
+      await tester.runAsync(
+        () => store.saveAssessmentQuestion(
+          question(id: questionId, subject: 'ریاضی'),
+        ),
       );
       // ignore: avoid_print
       print('offline-quiz: question persisted');
@@ -97,7 +99,9 @@ void main() {
       expect(snapshots.single['options'], ['۳', '۴', '۵', '۶']);
 
       // Historical evidence remains readable after the bank item is removed.
-      await store.deleteAssessmentQuestion(questionId);
+      await tester.runAsync(
+        () => store.deleteAssessmentQuestion(questionId),
+      );
       expect(store.assessmentQuestions, isEmpty);
       expect(
         (store.assessmentAttempts.single['questionSnapshots'] as List)
@@ -114,8 +118,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await store.saveAssessmentQuestion(
-      question(id: 'q-empty-submit', subject: 'علوم'),
+    await tester.runAsync(
+      () => store.saveAssessmentQuestion(
+        question(id: 'q-empty-submit', subject: 'علوم'),
+      ),
     );
 
     await startQuiz(tester, 'علوم');
