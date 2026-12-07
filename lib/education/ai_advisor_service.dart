@@ -72,7 +72,10 @@ class AiAdvisorService {
          endpoint: endpoint ?? _defaultEndpoint,
        );
 
-  static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
+  static const String _defaultEndpoint = String.fromEnvironment(
+    'AI_API_ENDPOINT',
+    defaultValue: 'https://api.avalai.ir/v1',
+  );
 
   /// Keep the existing DeepSeek default while making an OpenAI endpoint
   /// usable without a second model setting. An explicit model always wins.
