@@ -92,12 +92,14 @@ void main() {
       await pumpQuizUi(tester);
       // ignore: avoid_print
       print('offline-quiz: review opened');
-      await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
+      expect(find.text('ثبت نهایی آزمون؟'), findsOneWidget);
+      await tester.tap(find.text('ثبت و مشاهده نتیجه'));
       await tester.pumpAndSettle(
         const Duration(milliseconds: 50),
         EnginePhase.sendSemanticsUpdate,
         const Duration(seconds: 3),
       );
+      expect(find.text('ثبت نهایی آزمون؟'), findsNothing);
       // ignore: avoid_print
       print('offline-quiz: submitted');
       // ignore: avoid_print
