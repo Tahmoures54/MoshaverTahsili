@@ -254,10 +254,14 @@ jobs:
           set -euo pipefail
           mkdir -p build/reports
 
-          flutter test \
-            --coverage \
-            --reporter expanded \
-            2>&1 | tee build/reports/tests.txt
+          # Bound the entire test process so a wedged widget test cannot
+          # occupy a GitHub runner indefinitely. The suite normally completes
+          # well below this limit.
+          timeout --signal=TERM --kill-after=15s 9m \
+            flutter test \
+              --coverage \
+              --reporter expanded \
+              2>&1 | tee build/reports/tests.txt
 
       - name: Check release configuration without exposing values
         id: config

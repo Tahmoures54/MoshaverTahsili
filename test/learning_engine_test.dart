@@ -574,6 +574,51 @@ void main() {
       expect(decoded.keys, containsAll(['edu.tasks', 'edu.profile']));
     });
 
+    test('validates immutable question snapshots in assessment attempts', () {
+      final question = <String, Object?>{
+        'id': 'q-history',
+        'grade': 'هفتم',
+        'subject': 'ریاضی',
+        'chapter': '',
+        'topic': 'جمع',
+        'difficulty': 'آسان',
+        'prompt': 'حاصل ۲ + ۲ چیست؟',
+        'options': ['۳', '۴', '۵', '۶'],
+        'correctIndex': 1,
+        'explanation': 'دو به‌علاوه دو برابر چهار است.',
+        'source': 'تألیف شخصی',
+        'tags': <String>[],
+        'updatedAt': '2026-12-06T00:00:00.000Z',
+      };
+      final attempt = <String, Object?>{
+        'id': 'attempt-history',
+        'questionIds': ['q-history'],
+        'questionSnapshots': [question],
+        'answers': {'q-history': 1},
+      };
+
+      final encoded = WorkspaceBackup.encode({
+        'edu.assessment.attempts': [attempt],
+      }, DateTime(2026, 12, 6));
+      expect(
+        (WorkspaceBackup.decode(encoded)['edu.assessment.attempts'] as List)
+            .single['questionSnapshots'],
+        [question],
+      );
+
+      final malformedQuestion = Map<String, Object?>.from(question)
+        ..remove('prompt');
+      final malformedAttempt = Map<String, Object?>.from(attempt)
+        ..['questionSnapshots'] = [malformedQuestion];
+
+      expect(
+        () => WorkspaceBackup.encode({
+          'edu.assessment.attempts': [malformedAttempt],
+        }, DateTime(2026, 12, 6)),
+        throwsA(isA<BackupFormatException>()),
+      );
+    });
+
     test(
       'rejects the AI wallet so credits can never be created by importing a file',
       () {

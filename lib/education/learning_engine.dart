@@ -1534,6 +1534,26 @@ class WorkspaceBackup {
             'فهرست سؤال‌های نتیجه آزمون معتبر نیست.',
           );
         }
+        final snapshots = item['questionSnapshots'];
+        if (snapshots != null) {
+          if (snapshots is! List || snapshots.length > 10) {
+            throw const BackupFormatException(
+              'نسخه سؤال‌های ذخیره‌شده در نتیجه آزمون معتبر نیست.',
+            );
+          }
+          for (final snapshot in snapshots) {
+            if (snapshot is! Map) {
+              throw const BackupFormatException(
+                'یکی از نسخه‌های سؤال در نتیجه آزمون معتبر نیست.',
+              );
+            }
+            try {
+              AssessmentQuestion.fromMap(Map<String, dynamic>.from(snapshot));
+            } on FormatException catch (error) {
+              throw BackupFormatException(error.message);
+            }
+          }
+        }
         final answers = item['answers'];
         if (answers != null &&
             (answers is! Map ||
