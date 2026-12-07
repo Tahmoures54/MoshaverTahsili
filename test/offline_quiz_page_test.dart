@@ -13,9 +13,13 @@ void main() {
   late EducationStore store;
 
   setUp(() async {
+    // ignore: avoid_print
+    print('offline-quiz: setUp started');
     SharedPreferences.setMockInitialValues({});
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
     store = await EducationStore.open();
+    // ignore: avoid_print
+    print('offline-quiz: store opened');
   });
 
   AssessmentQuestion question({required String id, required String subject}) {
