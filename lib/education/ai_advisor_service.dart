@@ -59,7 +59,7 @@ class AiAdvisorService {
     this.store,
     this.timeout = const Duration(seconds: 45),
     this.temperature = 0.55,
-    this.maxTokens = 1200,
+    this.maxTokens = 800,
     this.maxConcurrentRequests = 1,
     this.disableDeepSeekThinking = false,
   }) : _ownsClient = client == null,
