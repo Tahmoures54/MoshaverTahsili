@@ -175,8 +175,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
     if (_preparedPrompt != null && _input.text.trim() != _preparedPrompt) {
       _preparedPrompt = null;
     }
-
-    if (mounted) setState(() {});
   }
 
   void _handleStoreChanged() {
@@ -753,16 +751,14 @@ class _AdvisorPageState extends State<AdvisorPage> {
   }
 
   void _fillPrompt(String text, {bool preparation = false}) {
-    _preparedPrompt = null;
-    _input.text = text;
-
-    _input.selection = TextSelection.collapsed(offset: text.length);
-
+    // Set this before changing the controller: its listener runs immediately.
     _preparedPrompt = preparation ? text.trim() : null;
+    _input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
 
     _inputFocus.requestFocus();
-
-    if (mounted) setState(() {});
   }
 
   String _teachingResponseContract(
@@ -1770,15 +1766,17 @@ class _AdvisorPageState extends State<AdvisorPage> {
   Widget _buildComposer(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.outlineVariant)),
-      ),
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-      child: SafeArea(
-        top: false,
-        child: Column(
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _input,
+      builder: (context, inputValue, _) => Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.outlineVariant)),
+        ),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+        child: SafeArea(
+          top: false,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1824,14 +1822,15 @@ class _AdvisorPageState extends State<AdvisorPage> {
                 const SizedBox(width: 6),
                 IconButton.filled(
                   tooltip: 'ارسال پیام به سیمرغ',
-                  onPressed: _canOperate && _input.text.trim().isNotEmpty
+                  onPressed: _canOperate && inputValue.text.trim().isNotEmpty
                       ? _send
                       : null,
                   icon: const Icon(Icons.send_rounded),
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
