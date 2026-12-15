@@ -849,4 +849,10 @@ void main() {
     expect(store.credits, 1);
     service.dispose();
   });
+
+  test('uses a bounded default response budget for faster AI replies', () {
+    final service = AiAdvisorService(apiKey: 'test-key');
+    expect(service.maxTokens, 800);
+    service.dispose();
+  });
 }
