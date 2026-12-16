@@ -13,17 +13,7 @@ class HelpCenterPage extends StatelessWidget {
   final VoidCallback? onOpenStudyTips;
 
   void _openFeature(BuildContext context, int tab) {
-    final callback = onOpenFeature;
-    if (callback == null) return;
-
-    final navigator = Navigator.of(context);
-    if (!navigator.canPop()) {
-      callback(tab);
-      return;
-    }
-
-    navigator.pop();
-    WidgetsBinding.instance.addPostFrameCallback((_) => callback(tab));
+    onOpenFeature?.call(tab);
   }
 
   @override
