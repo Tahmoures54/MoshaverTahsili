@@ -820,11 +820,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('offline study guide contains practical methods', (tester) async {
+  testWidgets('offline study guide supports local practice and feedback', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
     expect(find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('study_select_0')));
+    await tester.pumpAndSettle();
+    expect(find.text('تمرین کوتاه تو'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('study_complete_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('study_feedback_helpful_0')));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('simorgh.study_guide.completed.v1'), ['0']);
+    expect(prefs.getStringList('simorgh.study_guide.feedback.v1'), ['0:1']);
+    await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('این تمرین را انجام داده‌ای.'), findsOneWidget);
+    expect(find.text('بازخوردت روی همین دستگاه ذخیره شد.'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('مرور فاصله‌دار'),
       250,
@@ -833,7 +848,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مرور فاصله‌دار'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('آمادگی برای امتحان و تحلیل اشتباه‌ها'),
+      find.text('تحلیل اشتباه‌ها و آمادگی امتحان'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
@@ -846,7 +861,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('شنیدن و تصویرسازی ذهنی'), findsOneWidget);
-    expect(find.textContaining('صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها جایگزین آن‌ها نیست.'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها جایگزین آن‌ها نیست.',
+      ),
+      findsOneWidget,
+    );
   });
   testWidgets(
     'ConsultationRunner does not dispose an injected shared AI service',
