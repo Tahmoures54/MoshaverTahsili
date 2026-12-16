@@ -37,8 +37,10 @@ void main() {
         return true;
       });
       await tester.pumpWidget(const MaterialApp(home: ReferralPage()));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+      await tester.pumpAndSettle();
       final shareButton = find.text('معرفی به دوستان');
-      await tester.ensureVisible(shareButton);
+      expect(shareButton, findsOneWidget);
       await tester.tap(shareButton);
       await tester.pumpAndSettle();
       expect(sharedText, contains('همراه هوشمند مسیر موفقیت تحصیلی'));
