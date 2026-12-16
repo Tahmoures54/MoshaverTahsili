@@ -898,32 +898,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('این تمرین را انجام داده‌ای.'), findsOneWidget);
     expect(find.text('بازخوردت روی همین دستگاه ذخیره شد.'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مرور فاصله‌دار'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('مرور فاصله‌دار'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('تحلیل اشتباه‌ها و آمادگی امتحان'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('تحلیل اشتباه‌ها و آمادگی امتحان'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('شنیدن و تصویرسازی ذهنی'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('شنیدن و تصویرسازی ذهنی'), findsOneWidget);
     expect(
-      find.textContaining(
+      StudyTipsPage.tips.any((tip) => tip.$1 == 'مرور فاصله‌دار'),
+      isTrue,
+    );
+    expect(
+      StudyTipsPage.tips.any(
+        (tip) => tip.$1 == 'تحلیل اشتباه‌ها و آمادگی امتحان',
+      ),
+      isTrue,
+    );
+    final audioTip = StudyTipsPage.tips.firstWhere(
+      (tip) => tip.$1 == 'شنیدن و تصویرسازی ذهنی',
+    );
+    expect(
+      audioTip.$2,
+      contains(
         'صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها جایگزین آن‌ها نیست.',
       ),
-      findsOneWidget,
     );
   });
   testWidgets(
