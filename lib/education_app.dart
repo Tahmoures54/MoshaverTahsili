@@ -782,21 +782,28 @@ class _EntryScreenState extends State<EntryScreen> {
                       color: navy,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                   const Text(
-                    'همراه دانای راه آینده',
+                    'سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
                       color: teal,
+                      height: 1.6,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    'مشاور هوشمند تحصیلی',
+                  const SizedBox(height: 10),
+                  const Text(
+                    'به دانش‌آموز کمک می‌کند بهتر یاد بگیرد، نقاط ضعف خود را '
+                    'بشناسد، منظم‌تر درس بخواند و با اعتمادبه‌نفس بیشتری '
+                    'به سوی اهداف تحصیلی‌اش حرکت کند.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: colors.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.9,
+                      color: navy,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Card(
