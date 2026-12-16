@@ -1042,9 +1042,13 @@ class _CardsPageState extends State<CardsPage> {
     );
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
+      if (mounted) {
+        showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
+      }
     } on Object {
-      if (mounted) showMessage(context, 'کپی فلش‌کارت انجام نشد.');
+      if (mounted) {
+        showMessage(context, 'کپی فلش‌کارت انجام نشد.');
+      }
     }
   }
 
