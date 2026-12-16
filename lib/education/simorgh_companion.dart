@@ -458,7 +458,8 @@ class _SimorghChatAvatarState extends State<SimorghChatAvatar>
   }
 
   void _syncAnimation() {
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     _motionEnabled = _foreground && !reduceMotion && TickerMode.of(context);
     if (_motionEnabled) {
       if (!_animation.isAnimating) _animation.repeat();
@@ -1022,7 +1023,11 @@ class _SimorghCompanionPainter extends CustomPainter {
     } else {
       final eyeCenter = Offset(23.2 + gaze, eyeY);
       canvas.drawCircle(eyeCenter, 2, Paint()..color = Colors.white);
-      canvas.drawCircle(eyeCenter.translate(0.55, 0), 1.15, Paint()..color = _navy);
+      canvas.drawCircle(
+        eyeCenter.translate(0.55, 0),
+        1.15,
+        Paint()..color = _navy,
+      );
       canvas.drawCircle(
         eyeCenter.translate(0.85, -0.45),
         0.35,
@@ -1109,10 +1114,12 @@ class _SimorghCompanionPainter extends CustomPainter {
     final angle = safePhase * math.pi * 2;
     final wave = math.sin(angle);
     final secondaryWave = math.sin(angle - 0.55);
-    final blink = math.max(
-      (1 - (safePhase - 0.22).abs() / 0.018).clamp(0.0, 1.0),
-      (1 - (safePhase - 0.72).abs() / 0.018).clamp(0.0, 1.0),
-    ).toDouble();
+    final blink = math
+        .max(
+          (1 - (safePhase - 0.22).abs() / 0.018).clamp(0.0, 1.0),
+          (1 - (safePhase - 0.72).abs() / 0.018).clamp(0.0, 1.0),
+        )
+        .toDouble();
 
     final scale = math.min(size.width / 100, size.height / 124);
 
@@ -1176,7 +1183,8 @@ class _SimorghCompanionPainter extends CustomPainter {
     _drawBody(canvas);
     canvas.restore();
 
-    final headTilt = math.sin(angle * 0.72) * 0.035 +
+    final headTilt =
+        math.sin(angle * 0.72) * 0.035 +
         (mood == SimorghMood.thinking ? 0.055 : 0);
     final gaze = math.sin(angle * 0.8 - 0.6) * 0.65;
     _drawHead(canvas, tilt: headTilt, gaze: gaze, blink: blink);
