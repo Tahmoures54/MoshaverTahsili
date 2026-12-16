@@ -11,13 +11,45 @@ void main() {
 
       expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
       expect(find.text(simorghBazaarUrl), findsOneWidget);
-      expect(find.textContaining('سیمرغ؛ مشاور هوشمند تحصیلی'), findsOneWidget);
+      expect(
+        find.textContaining('سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی'),
+        findsOneWidget,
+      );
       await tester.drag(find.byType(ListView).first, const Offset(0, -520));
       await tester.pumpAndSettle();
       expect(find.text('معرفی به دوستان'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, -420));
       await tester.pumpAndSettle();
       expect(find.text('کپی متن معرفی و لینک'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'referral share action sends only the public invitation and Bazaar URL',
+    (tester) async {
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      String? sharedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
+      await tester.pumpWidget(const MaterialApp(home: ReferralPage()));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+      await tester.pumpAndSettle();
+      final shareButton = find.text('معرفی به دوستان');
+      expect(shareButton, findsOneWidget);
+      await tester.tap(shareButton);
+      await tester.pumpAndSettle();
+      expect(sharedText, contains('همراه هوشمند مسیر موفقیت تحصیلی'));
+      expect(sharedText, contains(simorghBazaarUrl));
+      expect(sharedText, isNot(contains('شماره تماس')));
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
     },
   );
 

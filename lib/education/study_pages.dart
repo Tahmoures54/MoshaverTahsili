@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'education_store.dart';
 import 'offline_quiz_page.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
 import 'ui.dart';
+
+const simorghStudyDownloadUrl = 'https://cafebazaar.ir/app/ir.moshaver.tahsili';
 
 int _idSequence = 0;
 
@@ -923,6 +927,38 @@ class _ExamsPageState extends State<ExamsPage> {
 
 double? examPercentage(Map<String, dynamic> exam) => examPercent(exam);
 
+String buildFlashcardShareText({
+  required String question,
+  required String answer,
+  String topic = '',
+}) {
+  const prefix = 'فلش‌کارت آموزشی از سیمرغ\n\n';
+  const suffix =
+      '\n\nسیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی\n'
+      'دریافت برنامه از کافه‌بازار:\n'
+      '$simorghStudyDownloadUrl';
+  const maximumLength = 4000;
+  String limit(String value, int length) {
+    final trimmed = value.trim();
+    if (trimmed.length <= length) return trimmed;
+    return '${trimmed.substring(0, length - 1).trimRight()}…';
+  }
+
+  final safeTopic = limit(topic, 120);
+  final safeQuestion = limit(question, 1200);
+  final questionBlock =
+      '${safeTopic.isEmpty ? '' : 'مبحث: $safeTopic\n'}'
+      'پرسش: $safeQuestion\n\nپاسخ: ';
+  final availableLength =
+      (maximumLength - prefix.length - questionBlock.length - suffix.length)
+          .clamp(1, maximumLength);
+  final content = answer.trim();
+  final safeAnswer = content.length > availableLength
+      ? '${content.substring(0, availableLength - 1).trimRight()}…'
+      : content;
+  return '$prefix$questionBlock$safeAnswer$suffix';
+}
+
 class CardsPage extends StatefulWidget {
   const CardsPage({super.key, required this.store, required this.changed});
 
@@ -959,6 +995,59 @@ class _CardsPageState extends State<CardsPage> {
     } finally {
       if (mounted) {
         setState(() => saving = false);
+      }
+    }
+  }
+
+  Future<void> shareCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      final result = await StudyTipsPage._shareChannel.invokeMethod<bool>(
+        'shareText',
+        <String, Object>{'text': text},
+      );
+      if (result == false && mounted) {
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
+      }
+    } on MissingPluginException {
+      if (mounted) {
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
+      }
+    } on PlatformException {
+      if (mounted) {
+        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
+      }
+    } on Object {
+      if (mounted) {
+        showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
+      }
+    }
+  }
+
+  Future<void> copyCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) {
+        showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
+      }
+    } on Object {
+      if (mounted) {
+        showMessage(context, 'کپی فلش‌کارت انجام نشد.');
       }
     }
   }
@@ -1169,6 +1258,8 @@ class _CardsPageState extends State<CardsPage> {
               onReveal: () => revealCard(card),
               onReview: (quality) => review(card, quality),
               onDelete: () => deleteCard(card),
+              onShare: () => shareCard(card),
+              onCopy: () => copyCard(card),
             ),
         ],
       ),
@@ -1185,6 +1276,8 @@ class _FlashcardTile extends StatelessWidget {
     required this.onReveal,
     required this.onReview,
     required this.onDelete,
+    required this.onShare,
+    required this.onCopy,
   });
 
   final Map<String, dynamic> card;
@@ -1193,6 +1286,8 @@ class _FlashcardTile extends StatelessWidget {
   final VoidCallback onReveal;
   final ValueChanged<int> onReview;
   final VoidCallback onDelete;
+  final VoidCallback onShare;
+  final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -1252,6 +1347,33 @@ class _FlashcardTile extends StatelessWidget {
                 _safeLabel(card['a']),
                 style: const TextStyle(height: 1.8),
               ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 4,
+                children: [
+                  TextButton.icon(
+                    key: ValueKey('flashcard-share-${_recordId(card)}'),
+                    onPressed: onShare,
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: const Text('اشتراک‌گذاری فلش‌کارت'),
+                  ),
+                  TextButton.icon(
+                    key: ValueKey('flashcard-copy-${_recordId(card)}'),
+                    onPressed: onCopy,
+                    icon: const Icon(Icons.copy_outlined, size: 18),
+                    label: const Text('کپی فلش‌کارت'),
+                  ),
+                ],
+              ),
+              const Text(
+                'فقط پرسش و پاسخ همین کارت ارسال می‌شود؛ '
+                'سوابق مرور و اطلاعات پروفایل تو ارسال نمی‌شوند.',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.blueGrey,
+                  height: 1.5,
+                ),
+              ),
               const SizedBox(height: 12),
               const Text(
                 'پس از تلاش برای یادآوری، کیفیت پاسخ را انتخاب کن:',
@@ -1303,47 +1425,224 @@ class _FlashcardTile extends StatelessWidget {
   }
 }
 
-class StudyTipsPage extends StatelessWidget {
+class StudyTipsPage extends StatefulWidget {
   const StudyTipsPage({super.key});
+
+  static const MethodChannel _shareChannel = MethodChannel(
+    'ir.moshaver.tahsili/share',
+  );
+
+  static String buildShareText(int index) {
+    final tip = tips[index];
+    return [
+      tip.$1,
+      tip.$2,
+      'تمرین پیشنهادی: ${tip.$3}',
+      'برای یادگیری بهتر، شناخت نقاط ضعف درسی و برنامه‌ریزی مؤثرتر، '
+          'سیمرغ را نصب کن:',
+      simorghStudyDownloadUrl,
+    ].join('\n\n');
+  }
 
   static const tips = [
     (
-      'مطالعه فعال',
-      'بعد از خواندن، کتاب را ببند و با زبان خودت توضیح بده '
-          'چه یاد گرفته‌ای. از حافظه پاسخ بده، نه فقط از روی متن.',
-      'پس از هر بخش، سه پرسش کوتاه طرح کن.',
+      'یادآوری فعال؛ مهم‌ترین تمرین حافظه',
+      'پس از مطالعه یک بخش، کتاب را ببند و بدون نگاه‌کردن، '
+          'نکته‌ها را با زبان خودت توضیح بده یا به چند سؤال پاسخ بده. '
+          'سپس پاسخ‌ها را با منبع بررسی و اشتباه‌ها را اصلاح کن.',
+      'بعد از هر بخش، سه سؤال از خودت بپرس و از حافظه جواب بده.',
     ),
     (
       'مرور فاصله‌دار',
-      'مرور را به شب امتحان موکول نکن. کارت‌های دشوار را زودتر '
-          'و مطالبی را که راحت به یاد می‌آوری با فاصله بیشتر مرور کن.',
-      'یک مرور کوتاه فردا و مرور بعدی چند روز بعد انجام بده.',
+      'به‌جای فشرده‌خوانی در شب امتحان، مطالب را در چند نوبت و با '
+          'فاصله مرور کن. مطالب دشوار را زودتر و بیشتر مرور کن؛ '
+          'برای مطالب آسان فاصله را بیشتر کن.',
+      'یک مرور کوتاه همان روز، روز بعد و چند روز بعد انجام بده.',
     ),
     (
-      'بازه‌های تمرکز',
-      'بازه ۲۵ دقیقه مطالعه و ۵ دقیقه استراحت یک نقطه شروع است؛ '
-          'آن را با توان، سن و شرایط خودت تنظیم کن.',
-      'اعلان‌ها را خاموش کن و در استراحت کمی حرکت کن.',
+      'تمرین ترکیبی',
+      'پس از یادگیری اولیه، سؤال‌های چند مبحث مرتبط را با هم تمرین کن. '
+          'این کار کمک می‌کند تشخیص بدهی هر مسئله به چه مفهوم یا روشی '
+          'نیاز دارد؛ نه اینکه فقط یک الگوی تکراری را دنبال کنی.',
+      'در یک نوبت، چند سؤال از دو یا سه مبحث مرتبط حل کن.',
+    ),
+    (
+      'یادگیری با توضیح دادن',
+      'موضوع را طوری توضیح بده که انگار می‌خواهی به یک دوست آموزش بدهی. '
+          'برای مفهوم‌های دشوار مثال ساده بساز و ارتباط آن‌ها را با '
+          'چیزهایی که از قبل می‌دانی پیدا کن.',
+      'یک مفهوم را در دو دقیقه و بدون خواندن متن توضیح بده.',
+    ),
+    (
+      'شنیدن و تصویرسازی ذهنی',
+      'برای مطالب مناسب، یک توضیح صوتی کوتاه گوش کن. هنگام شنیدن مکث کن، '
+          'صحنه یا مفهوم را در ذهن مجسم کن و بعد با زبان خودت بازگو کن. '
+          'صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها '
+          'جایگزین آن‌ها نیست.',
+      'پس از یک بخش صوتی، آنچه را تصور و فهمیده‌ای در چند جمله بنویس.',
     ),
     (
       'خلاصه‌نویسی مفهومی',
-      'خلاصه خوب رونویسی نیست. رابطه‌ها، تفاوت مفاهیم و مثال‌های '
+      'خلاصه‌نویسی را به رونویسی تبدیل نکن. ابتدا از حافظه نکته‌ها را '
+          'بنویس و سپس منبع را بررسی کن. رابطه‌ها، تفاوت‌ها و مثال‌های '
           'مهم را با کلمات خودت ثبت کن.',
-      'برای هر فصل یک صفحه نکته و یک مثال حل‌شده بنویس.',
+      'برای هر مبحث، چند نکته کلیدی و یک مثال از حافظه بنویس.',
     ),
     (
-      'آمادگی برای امتحان',
-      'نمونه‌سؤال حل کن و اشتباه‌ها را به ضعف مفهوم، پیش‌نیاز، '
-          'روش حل، محاسبه یا بی‌دقتی دسته‌بندی کن.',
-      'برای هر اشتباه، پس از فهم علت، یک تمرین مشابه حل کن.',
+      'بازه‌های تمرکز و استراحت',
+      '۲۵ دقیقه مطالعه و ۵ دقیقه استراحت می‌تواند نقطه شروع باشد، '
+          'نه قانون ثابت. بازه را با سن، دشواری درس و توان تمرکز خودت '
+          'تنظیم کن و هنگام مطالعه اعلان‌ها را کنار بگذار.',
+      'یک بازه کوتاه بدون تلفن همراه اجرا کن و سپس کمی حرکت کن.',
     ),
     (
-      'تعادل و آرامش',
-      'خواب کافی، غذا، آب و حرکت بدنی بخشی از یادگیری‌اند. '
-          'برنامه بدون استراحت پایدار نمی‌ماند.',
-      'بین بازه‌های سنگین، استراحت واقعی قرار بده.',
+      'تحلیل اشتباه‌ها و آمادگی امتحان',
+      'پس از حل نمونه‌سؤال، فقط نمره را بررسی نکن. مشخص کن اشتباه از '
+          'نفهمیدن مفهوم، فراموشی، پیش‌نیاز، روش حل یا بی‌دقتی بوده است. '
+          'بعد از رفع علت، یک سؤال مشابه حل کن.',
+      'دفترچه‌ای برای ثبت علت اشتباه‌ها و راه اصلاح آن‌ها داشته باش.',
+    ),
+    (
+      'خواب و تعادل',
+      'خواب کافی، استراحت، آب و حرکت بدنی به توجه و یادگیری کمک می‌کنند. '
+          'کم‌خوابی و مطالعه فرسایشی را با ساعت مطالعه بیشتر جبران نکن.',
+      'برای خواب و استراحت هم مانند درس، زمان مشخص در نظر بگیر.',
     ),
   ];
+
+  @override
+  State<StudyTipsPage> createState() => _StudyTipsPageState();
+}
+
+class _StudyTipsPageState extends State<StudyTipsPage> {
+  static const _selectedKey = 'simorgh.study_guide.selected.v1';
+  static const _completedKey = 'simorgh.study_guide.completed.v1';
+  static const _feedbackKey = 'simorgh.study_guide.feedback.v1';
+
+  int? _selectedIndex;
+  final Set<int> _completed = {};
+  final Map<int, int> _feedback = {};
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final selected = prefs.getInt(_selectedKey);
+      final completed = (prefs.getStringList(_completedKey) ?? [])
+          .map(int.tryParse)
+          .whereType<int>()
+          .where((index) => index >= 0 && index < StudyTipsPage.tips.length);
+      final feedback = <int, int>{};
+      for (final item in prefs.getStringList(_feedbackKey) ?? <String>[]) {
+        final parts = item.split(':');
+        if (parts.length != 2) continue;
+        final index = int.tryParse(parts[0]);
+        final rating = int.tryParse(parts[1]);
+        if (index != null &&
+            rating != null &&
+            index >= 0 &&
+            index < StudyTipsPage.tips.length &&
+            (rating == 1 || rating == 2)) {
+          feedback[index] = rating;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _selectedIndex =
+            selected != null &&
+                selected >= 0 &&
+                selected < StudyTipsPage.tips.length
+            ? selected
+            : null;
+        _completed
+          ..clear()
+          ..addAll(completed);
+        _feedback
+          ..clear()
+          ..addAll(feedback);
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _saveProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_selectedKey, _selectedIndex ?? -1);
+      await prefs.setStringList(
+        _completedKey,
+        _completed.map((index) => index.toString()).toList(),
+      );
+      await prefs.setStringList(
+        _feedbackKey,
+        _feedback.entries
+            .map((entry) => '${entry.key}:${entry.value}')
+            .toList(),
+      );
+    } catch (_) {
+      // The guide remains usable even if local preference storage is unavailable.
+    }
+  }
+
+  void _selectMethod(int index) {
+    setState(() => _selectedIndex = index);
+    _saveProgress();
+  }
+
+  void _completeExercise(int index) {
+    setState(() => _completed.add(index));
+    _saveProgress();
+  }
+
+  void _rateMethod(int index, int rating) {
+    setState(() => _feedback[index] = rating);
+    _saveProgress();
+  }
+
+  void _notify(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _shareTip(int index) async {
+    final text = StudyTipsPage.buildShareText(index);
+    try {
+      final result = await StudyTipsPage._shareChannel.invokeMethod<bool>(
+        'shareText',
+        <String, Object>{'text': text},
+      );
+      if (result == false) {
+        _notify('اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+      }
+    } on MissingPluginException {
+      _notify('اشتراک‌گذاری در این نسخه در دسترس نیست. متن را کپی کن.');
+    } on PlatformException {
+      _notify('باز کردن پنجره اشتراک‌گذاری ممکن نشد. متن را کپی کن.');
+    } catch (_) {
+      _notify('اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
+    }
+  }
+
+  Future<void> _copyTip(int index) async {
+    try {
+      await Clipboard.setData(
+        ClipboardData(text: StudyTipsPage.buildShareText(index)),
+      );
+      _notify('متن مطلب و لینک نصب سیمرغ کپی شد.');
+    } on Object {
+      _notify('کپی انجام نشد. دوباره تلاش کن.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -1353,39 +1652,183 @@ class StudyTipsPage extends StatelessWidget {
       children: [
         const NoticeCard(
           text:
-              'این راهنمای عمومی و آفلاین است. '
-              'لازم نیست همه روش‌ها را هم‌زمان اجرا کنی؛ '
-              'یک روش کوچک و قابل‌دوام را انتخاب کن.',
+              'این راهنمای عمومی و آفلاین است. لازم نیست همه روش‌ها را '
+              'هم‌زمان اجرا کنی. از یادآوری فعال و مرور فاصله‌دار شروع کن؛ '
+              'روش مناسب را با نوع درس و شرایط خودت هماهنگ کن.',
           icon: Icons.menu_book_outlined,
         ),
-        for (final tip in tips)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'مسیر تمرین من',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _loading
+                      ? 'در حال خواندن پیشرفت ذخیره‌شده...'
+                      : 'از ${StudyTipsPage.tips.length} روش، '
+                            '${_completed.length} تمرین را انجام داده‌ای.',
+                  style: const TextStyle(height: 1.7),
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: _completed.length / StudyTipsPage.tips.length,
+                  minHeight: 7,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'پیشرفت فقط روی همین دستگاه ذخیره می‌شود.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (var index = 0; index < StudyTipsPage.tips.length; index++)
+          _buildTipCard(index),
+      ],
+    ),
+  );
+
+  Widget _buildTipCard(int index) {
+    final tip = StudyTipsPage.tips[index];
+    final selected = _selectedIndex == index;
+    final completed = _completed.contains(index);
+    final rating = _feedback[index];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
                     tip.$1,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(tip.$2, style: const TextStyle(height: 1.8)),
-                  const SizedBox(height: 10),
-                  Text(
-                    'تمرین پیشنهادی: ${tip.$3}',
-                    style: const TextStyle(color: teal, height: 1.7),
+                ),
+                if (completed)
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(Icons.check_circle, color: teal, size: 22),
                   ),
-                ],
-              ),
+                IconButton(
+                  key: Key('study_share_$index'),
+                  tooltip: 'اشتراک‌گذاری این مطلب',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _shareTip(index),
+                  icon: const Icon(Icons.share_outlined),
+                ),
+                IconButton(
+                  key: Key('study_copy_$index'),
+                  tooltip: 'کپی مطلب و لینک نصب',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _copyTip(index),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+              ],
             ),
-          ),
-      ],
-    ),
-  );
+            const SizedBox(height: 8),
+            Text(tip.$2, style: const TextStyle(height: 1.8)),
+            const SizedBox(height: 10),
+            Text(
+              'تمرین پیشنهادی: ${tip.$3}',
+              style: const TextStyle(color: teal, height: 1.7),
+            ),
+            const SizedBox(height: 12),
+            if (!selected)
+              OutlinedButton.icon(
+                key: Key('study_select_$index'),
+                onPressed: () => _selectMethod(index),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('انتخاب و شروع تمرین'),
+              ),
+            if (selected) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: teal.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'تمرین کوتاه تو',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(tip.$3, style: const TextStyle(height: 1.7)),
+                    const SizedBox(height: 10),
+                    if (completed)
+                      const Row(
+                        children: [
+                          Icon(Icons.check_circle, color: teal, size: 19),
+                          SizedBox(width: 6),
+                          Text('این تمرین را انجام داده‌ای.'),
+                        ],
+                      )
+                    else
+                      FilledButton.icon(
+                        key: Key('study_complete_$index'),
+                        onPressed: () => _completeExercise(index),
+                        icon: const Icon(Icons.check),
+                        label: const Text('تمرین را انجام دادم'),
+                      ),
+                    const Divider(height: 24),
+                    const Text(
+                      'این روش برایت چقدر مفید بود؟',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          key: Key('study_feedback_helpful_$index'),
+                          label: const Text('مفید بود'),
+                          selected: rating == 1,
+                          onSelected: (_) => _rateMethod(index, 1),
+                        ),
+                        ChoiceChip(
+                          key: Key('study_feedback_unsure_$index'),
+                          label: const Text('هنوز مطمئن نیستم'),
+                          selected: rating == 2,
+                          onSelected: (_) => _rateMethod(index, 2),
+                        ),
+                      ],
+                    ),
+                    if (rating != null)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text(
+                          'بازخوردت روی همین دستگاه ذخیره شد.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _TaskDialog extends StatefulWidget {

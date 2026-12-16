@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +10,8 @@ import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
+import 'package:moshaver_tahsili/education/referral_page.dart'
+    show simorghBazaarUrl;
 import 'package:moshaver_tahsili/education/study_pages.dart';
 import 'package:moshaver_tahsili/education/bazaar_billing_service.dart';
 import 'package:moshaver_tahsili/education/credit_shop_page.dart';
@@ -121,6 +124,9 @@ void main() {
     await tester.drag(homeList, const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
+    await tester.drag(homeList, const Offset(0, -420));
+    await tester.pumpAndSettle();
+    expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -393,6 +399,150 @@ void main() {
     expect(examPercentage(store.exams.single), 90);
   });
 
+  testWidgets(
+    'students can share one selected flashcard without sharing review history',
+    (tester) async {
+      final store = await EducationStore.open();
+      await store.addCard({
+        'id': 'share-card-1',
+        'q': 'فتوسنتز چیست؟',
+        'a': 'فرایندی است که گیاه با نور، آب و دی‌اکسیدکربن غذا می‌سازد.',
+        'topic': 'زیست‌شناسی',
+        'interval': 0,
+        'ease': 2.5,
+        'reps': 0,
+        'lapses': 0,
+        'dueAt': DateTime.now().toIso8601String(),
+      });
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      String? sharedText;
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboardText = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+
+      await tester.pumpWidget(frame(CardsPage(store: store, changed: () {})));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('نمایش پاسخ'));
+      await tester.pumpAndSettle();
+      final shareButton = find.byKey(
+        const ValueKey('flashcard-share-share-card-1'),
+      );
+      await tester.ensureVisible(shareButton);
+      await tester.tap(shareButton);
+      await tester.pumpAndSettle();
+
+      expect(sharedText, contains('فتوسنتز چیست؟'));
+      expect(sharedText, contains('فرایندی است که گیاه'));
+      expect(sharedText, contains('زیست‌شناسی'));
+      expect(sharedText, contains(simorghStudyDownloadUrl));
+      expect(sharedText!.length, lessThanOrEqualTo(4000));
+
+      final copyButton = find.byKey(
+        const ValueKey('flashcard-copy-share-card-1'),
+      );
+      await tester.ensureVisible(copyButton);
+      await tester.tap(copyButton);
+      await tester.pumpAndSettle();
+      expect(clipboardText, sharedText);
+      expect(tester.takeException(), isNull);
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+    },
+  );
+  testWidgets(
+    'students can share or copy one AI answer without sharing their question',
+    (tester) async {
+      final store = await EducationStore.open();
+      await store.saveMessages([
+        {
+          'id': 'student-question-1',
+          'role': 'user',
+          'content': 'این پرسش شخصی نباید در پیام اشتراکی باشد.',
+          'status': 'completed',
+          'createdAt': '2026-12-16T08:00:00Z',
+        },
+        {
+          'id': 'answer-1',
+          'role': 'assistant',
+          'content':
+              'برای یادگیری بهتر، پس از مطالعه کتاب را ببند و نکته‌ها را از حافظه توضیح بده.',
+          'status': 'completed',
+          'createdAt': '2026-12-16T08:00:01Z',
+        },
+      ]);
+
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      final sharedTexts = <String>[];
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedTexts.add((call.arguments as Map)['text'] as String);
+        return true;
+      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboardText = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+
+      await tester.pumpWidget(frame(AdvisorPage(store: store)));
+      await tester.pumpAndSettle();
+      final shareButton = find.byKey(const ValueKey('advisor-share-answer-1'));
+      await tester.ensureVisible(shareButton);
+      await tester.tap(shareButton);
+      await tester.pumpAndSettle();
+
+      expect(sharedTexts, hasLength(1));
+      expect(sharedTexts.single, contains('پاسخ آموزشی سیمرغ'));
+      expect(sharedTexts.single, contains('برای یادگیری بهتر'));
+      expect(sharedTexts.single, contains(simorghBazaarUrl));
+      expect(sharedTexts.single, isNot(contains('این پرسش شخصی')));
+      expect(sharedTexts.single.length, lessThanOrEqualTo(4000));
+
+      final copyButton = find.byKey(const ValueKey('advisor-copy-answer-1'));
+      await tester.ensureVisible(copyButton);
+      await tester.tap(copyButton);
+      await tester.pumpAndSettle();
+      expect(clipboardText, sharedTexts.single);
+      expect(tester.takeException(), isNull);
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+    },
+  );
   testWidgets(
     'advisor keeps failed question retryable and never displays it as an AI answer',
     (tester) async {
@@ -820,25 +970,99 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('offline study guide contains practical methods', (tester) async {
+  test(
+    'study guide share message includes content and Bazaar download link',
+    () {
+      final message = StudyTipsPage.buildShareText(0);
+      expect(message, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
+      expect(message, contains('تمرین پیشنهادی:'));
+      expect(
+        message,
+        contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
+      );
+      expect(message, contains('سیمرغ را نصب کن'));
+    },
+  );
+
+  testWidgets(
+    'study guide share action opens native chooser with selected content',
+    (tester) async {
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      String? sharedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
+
+      await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('study_share_0')));
+      await tester.pumpAndSettle();
+
+      expect(sharedText, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
+      expect(
+        sharedText,
+        contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+    },
+  );
+
+  testWidgets('offline study guide supports local practice and feedback', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    expect(find.text('مطالعه فعال'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مرور فاصله‌دار'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'), findsOneWidget);
+    final selectFirstMethod = find.byKey(const Key('study_select_0'));
+    await tester.ensureVisible(selectFirstMethod);
+    await tester.tap(selectFirstMethod);
     await tester.pumpAndSettle();
-    expect(find.text('مرور فاصله‌دار'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('آمادگی برای امتحان'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text('تمرین کوتاه تو'), findsOneWidget);
+    final completeFirstExercise = find.byKey(const Key('study_complete_0'));
+    await tester.ensureVisible(completeFirstExercise);
+    await tester.tap(completeFirstExercise);
     await tester.pumpAndSettle();
-    expect(find.text('آمادگی برای امتحان'), findsOneWidget);
+    final helpfulFeedback = find.byKey(const Key('study_feedback_helpful_0'));
+    await tester.ensureVisible(helpfulFeedback);
+    await tester.tap(helpfulFeedback);
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('simorgh.study_guide.completed.v1'), ['0']);
+    expect(prefs.getStringList('simorgh.study_guide.feedback.v1'), ['0:1']);
+    await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('این تمرین را انجام داده‌ای.'), findsOneWidget);
+    expect(find.text('بازخوردت روی همین دستگاه ذخیره شد.'), findsOneWidget);
+    expect(StudyTipsPage.tips.any((tip) => tip.$1 == 'مرور فاصله‌دار'), isTrue);
+    expect(
+      StudyTipsPage.tips.any(
+        (tip) => tip.$1 == 'تحلیل اشتباه‌ها و آمادگی امتحان',
+      ),
+      isTrue,
+    );
+    final audioTip = StudyTipsPage.tips.firstWhere(
+      (tip) => tip.$1 == 'شنیدن و تصویرسازی ذهنی',
+    );
+    expect(
+      audioTip.$2,
+      contains(
+        'صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها جایگزین آن‌ها نیست.',
+      ),
+    );
   });
   testWidgets(
     'ConsultationRunner does not dispose an injected shared AI service',
