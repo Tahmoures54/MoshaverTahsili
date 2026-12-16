@@ -1062,19 +1062,6 @@ class _DashboardState extends State<Dashboard> {
 
   // Help-center navigation is invoked while its route is still being popped,
   // so it must not be blocked by the ordinary page-opening guard.
-  void _goFromHelp(int value) {
-    if (!mounted || _deletingWorkspace) return;
-    if (value < 0 || value >= _titles.length) return;
-    if (_index == value) return;
-
-    FocusScope.of(context).unfocus();
-
-    setState(() {
-      _index = value;
-      _visitedTabs.add(value);
-    });
-  }
-
   Future<void> _push(Widget page) async {
     if (!mounted || _openingPage || _deletingWorkspace) return;
 
@@ -1098,6 +1085,31 @@ class _DashboardState extends State<Dashboard> {
 
   void _openPage(Widget page) {
     unawaited(_push(page));
+  }
+
+  Future<void> _openHelp() async {
+    if (!mounted || _openingPage || _deletingWorkspace) return;
+
+    _openingPage = true;
+    int? destination;
+
+    try {
+      destination = await Navigator.of(context).push<int>(
+        MaterialPageRoute<int>(
+          builder: (helpContext) => HelpCenterPage(
+            onOpenFeature: (tab) => Navigator.of(helpContext).pop(tab),
+          ),
+        ),
+      );
+    } on Object catch (error) {
+      if (mounted) showMessage(context, friendlyError(error));
+    } finally {
+      _openingPage = false;
+      _refresh();
+    }
+
+    if (!mounted || destination == null) return;
+    _go(destination);
   }
 
   Future<void> _settings() async {
@@ -1289,11 +1301,7 @@ class _DashboardState extends State<Dashboard> {
                   IconButton(
                     key: const Key('open_help_center'),
                     tooltip: 'راهنمای استفاده',
-                    onPressed: _deletingWorkspace
-                        ? null
-                        : () => _openPage(
-                            HelpCenterPage(onOpenFeature: _goFromHelp),
-                          ),
+                    onPressed: _deletingWorkspace ? null : _openHelp,
                     icon: const Icon(Icons.help_outline),
                   ),
                   IconButton(
