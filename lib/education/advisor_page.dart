@@ -1777,58 +1777,58 @@ class _AdvisorPageState extends State<AdvisorPage> {
         child: SafeArea(
           top: false,
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_preparedPrompt != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-                child: Text(
-                  'این پیام برای دریافت گام آموزشی است '
-                  'و پاسخ ارزیابی‌شونده محسوب نمی‌شود.',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IconButton(
-                  tooltip: 'پاک کردن گفت‌وگو',
-                  onPressed: _canOperate && _messages.isNotEmpty
-                      ? _clearChat
-                      : null,
-                  icon: const Icon(Icons.delete_sweep_outlined),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _input,
-                    focusNode: _inputFocus,
-                    // Drafting is allowed while the request is running.
-                    enabled: !_clearing && !_managingSession,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: EducationStore.maxQuestionLength,
-                    textInputAction: TextInputAction.newline,
-                    keyboardType: TextInputType.multiline,
-                    decoration: const InputDecoration(
-                      hintText: 'با سیمرغ حرف بزن…',
-                      counterText: '',
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_preparedPrompt != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+                  child: Text(
+                    'این پیام برای دریافت گام آموزشی است '
+                    'و پاسخ ارزیابی‌شونده محسوب نمی‌شود.',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 11,
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
-                IconButton.filled(
-                  tooltip: 'ارسال پیام به سیمرغ',
-                  onPressed: _canOperate && inputValue.text.trim().isNotEmpty
-                      ? _send
-                      : null,
-                  icon: const Icon(Icons.send_rounded),
-                ),
-              ],
-            ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: 'پاک کردن گفت‌وگو',
+                    onPressed: _canOperate && _messages.isNotEmpty
+                        ? _clearChat
+                        : null,
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      focusNode: _inputFocus,
+                      // Drafting is allowed while the request is running.
+                      enabled: !_clearing && !_managingSession,
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: EducationStore.maxQuestionLength,
+                      textInputAction: TextInputAction.newline,
+                      keyboardType: TextInputType.multiline,
+                      decoration: const InputDecoration(
+                        hintText: 'با سیمرغ حرف بزن…',
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton.filled(
+                    tooltip: 'ارسال پیام به سیمرغ',
+                    onPressed: _canOperate && inputValue.text.trim().isNotEmpty
+                        ? _send
+                        : null,
+                    icon: const Icon(Icons.send_rounded),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
