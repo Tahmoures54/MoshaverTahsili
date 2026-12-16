@@ -124,7 +124,7 @@ void main() {
     await tester.drag(homeList, const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    await tester.ensureVisible(find.text('معرفی سیمرغ به دوستان'));
+    await tester.drag(homeList, const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
