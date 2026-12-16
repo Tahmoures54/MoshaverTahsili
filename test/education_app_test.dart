@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -901,7 +900,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('آمادگی برای امتحان و تحلیل اشتباه‌ها'), findsOneWidget);
+    expect(find.text('تحلیل اشتباه‌ها و آمادگی امتحان'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('شنیدن و تصویرسازی ذهنی'),
       250,
