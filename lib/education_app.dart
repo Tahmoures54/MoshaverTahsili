@@ -1292,9 +1292,7 @@ class _DashboardState extends State<Dashboard> {
                     onPressed: _deletingWorkspace
                         ? null
                         : () => _openPage(
-                            HelpCenterPage(
-                              onOpenFeature: _goFromHelp,
-                            ),
+                            HelpCenterPage(onOpenFeature: _goFromHelp),
                           ),
                     icon: const Icon(Icons.help_outline),
                   ),
