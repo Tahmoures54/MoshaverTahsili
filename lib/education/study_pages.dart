@@ -1006,21 +1006,31 @@ class _CardsPageState extends State<CardsPage> {
       topic: card['topic']?.toString() ?? '',
     );
     try {
-      await StudyTipsPage._shareChannel.invokeMethod<bool>(
+      final result = await StudyTipsPage._shareChannel.invokeMethod<bool>(
         'shareText',
         <String, Object>{'text': text},
       );
-    } on MissingPluginException {
-      if (mounted)
+      if (result == false && mounted) {
         showMessage(
           context,
           'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
         );
+      }
+    } on MissingPluginException {
+      if (mounted) {
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
+      }
     } on PlatformException {
-      if (mounted)
+      if (mounted) {
         showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
+      }
     } on Object {
-      if (mounted) showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
+      if (mounted) {
+        showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
+      }
     }
   }
 
