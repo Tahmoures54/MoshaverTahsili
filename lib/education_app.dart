@@ -799,11 +799,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     'بشناسد، منظم‌تر درس بخواند و با اعتمادبه‌نفس بیشتری '
                     'به سوی اهداف تحصیلی‌اش حرکت کند.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.9,
-                      color: navy,
-                    ),
+                    style: TextStyle(fontSize: 14, height: 1.9, color: navy),
                   ),
                   const SizedBox(height: 24),
                   Card(
