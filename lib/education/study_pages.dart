@@ -179,45 +179,6 @@ class _PlannerPageState extends State<PlannerPage> {
     return parsed != null && dailyChoices.contains(parsed) ? parsed : 120;
   }
 
-  Future<void> shareCard(Map<String, dynamic> card) async {
-    final text = buildFlashcardShareText(
-      question: card['q']?.toString() ?? '',
-      answer: card['a']?.toString() ?? '',
-      topic: card['topic']?.toString() ?? '',
-    );
-    try {
-      await StudyTipsPage._shareChannel.invokeMethod<bool>(
-        'shareText',
-        <String, Object>{'text': text},
-      );
-    } on MissingPluginException {
-      if (mounted)
-        showMessage(
-          context,
-          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
-        );
-    } on PlatformException {
-      if (mounted)
-        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
-    } on Object {
-      if (mounted) showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
-    }
-  }
-
-  Future<void> copyCard(Map<String, dynamic> card) async {
-    final text = buildFlashcardShareText(
-      question: card['q']?.toString() ?? '',
-      answer: card['a']?.toString() ?? '',
-      topic: card['topic']?.toString() ?? '',
-    );
-    try {
-      await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
-    } on Object {
-      if (mounted) showMessage(context, 'کپی فلش‌کارت انجام نشد.');
-    }
-  }
-
   Future<void> add() async {
     if (saving) return;
 
@@ -1035,6 +996,45 @@ class _CardsPageState extends State<CardsPage> {
       if (mounted) {
         setState(() => saving = false);
       }
+    }
+  }
+
+  Future<void> shareCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      await StudyTipsPage._shareChannel.invokeMethod<bool>(
+        'shareText',
+        <String, Object>{'text': text},
+      );
+    } on MissingPluginException {
+      if (mounted)
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
+    } on PlatformException {
+      if (mounted)
+        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
+    } on Object {
+      if (mounted) showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
+    }
+  }
+
+  Future<void> copyCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
+    } on Object {
+      if (mounted) showMessage(context, 'کپی فلش‌کارت انجام نشد.');
     }
   }
 
