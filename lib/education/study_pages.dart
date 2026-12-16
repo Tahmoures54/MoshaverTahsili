@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'education_store.dart';
@@ -6,6 +7,9 @@ import 'offline_quiz_page.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
 import 'ui.dart';
+
+const simorghStudyDownloadUrl =
+    'https://cafebazaar.ir/app/ir.moshaver.tahsili';
 
 int _idSequence = 0;
 
@@ -1307,6 +1311,22 @@ class _FlashcardTile extends StatelessWidget {
 class StudyTipsPage extends StatefulWidget {
   const StudyTipsPage({super.key});
 
+  static const MethodChannel _shareChannel = MethodChannel(
+    'ir.moshaver.tahsili/share',
+  );
+
+  static String buildShareText(int index) {
+    final tip = tips[index];
+    return [
+      tip.$1,
+      tip.$2,
+      'تمرین پیشنهادی: ${tip.$3}',
+      'برای یادگیری بهتر، شناخت نقاط ضعف درسی و برنامه‌ریزی مؤثرتر، '
+          'سیمرغ را نصب کن:',
+      simorghStudyDownloadUrl,
+    ].join('\\n\\n');
+  }
+
   static const tips = [
     (
       'یادآوری فعال؛ مهم‌ترین تمرین حافظه',
@@ -1467,6 +1487,43 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
     _saveProgress();
   }
 
+  void _notify(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _shareTip(int index) async {
+    final text = StudyTipsPage.buildShareText(index);
+    try {
+      final result = await StudyTipsPage._shareChannel.invokeMethod<bool>(
+        'shareText',
+        <String, Object>{'text': text},
+      );
+      if (result == false) {
+        _notify('اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+      }
+    } on MissingPluginException {
+      _notify('اشتراک‌گذاری در این نسخه در دسترس نیست. متن را کپی کن.');
+    } on PlatformException {
+      _notify('باز کردن پنجره اشتراک‌گذاری ممکن نشد. متن را کپی کن.');
+    } catch (_) {
+      _notify('اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
+    }
+  }
+
+  Future<void> _copyTip(int index) async {
+    try {
+      await Clipboard.setData(
+        ClipboardData(text: StudyTipsPage.buildShareText(index)),
+      );
+      _notify('متن مطلب و لینک نصب سیمرغ کپی شد.');
+    } on Object {
+      _notify('کپی انجام نشد. دوباره تلاش کن.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('روش‌های مؤثر مطالعه')),
@@ -1544,7 +1601,24 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
                   ),
                 ),
                 if (completed)
-                  const Icon(Icons.check_circle, color: teal, size: 22),
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(Icons.check_circle, color: teal, size: 22),
+                  ),
+                IconButton(
+                  key: Key('study_share_$index'),
+                  tooltip: 'اشتراک‌گذاری این مطلب',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _shareTip(index),
+                  icon: const Icon(Icons.share_outlined),
+                ),
+                IconButton(
+                  key: Key('study_copy_$index'),
+                  tooltip: 'کپی مطلب و لینک نصب',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _copyTip(index),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
               ],
             ),
             const SizedBox(height: 8),
