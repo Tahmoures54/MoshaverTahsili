@@ -1253,7 +1253,6 @@ class _DashboardState extends State<Dashboard> {
       0 => HomePage(
         store: widget.store,
         go: _go,
-        goFromHelp: _goFromHelp,
         active: _index == 0,
         onReturn: _refresh,
         onOpenPage: _openPage,
@@ -1699,7 +1698,6 @@ class HomePage extends StatefulWidget {
     this.active = false,
     this.onReturn,
     this.onOpenPage,
-    this.goFromHelp,
   });
 
   final EducationStore store;
@@ -1707,7 +1705,6 @@ class HomePage extends StatefulWidget {
   final bool active;
   final VoidCallback? onReturn;
   final ValueChanged<Widget>? onOpenPage;
-  final ValueChanged<int>? goFromHelp;
 
   @override
   State<HomePage> createState() => _HomePageState();
