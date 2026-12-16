@@ -840,13 +840,14 @@ void main() {
     (tester) async {
       const channel = MethodChannel('ir.moshaver.tahsili/share');
       String? sharedText;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-        call,
-      ) async {
-        expect(call.method, 'shareText');
-        sharedText = (call.arguments as Map)['text'] as String;
-        return true;
-      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async {
+          expect(call.method, 'shareText');
+          sharedText = (call.arguments as Map)['text'] as String;
+          return true;
+        },
+      );
 
       await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
       await tester.pumpAndSettle();
