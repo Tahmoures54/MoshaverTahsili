@@ -42,7 +42,10 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const EducationApp());
       await tester.pumpAndSettle();
-      expect(find.text('سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی'), findsOneWidget);
+      expect(
+        find.text('سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی'),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('به دانش‌آموز کمک می‌کند بهتر یاد بگیرد'),
         findsOneWidget,
