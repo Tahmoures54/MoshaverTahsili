@@ -212,9 +212,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('chat avatar completes its brief state reaction', (
-    tester,
-  ) async {
+  testWidgets('chat avatar completes its brief state reaction', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
