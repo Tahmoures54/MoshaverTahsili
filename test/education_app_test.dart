@@ -840,14 +840,13 @@ void main() {
     (tester) async {
       const channel = MethodChannel('ir.moshaver.tahsili/share');
       String? sharedText;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        (call) async {
-          expect(call.method, 'shareText');
-          sharedText = (call.arguments as Map)['text'] as String;
-          return true;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
 
       await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
       await tester.pumpAndSettle();
@@ -899,10 +898,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('این تمرین را انجام داده‌ای.'), findsOneWidget);
     expect(find.text('بازخوردت روی همین دستگاه ذخیره شد.'), findsOneWidget);
-    expect(
-      StudyTipsPage.tips.any((tip) => tip.$1 == 'مرور فاصله‌دار'),
-      isTrue,
-    );
+    expect(StudyTipsPage.tips.any((tip) => tip.$1 == 'مرور فاصله‌دار'), isTrue);
     expect(
       StudyTipsPage.tips.any(
         (tip) => tip.$1 == 'تحلیل اشتباه‌ها و آمادگی امتحان',
