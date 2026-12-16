@@ -432,6 +432,7 @@ class _SimorghChatAvatarState extends State<SimorghChatAvatar>
   late final AnimationController _animation;
   bool _foreground = true;
   bool _motionEnabled = false;
+  bool _pendingMotion = true;
 
   @override
   void initState() {
@@ -440,7 +441,7 @@ class _SimorghChatAvatarState extends State<SimorghChatAvatar>
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     _animation = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4200),
+      duration: const Duration(milliseconds: 1100),
     );
     WidgetsBinding.instance.addObserver(this);
   }
@@ -449,6 +450,15 @@ class _SimorghChatAvatarState extends State<SimorghChatAvatar>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant SimorghChatAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state != widget.state) {
+      _pendingMotion = true;
+      _syncAnimation();
+    }
   }
 
   @override
@@ -461,9 +471,11 @@ class _SimorghChatAvatarState extends State<SimorghChatAvatar>
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     _motionEnabled = _foreground && !reduceMotion && TickerMode.of(context);
-    if (_motionEnabled) {
-      if (!_animation.isAnimating) _animation.repeat();
-    } else {
+    if (_motionEnabled && _pendingMotion) {
+      _pendingMotion = false;
+      _animation.forward(from: 0);
+    } else if (!_motionEnabled) {
+      if (_animation.isAnimating) _pendingMotion = true;
       _animation.stop();
     }
   }
