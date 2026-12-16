@@ -6,9 +6,10 @@ import 'ui.dart';
 const simorghBazaarUrl = 'https://cafebazaar.ir/app/ir.moshaver.tahsili';
 
 const simorghReferralMessage =
-    'من از برنامه «سیمرغ؛ مشاور هوشمند تحصیلی» '
-    'برای برنامه‌ریزی و مسیر یادگیری استفاده می‌کنم. '
-    'اگر دوست داری تو هم امتحانش کنی، از این لینک نصبش کن:\n'
+    'من از برنامه «سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی» '
+    'برای یادگیری بهتر، برنامه‌ریزی درسی، مرور و شناخت نقاط ضعفم '
+    'استفاده می‌کنم. اگر تو هم می‌خواهی مسیر یادگیری‌ات را منظم‌تر '
+    'پیش ببری، از این لینک با سیمرغ آشنا شو و برنامه را نصب کن:\n'
     '$simorghBazaarUrl';
 
 enum _ReferralOperation { share, copyMessage, copyLink }
