@@ -179,6 +179,39 @@ class _PlannerPageState extends State<PlannerPage> {
     return parsed != null && dailyChoices.contains(parsed) ? parsed : 120;
   }
 
+  Future<void> shareCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      await StudyTipsPage._shareChannel.invokeMethod<bool>(
+        'shareText',
+        <String, Object>{'text': text},
+      );
+    } on MissingPluginException {
+      if (mounted) showMessage(context, 'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+    } on PlatformException {
+      if (mounted) showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
+    } on Object {
+      if (mounted) showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
+    }
+  }
+
+  Future<void> copyCard(Map<String, dynamic> card) async {
+    final text = buildFlashcardShareText(
+      question: card['q']?.toString() ?? '',
+      answer: card['a']?.toString() ?? '',
+      topic: card['topic']?.toString() ?? '',
+    );
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) showMessage(context, 'فلش‌کارت و لینک نصب سیمرغ کپی شد.');
+    } on Object {
+      if (mounted) showMessage(context, 'کپی فلش‌کارت انجام نشد.');
+    }
+  }
   Future<void> add() async {
     if (saving) return;
 
@@ -927,6 +960,30 @@ class _ExamsPageState extends State<ExamsPage> {
 
 double? examPercentage(Map<String, dynamic> exam) => examPercent(exam);
 
+
+String buildFlashcardShareText({
+  required String question,
+  required String answer,
+  String topic = '',
+}) {
+  const prefix = 'فلش‌کارت آموزشی از سیمرغ\n\n';
+  const suffix =
+      '\n\nسیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی\n'
+      'دریافت برنامه از کافه‌بازار:\n'
+      '$simorghStudyDownloadUrl';
+  const maximumLength = 4000;
+  final safeTopic = topic.trim();
+  final questionBlock = '${safeTopic.isEmpty ? '' : 'مبحث: $safeTopic\n'}'
+      'پرسش: ${question.trim()}\n\nپاسخ: ';
+  final availableLength = maximumLength - prefix.length -
+      questionBlock.length - suffix.length;
+  final content = answer.trim();
+  final safeAnswer = content.length > availableLength
+      ? '${content.substring(0, availableLength - 1).trimRight()}…'
+      : content;
+  return '$prefix$questionBlock$safeAnswer$suffix';
+}
+
 class CardsPage extends StatefulWidget {
   const CardsPage({super.key, required this.store, required this.changed});
 
@@ -1173,6 +1230,8 @@ class _CardsPageState extends State<CardsPage> {
               onReveal: () => revealCard(card),
               onReview: (quality) => review(card, quality),
               onDelete: () => deleteCard(card),
+              onShare: () => shareCard(card),
+              onCopy: () => copyCard(card),
             ),
         ],
       ),
@@ -1189,6 +1248,8 @@ class _FlashcardTile extends StatelessWidget {
     required this.onReveal,
     required this.onReview,
     required this.onDelete,
+    required this.onShare,
+    required this.onCopy,
   });
 
   final Map<String, dynamic> card;
@@ -1197,6 +1258,8 @@ class _FlashcardTile extends StatelessWidget {
   final VoidCallback onReveal;
   final ValueChanged<int> onReview;
   final VoidCallback onDelete;
+  final VoidCallback onShare;
+  final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -1255,6 +1318,29 @@ class _FlashcardTile extends StatelessWidget {
               SelectableText(
                 _safeLabel(card['a']),
                 style: const TextStyle(height: 1.8),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 4,
+                children: [
+                  TextButton.icon(
+                    key: ValueKey('flashcard-share-${_recordId(card)}'),
+                    onPressed: onShare,
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: const Text('اشتراک‌گذاری فلش‌کارت'),
+                  ),
+                  TextButton.icon(
+                    key: ValueKey('flashcard-copy-${_recordId(card)}'),
+                    onPressed: onCopy,
+                    icon: const Icon(Icons.copy_outlined, size: 18),
+                    label: const Text('کپی فلش‌کارت'),
+                  ),
+                ],
+              ),
+              const Text(
+                'فقط پرسش و پاسخ همین کارت ارسال می‌شود؛ '
+                'سوابق مرور و اطلاعات پروفایل تو ارسال نمی‌شوند.',
+                style: TextStyle(fontSize: 11, color: Colors.blueGrey, height: 1.5),
               ),
               const SizedBox(height: 12),
               const Text(
