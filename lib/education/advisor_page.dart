@@ -7,11 +7,10 @@ import 'package:flutter/services.dart';
 import 'ai_advisor_service.dart';
 import 'ai_safety_policy.dart';
 import 'credit_shop_page.dart';
-import 'referral_page.dart' show simorghBazaarUrl;
 import 'education_store.dart';
 import 'simorgh_companion.dart';
 import 'simorgh_teaching_engine.dart';
-import 'study_pages.dart' show newId;
+import 'study_pages.dart' show newId, simorghStudyDownloadUrl;
 import 'ui.dart';
 
 class _TeachingTurn {
@@ -33,7 +32,7 @@ String buildAdvisorShareText(String answer) {
   const suffix =
       '\n\nسیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی\n'
       'دریافت برنامه از کافه‌بازار:\n'
-      '$simorghBazaarUrl';
+      '$simorghStudyDownloadUrl';
   // Keep this limit in sync with MainActivity.MAX_SHARE_TEXT_LENGTH.
   const maximumLength = 4000;
   final availableLength = maximumLength - prefix.length - suffix.length;
