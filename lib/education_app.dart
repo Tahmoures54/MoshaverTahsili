@@ -1060,6 +1060,21 @@ class _DashboardState extends State<Dashboard> {
     });
   }
 
+  // Help-center navigation is invoked while its route is still being popped,
+  // so it must not be blocked by the ordinary page-opening guard.
+  void _goFromHelp(int value) {
+    if (!mounted || _deletingWorkspace) return;
+    if (value < 0 || value >= _titles.length) return;
+    if (_index == value) return;
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _index = value;
+      _visitedTabs.add(value);
+    });
+  }
+
   Future<void> _push(Widget page) async {
     if (!mounted || _openingPage || _deletingWorkspace) return;
 
@@ -1238,6 +1253,7 @@ class _DashboardState extends State<Dashboard> {
       0 => HomePage(
         store: widget.store,
         go: _go,
+        goFromHelp: _goFromHelp,
         active: _index == 0,
         onReturn: _refresh,
         onOpenPage: _openPage,
@@ -1280,7 +1296,7 @@ class _DashboardState extends State<Dashboard> {
                             HelpCenterPage(
                               onOpenFeature: (tab) {
                                 Navigator.of(context).pop();
-                                _go(tab);
+                                _goFromHelp(tab);
                               },
                             ),
                           ),
@@ -1683,6 +1699,7 @@ class HomePage extends StatefulWidget {
     this.active = false,
     this.onReturn,
     this.onOpenPage,
+    this.goFromHelp,
   });
 
   final EducationStore store;
@@ -1690,6 +1707,7 @@ class HomePage extends StatefulWidget {
   final bool active;
   final VoidCallback? onReturn;
   final ValueChanged<Widget>? onOpenPage;
+  final ValueChanged<int>? goFromHelp;
 
   @override
   State<HomePage> createState() => _HomePageState();
