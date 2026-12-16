@@ -95,19 +95,9 @@ void main() {
   testWidgets('help center explains features and opens the planner', (
     tester,
   ) async {
-    var selectedTab = -1;
-    await tester.pumpWidget(
-      frame(HelpCenterPage(onOpenFeature: (tab) => selectedTab = tab)),
-    );
+    await tester.pumpWidget(frame(const HelpCenterPage()));
 
     expect(find.text('راهنمای استفاده از سیمرغ'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('رفتن به مشاور'),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('رفتن به مشاور'));
-    expect(selectedTab, 4);
     await tester.scrollUntilVisible(
       find.text('نشان پر سیمرغ چیست؟'),
       240,
@@ -143,7 +133,7 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('رفتن به программу'));
+    await tester.tap(find.text('رفتن به برنامه'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('برنامه مطالعه من'), findsOneWidget);
