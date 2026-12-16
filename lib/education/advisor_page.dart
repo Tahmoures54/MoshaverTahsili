@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ai_advisor_service.dart';
 import 'ai_safety_policy.dart';
 import 'credit_shop_page.dart';
+import 'referral_page.dart' show simorghBazaarUrl;
 import 'education_store.dart';
 import 'simorgh_companion.dart';
 import 'simorgh_teaching_engine.dart';
@@ -24,6 +26,23 @@ class _TeachingTurn {
   final SimorghAnswerOutcome outcome;
   final SimorghErrorKind error;
   final String nextQuestion;
+}
+
+
+String buildAdvisorShareText(String answer) {
+  const prefix = 'پاسخ آموزشی سیمرغ:\n\n';
+  const suffix =
+      '\n\nسیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی\n'
+      'دریافت برنامه از کافه‌بازار:\n'
+      '$simorghBazaarUrl';
+  // Keep this limit in sync with MainActivity.MAX_SHARE_TEXT_LENGTH.
+  const maximumLength = 4000;
+  final availableLength = maximumLength - prefix.length - suffix.length;
+  final content = answer.trim();
+  final safeContent = content.length > availableLength
+      ? '${content.substring(0, availableLength - 1).trimRight()}…'
+      : content;
+  return '$prefix$safeContent$suffix';
 }
 
 List<Map<String, dynamic>> _copyRecords(List<Map<String, dynamic>> records) {
@@ -1634,6 +1653,37 @@ class _AdvisorPageState extends State<AdvisorPage> {
     );
   }
 
+  Future<void> _shareAnswer(String answer) async {
+    final text = buildAdvisorShareText(answer);
+    try {
+      final result = await const MethodChannel(
+        'ir.moshaver.tahsili/share',
+      ).invokeMethod<bool>('shareText', <String, Object>{'text': text});
+      if (result == false && mounted) {
+        showMessage(context, 'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+      }
+    } on MissingPluginException {
+      if (mounted) {
+        showMessage(context, 'اشتراک‌گذاری در این نسخه در دسترس نیست. پاسخ را کپی کن.');
+      }
+    } on PlatformException {
+      if (mounted) {
+        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد. پاسخ را کپی کن.');
+      }
+    } on Object {
+      if (mounted) showMessage(context, 'اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
+    }
+  }
+
+  Future<void> _copyAnswer(String answer) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: buildAdvisorShareText(answer)));
+      if (mounted) showMessage(context, 'پاسخ و لینک نصب سیمرغ کپی شد.');
+    } on Object {
+      if (mounted) showMessage(context, 'کپی پاسخ انجام نشد. دوباره تلاش کن.');
+    }
+  }
+
   Widget _buildMessage(
     BuildContext context,
     Map<String, dynamic> message,
@@ -1646,6 +1696,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
     final id = message['id'];
 
     final incomplete = status == 'failed' || status == 'pending';
+    final content = message['content']?.toString() ?? '';
 
     final background = user ? colors.primary : colors.surfaceContainerLow;
 
@@ -1681,9 +1732,36 @@ class _AdvisorPageState extends State<AdvisorPage> {
             ),
             const SizedBox(height: 6),
             SelectableText(
-              message['content']?.toString() ?? '',
+              content,
               style: TextStyle(color: foreground, height: 1.8),
             ),
+            if (!user && !incomplete && content.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 4,
+                runSpacing: 0,
+                children: [
+                  TextButton.icon(
+                    key: ValueKey('advisor-share-$id'),
+                    onPressed: () => unawaited(_shareAnswer(content)),
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: const Text('اشتراک‌گذاری پاسخ'),
+                  ),
+                  TextButton.icon(
+                    key: ValueKey('advisor-copy-$id'),
+                    onPressed: () => unawaited(_copyAnswer(content)),
+                    icon: const Icon(Icons.copy_outlined, size: 18),
+                    label: const Text('کپی پاسخ'),
+                  ),
+                ],
+              ),
+              Text(
+                'فقط متن همین پاسخ و لینک نصب افزوده می‌شود؛ '
+                'پرسش‌ها و سوابق گفت‌وگو ارسال نمی‌شوند. '
+                'پیش از فرستادن، اطلاعات شخصی احتمالی را بررسی کن.',
+                style: TextStyle(color: secondary, fontSize: 11, height: 1.5),
+              ),
+            ],
             if (user && incomplete) ...[
               const SizedBox(height: 8),
               Text(
