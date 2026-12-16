@@ -825,13 +825,13 @@ void main() {
   test(
     'study guide share message includes content and Bazaar download link',
     () {
-    final message = StudyTipsPage.buildShareText(0);
-    expect(message, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
-    expect(message, contains('تمرین پیشنهادی:'));
-    expect(
-      message,
-      contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
-    );
+      final message = StudyTipsPage.buildShareText(0);
+      expect(message, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
+      expect(message, contains('تمرین پیشنهادی:'));
+      expect(
+        message,
+        contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
+      );
       expect(message, contains('سیمرغ را نصب کن'));
     },
   );
@@ -839,27 +839,26 @@ void main() {
   testWidgets(
     'study guide share action opens native chooser with selected content',
     (tester) async {
-    const channel = MethodChannel('ir.moshaver.tahsili/share');
-    String? sharedText;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      (call) async {
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      String? sharedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
         expect(call.method, 'shareText');
         sharedText = (call.arguments as Map)['text'] as String;
         return true;
-      },
-    );
+      });
 
-    await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('study_share_0')));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('study_share_0')));
+      await tester.pumpAndSettle();
 
-    expect(sharedText, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
-    expect(
-      sharedText,
-      contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
-    );
+      expect(sharedText, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
+      expect(
+        sharedText,
+        contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
+      );
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
         null,
@@ -867,9 +866,9 @@ void main() {
     },
   );
 
-  testWidgets(
-    'offline study guide supports local practice and feedback',
-    (tester) async {
+  testWidgets('offline study guide supports local practice and feedback', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();

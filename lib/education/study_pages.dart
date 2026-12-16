@@ -1436,7 +1436,8 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
       }
       if (!mounted) return;
       setState(() {
-        _selectedIndex = selected != null &&
+        _selectedIndex =
+            selected != null &&
                 selected >= 0 &&
                 selected < StudyTipsPage.tips.length
             ? selected
@@ -1464,7 +1465,9 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
       );
       await prefs.setStringList(
         _feedbackKey,
-        _feedback.entries.map((entry) => '${entry.key}:${entry.value}').toList(),
+        _feedback.entries
+            .map((entry) => '${entry.key}:${entry.value}')
+            .toList(),
       );
     } catch (_) {
       // The guide remains usable even if local preference storage is unavailable.
@@ -1488,9 +1491,9 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
 
   void _notify(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _shareTip(int index) async {
@@ -1551,7 +1554,7 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
                   _loading
                       ? 'در حال خواندن پیشرفت ذخیره‌شده...'
                       : 'از ${StudyTipsPage.tips.length} روش، '
-                          '${_completed.length} تمرین را انجام داده‌ای.',
+                            '${_completed.length} تمرین را انجام داده‌ای.',
                   style: const TextStyle(height: 1.7),
                 ),
                 const SizedBox(height: 8),
@@ -1651,10 +1654,7 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      tip.$3,
-                      style: const TextStyle(height: 1.7),
-                    ),
+                    Text(tip.$3, style: const TextStyle(height: 1.7)),
                     const SizedBox(height: 10),
                     if (completed)
                       const Row(
