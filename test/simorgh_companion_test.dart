@@ -212,6 +212,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('chat avatar completes its brief state reaction', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SimorghChatAvatar(state: SimorghChatState.thinking),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('simorgh-chat-avatar')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('chat avatar pauses animation when reduce motion is enabled', (
     tester,
   ) async {
