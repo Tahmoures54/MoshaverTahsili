@@ -9,6 +9,7 @@ import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
+import 'package:moshaver_tahsili/education/help_center_page.dart';
 import 'package:moshaver_tahsili/education/study_pages.dart';
 import 'package:moshaver_tahsili/education/bazaar_billing_service.dart';
 import 'package:moshaver_tahsili/education/credit_shop_page.dart';
@@ -50,6 +51,9 @@ void main() {
         find.textContaining('به دانش‌آموز کمک می‌کند بهتر یاد بگیرد'),
         findsOneWidget,
       );
+      expect(find.text('سیمرغ چطور همراهت می‌شود؟'), findsOneWidget);
+      expect(find.text('مشاور هوشمند'), findsOneWidget);
+      expect(find.text('فلش‌کارت و مرور'), findsOneWidget);
       expect(find.text('سخنی با اولیا و دانش‌آموزان گرامی'), findsOneWidget);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
       await tester.tap(find.text('جزئیات حریم خصوصی و نکات مهم'));
@@ -87,6 +91,53 @@ void main() {
       expect(store.profile?['year'], 'هفتم');
     },
   );
+
+  testWidgets('help center explains features and opens the planner', (
+    tester,
+  ) async {
+    var selectedTab = -1;
+    await tester.pumpWidget(
+      frame(
+        HelpCenterPage(onOpenFeature: (tab) => selectedTab = tab),
+      ),
+    );
+
+    expect(find.text('راهنمای استفاده از سیمرغ'), findsOneWidget);
+    expect(find.text('نشان پر سیمرغ چیست؟'), findsOneWidget);
+    expect(find.textContaining('به‌تنهایی ابزار جداگانه'), findsOneWidget);
+    await tester.ensureVisible(find.text('رفتن به برنامه'));
+    await tester.tap(find.text('رفتن به برنامه'));
+    expect(selectedTab, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dashboard help button is always available and navigates', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    await store.saveProfile({
+      'fullName': 'سارا احمدی',
+      'nickname': 'سارا',
+      'grade': 'متوسطه اول',
+      'year': 'هفتم',
+      'field': 'عمومی',
+    });
+    await tester.pumpWidget(EducationApp(store: store));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    await tester.tap(find.byKey(const Key('open_help_center')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('راهنمای استفاده از سیمرغ'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('رفتن به برنامه'));
+    await tester.tap(find.text('رفتن به برنامه'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('برنامه مطالعه من'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('dashboard shows local learning summary and quick actions', (
     tester,
