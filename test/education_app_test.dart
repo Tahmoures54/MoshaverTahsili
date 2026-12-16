@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
+import 'package:moshaver_tahsili/education/advisor_page.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
@@ -122,6 +123,9 @@ void main() {
     await tester.drag(homeList, const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
+    await tester.ensureVisible(find.text('معرفی سیمرغ به دوستان'));
+    await tester.pumpAndSettle();
+    expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -394,6 +398,76 @@ void main() {
     expect(examPercentage(store.exams.single), 90);
   });
 
+  testWidgets(
+    'students can share or copy one AI answer without sharing their question',
+    (tester) async {
+      final store = await EducationStore.open();
+      await store.saveMessages([
+        {
+          'id': 'student-question-1',
+          'role': 'user',
+          'content': 'این پرسش شخصی نباید در پیام اشتراکی باشد.',
+          'status': 'completed',
+          'createdAt': '2026-12-16T08:00:00Z',
+        },
+        {
+          'id': 'answer-1',
+          'role': 'assistant',
+          'content': 'برای یادگیری بهتر، پس از مطالعه کتاب را ببند و نکته‌ها را از حافظه توضیح بده.',
+          'status': 'completed',
+          'createdAt': '2026-12-16T08:00:01Z',
+        },
+      ]);
+
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      final sharedTexts = <String>[];
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async {
+          expect(call.method, 'shareText');
+          sharedTexts.add((call.arguments as Map)['text'] as String);
+          return true;
+        },
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboardText = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+
+      await tester.pumpWidget(frame(AdvisorPage(store: store)));
+      await tester.pumpAndSettle();
+      final shareButton = find.byKey(const ValueKey('advisor-share-answer-1'));
+      await tester.ensureVisible(shareButton);
+      await tester.tap(shareButton);
+      await tester.pumpAndSettle();
+
+      expect(sharedTexts, hasLength(1));
+      expect(sharedTexts.single, contains('پاسخ آموزشی سیمرغ'));
+      expect(sharedTexts.single, contains('برای یادگیری بهتر'));
+      expect(sharedTexts.single, contains(simorghBazaarUrl));
+      expect(sharedTexts.single, isNot(contains('این پرسش شخصی')));
+      expect(sharedTexts.single.length, lessThanOrEqualTo(4000));
+
+      final copyButton = find.byKey(const ValueKey('advisor-copy-answer-1'));
+      await tester.ensureVisible(copyButton);
+      await tester.tap(copyButton);
+      await tester.pumpAndSettle();
+      expect(clipboardText, sharedTexts.single);
+      expect(tester.takeException(), isNull);
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+    },
+  );
   testWidgets(
     'advisor keeps failed question retryable and never displays it as an AI answer',
     (tester) async {
