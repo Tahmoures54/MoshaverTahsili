@@ -824,7 +824,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    expect(find.text('مطالعه فعال'), findsOneWidget);
+    expect(find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('مرور فاصله‌دار'),
       250,
@@ -833,7 +833,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مرور فاصله‌دار'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('آمادگی برای امتحان'),
+      find.text('آمادگی برای امتحان و تحلیل اشتباه‌ها'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
@@ -846,7 +846,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('شنیدن و تصویرسازی ذهنی'), findsOneWidget);
-    expect(find.textContaining('صوت می‌تواند مکمل کتاب و تصویر باشد'), findsOneWidget);
+    expect(find.textContaining('صوت می‌تواند مکمل کتاب و تصویر باشد؛ برای همه درس‌ها جایگزین آن‌ها نیست.'), findsOneWidget);
   });
   testWidgets(
     'ConsultationRunner does not dispose an injected shared AI service',
