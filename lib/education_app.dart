@@ -1767,6 +1767,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 onTap: () => _open(const StudyTipsPage()),
               ),
               _QuickAction(
+                icon: Icons.share_outlined,
+                title: 'معرفی سیمرغ به دوستان',
+                subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
+                onTap: () => _open(const ReferralPage()),
+              ),
+              _QuickAction(
                 icon: Icons.history_edu_outlined,
                 title: 'تاریخچه مشاوره‌ها',
                 subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
