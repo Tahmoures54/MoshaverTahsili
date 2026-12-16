@@ -12,11 +12,11 @@ jobs:
   format:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@9c091bb21c7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
           persist-credentials: true
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+      - uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: 3.35.7
           channel: stable
