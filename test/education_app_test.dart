@@ -11,6 +11,7 @@ import 'package:moshaver_tahsili/education/advisor_page.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
+import 'package:moshaver_tahsili/education/referral_page.dart' show simorghBazaarUrl;
 import 'package:moshaver_tahsili/education/study_pages.dart';
 import 'package:moshaver_tahsili/education/bazaar_billing_service.dart';
 import 'package:moshaver_tahsili/education/credit_shop_page.dart';
