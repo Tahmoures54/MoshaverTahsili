@@ -838,7 +838,15 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('آمادگی برای امتحان'), findsOneWidget);
+    expect(find.text('آمادگی برای امتحان و تحلیل اشتباه‌ها'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('شنیدن و تصویرسازی ذهنی'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('شنیدن و تصویرسازی ذهنی'), findsOneWidget);
+    expect(find.textContaining('صوت می‌تواند مکمل کتاب و تصویر باشد'), findsOneWidget);
   });
   testWidgets(
     'ConsultationRunner does not dispose an injected shared AI service',
