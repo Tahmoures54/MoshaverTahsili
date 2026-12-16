@@ -972,11 +972,19 @@ String buildFlashcardShareText({
       'دریافت برنامه از کافه‌بازار:\n'
       '$simorghStudyDownloadUrl';
   const maximumLength = 4000;
-  final safeTopic = topic.trim();
+  String limit(String value, int length) {
+    final trimmed = value.trim();
+    if (trimmed.length <= length) return trimmed;
+    return '${trimmed.substring(0, length - 1).trimRight()}…';
+  }
+  final safeTopic = limit(topic, 120);
+  final safeQuestion = limit(question, 1200);
   final questionBlock = '${safeTopic.isEmpty ? '' : 'مبحث: $safeTopic\n'}'
-      'پرسش: ${question.trim()}\n\nپاسخ: ';
-  final availableLength = maximumLength - prefix.length -
-      questionBlock.length - suffix.length;
+      'پرسش: $safeQuestion\n\nپاسخ: ';
+  final availableLength = (maximumLength - prefix.length -
+          questionBlock.length -
+          suffix.length)
+      .clamp(1, maximumLength);
   final content = answer.trim();
   final safeAnswer = content.length > availableLength
       ? '${content.substring(0, availableLength - 1).trimRight()}…'
