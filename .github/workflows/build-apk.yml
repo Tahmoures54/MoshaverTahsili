@@ -51,10 +51,7 @@ jobs:
   format-release-branch:
     if: >-
       github.event_name == 'pull_request' &&
-      (
-        github.event.pull_request.head.ref == 'release/prepare-v1' ||
-        github.event.pull_request.head.ref == 'feature/living-simorgh-animation-20261216'
-      ) &&
+      github.event.pull_request.head.ref == 'release/prepare-v1' &&
       github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
