@@ -97,9 +97,7 @@ void main() {
   ) async {
     var selectedTab = -1;
     await tester.pumpWidget(
-      frame(
-        HelpCenterPage(onOpenFeature: (tab) => selectedTab = tab),
-      ),
+      frame(HelpCenterPage(onOpenFeature: (tab) => selectedTab = tab)),
     );
 
     expect(find.text('راهنمای استفاده از سیمرغ'), findsOneWidget);

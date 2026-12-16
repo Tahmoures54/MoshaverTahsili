@@ -7,11 +7,7 @@ import 'ui.dart';
 ///
 /// Navigation is injected so the guide stays independent from the dashboard.
 class HelpCenterPage extends StatelessWidget {
-  const HelpCenterPage({
-    super.key,
-    this.onOpenFeature,
-    this.onOpenStudyTips,
-  });
+  const HelpCenterPage({super.key, this.onOpenFeature, this.onOpenStudyTips});
 
   final ValueChanged<int>? onOpenFeature;
   final VoidCallback? onOpenStudyTips;
@@ -137,7 +133,8 @@ class HelpCenterPage extends StatelessWidget {
                 'خلاصه‌نویسی مفهومی و تحلیل اشتباه‌ها آشنا شو. '
                 'یک روش متناسب با درس و شرایطت انتخاب کن.',
             actionLabel: 'دیدن روش‌های مطالعه',
-            onTap: onOpenStudyTips ??
+            onTap:
+                onOpenStudyTips ??
                 () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     builder: (_) => const StudyTipsPage(),
