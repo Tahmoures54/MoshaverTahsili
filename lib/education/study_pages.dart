@@ -191,9 +191,14 @@ class _PlannerPageState extends State<PlannerPage> {
         <String, Object>{'text': text},
       );
     } on MissingPluginException {
-      if (mounted) showMessage(context, 'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+      if (mounted)
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
     } on PlatformException {
-      if (mounted) showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
+      if (mounted)
+        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد.');
     } on Object {
       if (mounted) showMessage(context, 'اشتراک‌گذاری فلش‌کارت انجام نشد.');
     }
@@ -212,6 +217,7 @@ class _PlannerPageState extends State<PlannerPage> {
       if (mounted) showMessage(context, 'کپی فلش‌کارت انجام نشد.');
     }
   }
+
   Future<void> add() async {
     if (saving) return;
 
@@ -960,7 +966,6 @@ class _ExamsPageState extends State<ExamsPage> {
 
 double? examPercentage(Map<String, dynamic> exam) => examPercent(exam);
 
-
 String buildFlashcardShareText({
   required String question,
   required String answer,
@@ -977,14 +982,15 @@ String buildFlashcardShareText({
     if (trimmed.length <= length) return trimmed;
     return '${trimmed.substring(0, length - 1).trimRight()}…';
   }
+
   final safeTopic = limit(topic, 120);
   final safeQuestion = limit(question, 1200);
-  final questionBlock = '${safeTopic.isEmpty ? '' : 'مبحث: $safeTopic\n'}'
+  final questionBlock =
+      '${safeTopic.isEmpty ? '' : 'مبحث: $safeTopic\n'}'
       'پرسش: $safeQuestion\n\nپاسخ: ';
-  final availableLength = (maximumLength - prefix.length -
-          questionBlock.length -
-          suffix.length)
-      .clamp(1, maximumLength);
+  final availableLength =
+      (maximumLength - prefix.length - questionBlock.length - suffix.length)
+          .clamp(1, maximumLength);
   final content = answer.trim();
   final safeAnswer = content.length > availableLength
       ? '${content.substring(0, availableLength - 1).trimRight()}…'
@@ -1348,7 +1354,11 @@ class _FlashcardTile extends StatelessWidget {
               const Text(
                 'فقط پرسش و پاسخ همین کارت ارسال می‌شود؛ '
                 'سوابق مرور و اطلاعات پروفایل تو ارسال نمی‌شوند.',
-                style: TextStyle(fontSize: 11, color: Colors.blueGrey, height: 1.5),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.blueGrey,
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 12),
               const Text(

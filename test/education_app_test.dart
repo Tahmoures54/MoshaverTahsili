@@ -11,7 +11,8 @@ import 'package:moshaver_tahsili/education/advisor_page.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
-import 'package:moshaver_tahsili/education/referral_page.dart' show simorghBazaarUrl;
+import 'package:moshaver_tahsili/education/referral_page.dart'
+    show simorghBazaarUrl;
 import 'package:moshaver_tahsili/education/study_pages.dart';
 import 'package:moshaver_tahsili/education/bazaar_billing_service.dart';
 import 'package:moshaver_tahsili/education/credit_shop_page.dart';
@@ -417,14 +418,13 @@ void main() {
       const channel = MethodChannel('ir.moshaver.tahsili/share');
       String? sharedText;
       String? clipboardText;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        (call) async {
-          expect(call.method, 'shareText');
-          sharedText = (call.arguments as Map)['text'] as String;
-          return true;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         (call) async {
@@ -435,9 +435,7 @@ void main() {
         },
       );
 
-      await tester.pumpWidget(
-        frame(CardsPage(store: store, changed: () {})),
-      );
+      await tester.pumpWidget(frame(CardsPage(store: store, changed: () {})));
       await tester.pumpAndSettle();
       await tester.tap(find.text('نمایش پاسخ'));
       await tester.pumpAndSettle();
@@ -463,7 +461,10 @@ void main() {
       expect(clipboardText, sharedText);
       expect(tester.takeException(), isNull);
 
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         null,
@@ -485,7 +486,8 @@ void main() {
         {
           'id': 'answer-1',
           'role': 'assistant',
-          'content': 'برای یادگیری بهتر، پس از مطالعه کتاب را ببند و نکته‌ها را از حافظه توضیح بده.',
+          'content':
+              'برای یادگیری بهتر، پس از مطالعه کتاب را ببند و نکته‌ها را از حافظه توضیح بده.',
           'status': 'completed',
           'createdAt': '2026-12-16T08:00:01Z',
         },
@@ -494,14 +496,13 @@ void main() {
       const channel = MethodChannel('ir.moshaver.tahsili/share');
       final sharedTexts = <String>[];
       String? clipboardText;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        (call) async {
-          expect(call.method, 'shareText');
-          sharedTexts.add((call.arguments as Map)['text'] as String);
-          return true;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedTexts.add((call.arguments as Map)['text'] as String);
+        return true;
+      });
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         (call) async {
@@ -533,7 +534,10 @@ void main() {
       expect(clipboardText, sharedTexts.single);
       expect(tester.takeException(), isNull);
 
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         null,

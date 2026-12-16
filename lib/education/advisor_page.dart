@@ -28,7 +28,6 @@ class _TeachingTurn {
   final String nextQuestion;
 }
 
-
 String buildAdvisorShareText(String answer) {
   const prefix = 'پاسخ آموزشی سیمرغ:\n\n';
   const suffix =
@@ -1660,24 +1659,36 @@ class _AdvisorPageState extends State<AdvisorPage> {
         'ir.moshaver.tahsili/share',
       ).invokeMethod<bool>('shareText', <String, Object>{'text': text});
       if (result == false && mounted) {
-        showMessage(context, 'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.');
+        showMessage(
+          context,
+          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+        );
       }
     } on MissingPluginException {
       if (mounted) {
-        showMessage(context, 'اشتراک‌گذاری در این نسخه در دسترس نیست. پاسخ را کپی کن.');
+        showMessage(
+          context,
+          'اشتراک‌گذاری در این نسخه در دسترس نیست. پاسخ را کپی کن.',
+        );
       }
     } on PlatformException {
       if (mounted) {
-        showMessage(context, 'باز کردن پنجره اشتراک‌گذاری ممکن نشد. پاسخ را کپی کن.');
+        showMessage(
+          context,
+          'باز کردن پنجره اشتراک‌گذاری ممکن نشد. پاسخ را کپی کن.',
+        );
       }
     } on Object {
-      if (mounted) showMessage(context, 'اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
+      if (mounted)
+        showMessage(context, 'اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
     }
   }
 
   Future<void> _copyAnswer(String answer) async {
     try {
-      await Clipboard.setData(ClipboardData(text: buildAdvisorShareText(answer)));
+      await Clipboard.setData(
+        ClipboardData(text: buildAdvisorShareText(answer)),
+      );
       if (mounted) showMessage(context, 'پاسخ و لینک نصب سیمرغ کپی شد.');
     } on Object {
       if (mounted) showMessage(context, 'کپی پاسخ انجام نشد. دوباره تلاش کن.');

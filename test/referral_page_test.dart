@@ -29,14 +29,13 @@ void main() {
     (tester) async {
       const channel = MethodChannel('ir.moshaver.tahsili/share');
       String? sharedText;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        (call) async {
-          expect(call.method, 'shareText');
-          sharedText = (call.arguments as Map)['text'] as String;
-          return true;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'shareText');
+        sharedText = (call.arguments as Map)['text'] as String;
+        return true;
+      });
       await tester.pumpWidget(const MaterialApp(home: ReferralPage()));
       final shareButton = find.text('معرفی به دوستان');
       await tester.ensureVisible(shareButton);
@@ -45,7 +44,10 @@ void main() {
       expect(sharedText, contains('همراه هوشمند مسیر موفقیت تحصیلی'));
       expect(sharedText, contains(simorghBazaarUrl));
       expect(sharedText, isNot(contains('شماره تماس')));
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
     },
   );
 
