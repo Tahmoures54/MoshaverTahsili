@@ -10,6 +10,7 @@ import 'education/backup_page.dart';
 import 'education/credit_shop_page.dart';
 import 'education/education_store.dart';
 import 'education/learning_engine.dart';
+import 'education/help_center_page.dart';
 import 'education/referral_page.dart';
 import 'education/study_pages.dart';
 import 'education/ui.dart';
@@ -673,6 +674,87 @@ class _ProfileSheetState extends State<_ProfileSheet> {
   }
 }
 
+class _WelcomeFeaturePreview extends StatelessWidget {
+  const _WelcomeFeaturePreview();
+
+  static const _items = <(IconData, String, String)>[
+    (
+      Icons.auto_awesome,
+      'مشاور هوشمند',
+      'برای پرسش‌های درسی و راهنمایی یادگیری',
+    ),
+    (
+      Icons.calendar_month_outlined,
+      'برنامه مطالعه',
+      'برای ثبت کارها و پیگیری قدم‌های روزانه',
+    ),
+    (
+      Icons.style_outlined,
+      'فلش‌کارت و مرور',
+      'برای تمرین یادآوری و مرور فاصله‌دار',
+    ),
+    (
+      Icons.assessment_outlined,
+      'آزمون و پیشرفت',
+      'برای ثبت نتیجه‌ها و دیدن روند یادگیری',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'سیمرغ چطور همراهت می‌شود؟',
+            style: TextStyle(
+              color: navy,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final item in _items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(item.$1, color: teal, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.$2,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          item.$3,
+                          style: const TextStyle(height: 1.6, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          const Text(
+            'برای توضیح کامل هر بخش، بعداً هم می‌توانی از دکمه '
+            'راهنمای استفاده در برنامه کمک بگیری.',
+            style: TextStyle(color: teal, height: 1.7, fontSize: 12),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class EntryScreen extends StatefulWidget {
   const EntryScreen({super.key, required this.store});
 
@@ -801,7 +883,9 @@ class _EntryScreenState extends State<EntryScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, height: 1.9, color: navy),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
+                  const _WelcomeFeaturePreview(),
+                  const SizedBox(height: 8),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(18),
@@ -1187,6 +1271,21 @@ class _DashboardState extends State<Dashboard> {
               appBar: AppBar(
                 title: Text(_titles[_index]),
                 actions: [
+                  IconButton(
+                    key: const Key('open_help_center'),
+                    tooltip: 'راهنمای استفاده',
+                    onPressed: _deletingWorkspace
+                        ? null
+                        : () => _openPage(
+                            HelpCenterPage(
+                              onOpenFeature: (tab) {
+                                Navigator.of(context).pop();
+                                _go(tab);
+                              },
+                            ),
+                          ),
+                    icon: const Icon(Icons.help_outline),
+                  ),
                   IconButton(
                     tooltip: 'تنظیمات',
                     onPressed: _deletingWorkspace ? null : _settings,
@@ -1736,6 +1835,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 icon: Icons.timer_outlined,
               ),
               const SimorghSectionTitle(title: 'دسترسی سریع'),
+              _QuickAction(
+                icon: Icons.help_outline,
+                title: 'راهنمای استفاده از سیمرغ',
+                subtitle: 'آشنایی با امکانات و روش استفاده از هر بخش',
+                onTap: () => _open(
+                  HelpCenterPage(
+                    onOpenFeature: (tab) {
+                      Navigator.of(context).pop();
+                      widget.go(tab);
+                    },
+                  ),
+                ),
+              ),
               _QuickAction(
                 icon: Icons.calendar_month_outlined,
                 title: 'برنامه مطالعه',
