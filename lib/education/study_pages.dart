@@ -1323,7 +1323,7 @@ class StudyTipsPage extends StatefulWidget {
       'برای یادگیری بهتر، شناخت نقاط ضعف درسی و برنامه‌ریزی مؤثرتر، '
           'سیمرغ را نصب کن:',
       simorghStudyDownloadUrl,
-    ].join('\\n\\n');
+    ].join('\n\n');
   }
 
   static const tips = [
