@@ -108,7 +108,9 @@ void main() {
     );
     final plannerAction = find.ancestor(
       of: find.text('رفتن به برنامه'),
-      matching: find.byType(TextButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ButtonStyleButton,
+      ),
     );
     await tester.tap(plannerAction);
     expect(selectedTab, 1);
@@ -154,7 +156,9 @@ void main() {
     );
     final plannerAction = find.ancestor(
       of: find.text('رفتن به برنامه'),
-      matching: find.byType(TextButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ButtonStyleButton,
+      ),
     );
     await tester.tap(plannerAction);
     await tester.pump();
