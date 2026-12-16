@@ -131,7 +131,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('رفتن به برنامه'),
       240,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(HelpCenterPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.text('رفتن به برنامه'));
     await tester.pump();
