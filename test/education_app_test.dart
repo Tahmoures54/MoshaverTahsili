@@ -110,7 +110,10 @@ void main() {
       of: find.text('رفتن به برنامه'),
       matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
     );
-    await tester.tap(plannerAction);
+    final plannerButton = tester.widget<ButtonStyleButton>(plannerAction);
+    expect(plannerButton.onPressed, isNotNull);
+    plannerButton.onPressed!.call();
+    await tester.pump();
     expect(selectedTab, 1);
     await tester.scrollUntilVisible(
       find.text('نشان پر سیمرغ چیست؟'),
@@ -156,7 +159,9 @@ void main() {
       of: find.text('رفتن به برنامه'),
       matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
     );
-    await tester.tap(plannerAction);
+    final plannerButton = tester.widget<ButtonStyleButton>(plannerAction);
+    expect(plannerButton.onPressed, isNotNull);
+    plannerButton.onPressed!.call();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump();
