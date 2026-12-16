@@ -1112,7 +1112,7 @@ class _SimorghCompanionPainter extends CustomPainter {
     final blink = math.max(
       (1 - (safePhase - 0.22).abs() / 0.018).clamp(0.0, 1.0),
       (1 - (safePhase - 0.72).abs() / 0.018).clamp(0.0, 1.0),
-    );
+    ).toDouble();
 
     final scale = math.min(size.width / 100, size.height / 124);
 
