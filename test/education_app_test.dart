@@ -400,6 +400,77 @@ void main() {
   });
 
   testWidgets(
+    'students can share one selected flashcard without sharing review history',
+    (tester) async {
+      final store = await EducationStore.open();
+      await store.addCard({
+        'id': 'share-card-1',
+        'q': 'فتوسنتز چیست؟',
+        'a': 'فرایندی است که گیاه با نور، آب و دی‌اکسیدکربن غذا می‌سازد.',
+        'topic': 'زیست‌شناسی',
+        'interval': 0,
+        'ease': 2.5,
+        'reps': 0,
+        'lapses': 0,
+        'dueAt': DateTime.now().toIso8601String(),
+      });
+      const channel = MethodChannel('ir.moshaver.tahsili/share');
+      String? sharedText;
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async {
+          expect(call.method, 'shareText');
+          sharedText = (call.arguments as Map)['text'] as String;
+          return true;
+        },
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboardText = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+
+      await tester.pumpWidget(
+        frame(CardsPage(store: store, changed: () {})),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('نمایش پاسخ'));
+      await tester.pumpAndSettle();
+      final shareButton = find.byKey(
+        const ValueKey('flashcard-share-share-card-1'),
+      );
+      await tester.ensureVisible(shareButton);
+      await tester.tap(shareButton);
+      await tester.pumpAndSettle();
+
+      expect(sharedText, contains('فتوسنتز چیست؟'));
+      expect(sharedText, contains('فرایندی است که گیاه'));
+      expect(sharedText, contains('زیست‌شناسی'));
+      expect(sharedText, contains(simorghStudyDownloadUrl));
+      expect(sharedText!.length, lessThanOrEqualTo(4000));
+
+      final copyButton = find.byKey(
+        const ValueKey('flashcard-copy-share-card-1'),
+      );
+      await tester.ensureVisible(copyButton);
+      await tester.tap(copyButton);
+      await tester.pumpAndSettle();
+      expect(clipboardText, sharedText);
+      expect(tester.takeException(), isNull);
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+    },
+  );
+  testWidgets(
     'students can share or copy one AI answer without sharing their question',
     (tester) async {
       final store = await EducationStore.open();
