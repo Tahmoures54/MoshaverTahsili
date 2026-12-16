@@ -1836,19 +1836,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               const SimorghSectionTitle(title: 'دسترسی سریع'),
               _QuickAction(
-                icon: Icons.help_outline,
-                title: 'راهنمای استفاده از سیمرغ',
-                subtitle: 'آشنایی با امکانات و روش استفاده از هر بخش',
-                onTap: () => _open(
-                  HelpCenterPage(
-                    onOpenFeature: (tab) {
-                      Navigator.of(context).pop();
-                      widget.go(tab);
-                    },
-                  ),
-                ),
-              ),
-              _QuickAction(
                 icon: Icons.calendar_month_outlined,
                 title: 'برنامه مطالعه',
                 subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
