@@ -8,8 +8,7 @@ import 'learning_engine.dart';
 import 'mastery_estimator.dart';
 import 'ui.dart';
 
-const simorghStudyDownloadUrl =
-    'https://cafebazaar.ir/app/ir.moshaver.tahsili';
+const simorghStudyDownloadUrl = 'https://cafebazaar.ir/app/ir.moshaver.tahsili';
 
 int _idSequence = 0;
 
