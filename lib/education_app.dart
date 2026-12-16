@@ -1293,10 +1293,7 @@ class _DashboardState extends State<Dashboard> {
                         ? null
                         : () => _openPage(
                             HelpCenterPage(
-                              onOpenFeature: (tab) {
-                                Navigator.of(context).pop();
-                                _goFromHelp(tab);
-                              },
+                              onOpenFeature: _goFromHelp,
                             ),
                           ),
                     icon: const Icon(Icons.help_outline),
