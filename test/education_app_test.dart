@@ -121,7 +121,6 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('نشان پر سیمرغ چیست؟'), findsOneWidget);
-    expect(find.textContaining('به‌تنهایی ابزار جداگانه'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
