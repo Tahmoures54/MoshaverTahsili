@@ -141,6 +141,7 @@ void main() {
     await tester.tap(find.text('رفتن به برنامه'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     expect(find.text('برنامه مطالعه من'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
