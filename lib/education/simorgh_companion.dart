@@ -417,73 +417,128 @@ SimorghGuidance buildSimorghGuidance({
   );
 }
 
-/// Compact static mascot for the chat header.
-class SimorghChatAvatar extends StatelessWidget {
+/// Animated compact mascot for the chat header.
+class SimorghChatAvatar extends StatefulWidget {
   const SimorghChatAvatar({super.key, required this.state});
 
   final SimorghChatState state;
+
+  @override
+  State<SimorghChatAvatar> createState() => _SimorghChatAvatarState();
+}
+
+class _SimorghChatAvatarState extends State<SimorghChatAvatar>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final AnimationController _animation;
+  bool _foreground = true;
+  bool _motionEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    _animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    );
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (mounted) setState(_syncAnimation);
+  }
+
+  void _syncAnimation() {
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _motionEnabled = _foreground && !reduceMotion && TickerMode.of(context);
+    if (_motionEnabled) {
+      if (!_animation.isAnimating) _animation.repeat();
+    } else {
+      _animation.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _animation.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Row(
-        children: [
-          const SizedBox(width: 2),
-          ExcludeSemantics(
-            child: RepaintBoundary(
-              child: SizedBox(
-                width: 62,
-                height: 72,
-                child: CustomPaint(
-                  key: const ValueKey('simorgh-chat-avatar'),
-                  painter: _SimorghCompanionPainter(
-                    phase: 0.5,
-                    mood: state.visualMood,
-                    dark: theme.brightness == Brightness.dark,
+    return TickerMode(
+      key: const ValueKey('simorgh-chat-avatar-ticker'),
+      enabled: _motionEnabled,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
+          children: [
+            const SizedBox(width: 2),
+            ExcludeSemantics(
+              child: RepaintBoundary(
+                child: SizedBox(
+                  width: 62,
+                  height: 72,
+                  child: CustomPaint(
+                    key: const ValueKey('simorgh-chat-avatar'),
+                    painter: _SimorghCompanionPainter(
+                      phase: 0.5,
+                      mood: widget.state.visualMood,
+                      animation: _motionEnabled ? _animation : null,
+                      dark: theme.brightness == Brightness.dark,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'سیمرغ',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Semantics(
-                  // Avoid repeatedly announcing state changes during chat.
-                  liveRegion: false,
-                  child: Text(
-                    state.label,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.6,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'سیمرغ',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'همراه تو در مسیر دانایی',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 3),
+                  Semantics(
+                    liveRegion: false,
+                    child: Text(
+                      widget.state.label,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        height: 1.6,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    'همراه تو در مسیر دانایی',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -814,12 +869,23 @@ class _SimorghCompanionPainter extends CustomPainter {
     canvas.drawCircle(const Offset(0, 46), 1.7, Paint()..color = _teal);
   }
 
-  void _drawWing(Canvas canvas, {required bool near, required double lift}) {
+  void _drawWing(
+    Canvas canvas, {
+    required bool near,
+    required double lift,
+    required double flap,
+  }) {
     canvas.save();
 
     if (!near) {
       canvas.scale(-1, 1);
     }
+    // Rotate each wing around its shoulder instead of stretching the feathers
+    // alone. The mirrored far wing naturally follows the opposite direction.
+    canvas
+      ..translate(5, -7)
+      ..rotate(flap)
+      ..translate(-5, 7);
 
     final wing = Path()
       ..moveTo(5, -7)
@@ -905,7 +971,18 @@ class _SimorghCompanionPainter extends CustomPainter {
     _shape(canvas, neck, _gold, outlined: true);
   }
 
-  void _drawHead(Canvas canvas) {
+  void _drawHead(
+    Canvas canvas, {
+    required double tilt,
+    required double gaze,
+    required double blink,
+  }) {
+    canvas.save();
+    canvas
+      ..translate(20, -34)
+      ..rotate(tilt)
+      ..translate(-20, 34);
+
     const head = Offset(20, -34);
 
     canvas.drawCircle(head, 8.1, Paint()..color = _cream);
@@ -933,28 +1010,21 @@ class _SimorghCompanionPainter extends CustomPainter {
       ..strokeWidth = 1.2
       ..strokeCap = StrokeCap.round;
 
-    if (mood == SimorghMood.celebrating || mood == SimorghMood.gentle) {
+    final naturallyClosed =
+        mood == SimorghMood.celebrating || mood == SimorghMood.gentle;
+    final eyeY = mood == SimorghMood.thinking ? -36.5 : -35.0;
+    if (naturallyClosed || blink > 0.72) {
       final eye = Path()
-        ..moveTo(21.5, -35)
-        ..quadraticBezierTo(
-          23,
-          mood == SimorghMood.celebrating ? -37 : -34,
-          25,
-          -35,
-        );
+        ..moveTo(21.5, eyeY)
+        ..quadraticBezierTo(23, eyeY - 2, 25, eyeY);
 
       canvas.drawPath(eye, eyePaint);
     } else {
-      final eyeY = mood == SimorghMood.thinking ? -36.5 : -35.0;
-
-      canvas.drawCircle(Offset(23, eyeY), 2, Paint()..color = Colors.white);
+      final eyeCenter = Offset(23.2 + gaze, eyeY);
+      canvas.drawCircle(eyeCenter, 2, Paint()..color = Colors.white);
+      canvas.drawCircle(eyeCenter.translate(0.55, 0), 1.15, Paint()..color = _navy);
       canvas.drawCircle(
-        Offset(mood == SimorghMood.thinking ? 23.1 : 23.7, eyeY),
-        1.15,
-        Paint()..color = _navy,
-      );
-      canvas.drawCircle(
-        Offset(24, eyeY - 0.45),
+        eyeCenter.translate(0.85, -0.45),
         0.35,
         Paint()..color = Colors.white,
       );
@@ -980,6 +1050,7 @@ class _SimorghCompanionPainter extends CustomPainter {
 
       _shape(canvas, crest, crestColors[i], outlined: true);
     }
+    canvas.restore();
   }
 
   void _drawFeet(Canvas canvas) {
@@ -1035,7 +1106,13 @@ class _SimorghCompanionPainter extends CustomPainter {
 
     final rawPhase = animation?.value ?? phase;
     final safePhase = rawPhase.isFinite ? rawPhase : 0.5;
-    final wave = math.sin(safePhase * math.pi * 2);
+    final angle = safePhase * math.pi * 2;
+    final wave = math.sin(angle);
+    final secondaryWave = math.sin(angle - 0.55);
+    final blink = math.max(
+      (1 - (safePhase - 0.22).abs() / 0.018).clamp(0.0, 1.0),
+      (1 - (safePhase - 0.72).abs() / 0.018).clamp(0.0, 1.0),
+    );
 
     final scale = math.min(size.width / 100, size.height / 124);
 
@@ -1080,11 +1157,29 @@ class _SimorghCompanionPainter extends CustomPainter {
         ..color = _gold.withValues(alpha: 0.3),
     );
 
-    _drawTail(canvas, wave);
-    _drawWing(canvas, near: false, lift: lift);
-    _drawWing(canvas, near: true, lift: lift);
+    _drawTail(canvas, secondaryWave);
+
+    final flapStrength = switch (mood) {
+      SimorghMood.celebrating => 0.12,
+      SimorghMood.encouraging => 0.075,
+      SimorghMood.thinking => 0.035,
+      SimorghMood.gentle => 0.025,
+      SimorghMood.welcome => 0.055,
+    };
+    final flap = math.sin(angle * 2 - 0.45) * flapStrength;
+    _drawWing(canvas, near: false, lift: lift, flap: flap);
+    _drawWing(canvas, near: true, lift: lift, flap: flap);
+
+    final breath = math.sin(angle + 0.35) * 0.012;
+    canvas.save();
+    canvas.scale(1 + breath, 1 - breath * 0.45);
     _drawBody(canvas);
-    _drawHead(canvas);
+    canvas.restore();
+
+    final headTilt = math.sin(angle * 0.72) * 0.035 +
+        (mood == SimorghMood.thinking ? 0.055 : 0);
+    final gaze = math.sin(angle * 0.8 - 0.6) * 0.65;
+    _drawHead(canvas, tilt: headTilt, gaze: gaze, blink: blink);
     _drawFeet(canvas);
     _drawSparks(canvas, wave);
 
