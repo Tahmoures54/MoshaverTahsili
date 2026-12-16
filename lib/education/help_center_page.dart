@@ -137,7 +137,12 @@ class HelpCenterPage extends StatelessWidget {
                 'خلاصه‌نویسی مفهومی و تحلیل اشتباه‌ها آشنا شو. '
                 'یک روش متناسب با درس و شرایطت انتخاب کن.',
             actionLabel: 'دیدن روش‌های مطالعه',
-            onTap: onOpenStudyTips,
+            onTap: onOpenStudyTips ??
+                () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StudyTipsPage(),
+                  ),
+                ),
           ),
           const SizedBox(height: 8),
           const _GuideSectionTitle(
