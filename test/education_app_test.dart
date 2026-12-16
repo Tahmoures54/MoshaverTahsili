@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -821,7 +822,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('study guide share message includes content and Bazaar download link', () {
+  test(
+    'study guide share message includes content and Bazaar download link',
+    () {
     final message = StudyTipsPage.buildShareText(0);
     expect(message, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
     expect(message, contains('تمرین پیشنهادی:'));
@@ -829,12 +832,13 @@ void main() {
       message,
       contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
     );
-    expect(message, contains('سیمرغ را نصب کن'));
-  });
+      expect(message, contains('سیمرغ را نصب کن'));
+    },
+  );
 
-  testWidgets('study guide share action opens native chooser with selected content', (
-    tester,
-  ) async {
+  testWidgets(
+    'study guide share action opens native chooser with selected content',
+    (tester) async {
     const channel = MethodChannel('ir.moshaver.tahsili/share');
     String? sharedText;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -856,13 +860,16 @@ void main() {
       sharedText,
       contains('https://cafebazaar.ir/app/ir.moshaver.tahsili'),
     );
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      null,
-    );
-  });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+    },
+  );
 
-  testWidgets('offline study guide supports local practice and feedback', (tester) async {
+  testWidgets(
+    'offline study guide supports local practice and feedback',
+    (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();
