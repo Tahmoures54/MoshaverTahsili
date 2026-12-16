@@ -16,6 +16,7 @@ class HelpCenterPage extends StatelessWidget {
     final callback = onOpenFeature;
     if (callback == null) return;
     callback(tab);
+    Navigator.of(context).maybePop();
   }
 
   @override
