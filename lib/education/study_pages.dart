@@ -1303,7 +1303,7 @@ class _FlashcardTile extends StatelessWidget {
   }
 }
 
-class StudyTipsPage extends StatelessWidget {
+class StudyTipsPage extends StatefulWidget {
   const StudyTipsPage({super.key});
 
   static const tips = [
@@ -1373,6 +1373,100 @@ class StudyTipsPage extends StatelessWidget {
   ];
 
   @override
+  State<StudyTipsPage> createState() => _StudyTipsPageState();
+}
+
+class _StudyTipsPageState extends State<StudyTipsPage> {
+  static const _selectedKey = 'simorgh.study_guide.selected.v1';
+  static const _completedKey = 'simorgh.study_guide.completed.v1';
+  static const _feedbackKey = 'simorgh.study_guide.feedback.v1';
+
+  int? _selectedIndex;
+  final Set<int> _completed = {};
+  final Map<int, int> _feedback = {};
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final selected = prefs.getInt(_selectedKey);
+      final completed = (prefs.getStringList(_completedKey) ?? [])
+          .map(int.tryParse)
+          .whereType<int>()
+          .where((index) => index >= 0 && index < StudyTipsPage.tips.length);
+      final feedback = <int, int>{};
+      for (final item in prefs.getStringList(_feedbackKey) ?? <String>[]) {
+        final parts = item.split(':');
+        if (parts.length != 2) continue;
+        final index = int.tryParse(parts[0]);
+        final rating = int.tryParse(parts[1]);
+        if (index != null &&
+            rating != null &&
+            index >= 0 &&
+            index < StudyTipsPage.tips.length &&
+            (rating == 1 || rating == 2)) {
+          feedback[index] = rating;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _selectedIndex = selected != null &&
+                selected >= 0 &&
+                selected < StudyTipsPage.tips.length
+            ? selected
+            : null;
+        _completed
+          ..clear()
+          ..addAll(completed);
+        _feedback
+          ..clear()
+          ..addAll(feedback);
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _saveProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_selectedKey, _selectedIndex ?? -1);
+      await prefs.setStringList(
+        _completedKey,
+        _completed.map((index) => index.toString()).toList(),
+      );
+      await prefs.setStringList(
+        _feedbackKey,
+        _feedback.entries.map((entry) => '${entry.key}:${entry.value}').toList(),
+      );
+    } catch (_) {
+      // The guide remains usable even if local preference storage is unavailable.
+    }
+  }
+
+  void _selectMethod(int index) {
+    setState(() => _selectedIndex = index);
+    _saveProgress();
+  }
+
+  void _completeExercise(int index) {
+    setState(() => _completed.add(index));
+    _saveProgress();
+  }
+
+  void _rateMethod(int index, int rating) {
+    setState(() => _feedback[index] = rating);
+    _saveProgress();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('روش‌های مؤثر مطالعه')),
     body: ListView(
@@ -1385,34 +1479,164 @@ class StudyTipsPage extends StatelessWidget {
               'روش مناسب را با نوع درس و شرایط خودت هماهنگ کن.',
           icon: Icons.menu_book_outlined,
         ),
-        for (final tip in tips)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'مسیر تمرین من',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _loading
+                      ? 'در حال خواندن پیشرفت ذخیره‌شده...'
+                      : 'از ${StudyTipsPage.tips.length} روش، '
+                          '${_completed.length} تمرین را انجام داده‌ای.',
+                  style: const TextStyle(height: 1.7),
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: _completed.length / StudyTipsPage.tips.length,
+                  minHeight: 7,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'پیشرفت فقط روی همین دستگاه ذخیره می‌شود.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (var index = 0; index < StudyTipsPage.tips.length; index++)
+          _buildTipCard(index),
+      ],
+    ),
+  );
+
+  Widget _buildTipCard(int index) {
+    final tip = StudyTipsPage.tips[index];
+    final selected = _selectedIndex == index;
+    final completed = _completed.contains(index);
+    final rating = _feedback[index];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
                     tip.$1,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(tip.$2, style: const TextStyle(height: 1.8)),
-                  const SizedBox(height: 10),
-                  Text(
-                    'تمرین پیشنهادی: ${tip.$3}',
-                    style: const TextStyle(color: teal, height: 1.7),
-                  ),
-                ],
-              ),
+                ),
+                if (completed)
+                  const Icon(Icons.check_circle, color: teal, size: 22),
+              ],
             ),
-          ),
-      ],
-    ),
-  );
+            const SizedBox(height: 8),
+            Text(tip.$2, style: const TextStyle(height: 1.8)),
+            const SizedBox(height: 10),
+            Text(
+              'تمرین پیشنهادی: ${tip.$3}',
+              style: const TextStyle(color: teal, height: 1.7),
+            ),
+            const SizedBox(height: 12),
+            if (!selected)
+              OutlinedButton.icon(
+                key: Key('study_select_$index'),
+                onPressed: () => _selectMethod(index),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('انتخاب و شروع تمرین'),
+              ),
+            if (selected) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: teal.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'تمرین کوتاه تو',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      tip.$3,
+                      style: const TextStyle(height: 1.7),
+                    ),
+                    const SizedBox(height: 10),
+                    if (completed)
+                      const Row(
+                        children: [
+                          Icon(Icons.check_circle, color: teal, size: 19),
+                          SizedBox(width: 6),
+                          Text('این تمرین را انجام داده‌ای.'),
+                        ],
+                      )
+                    else
+                      FilledButton.icon(
+                        key: Key('study_complete_$index'),
+                        onPressed: () => _completeExercise(index),
+                        icon: const Icon(Icons.check),
+                        label: const Text('تمرین را انجام دادم'),
+                      ),
+                    const Divider(height: 24),
+                    const Text(
+                      'این روش برایت چقدر مفید بود؟',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          key: Key('study_feedback_helpful_$index'),
+                          label: const Text('مفید بود'),
+                          selected: rating == 1,
+                          onSelected: (_) => _rateMethod(index, 1),
+                        ),
+                        ChoiceChip(
+                          key: Key('study_feedback_unsure_$index'),
+                          label: const Text('هنوز مطمئن نیستم'),
+                          selected: rating == 2,
+                          onSelected: (_) => _rateMethod(index, 2),
+                        ),
+                      ],
+                    ),
+                    if (rating != null)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text(
+                          'بازخوردت روی همین دستگاه ذخیره شد.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _TaskDialog extends StatefulWidget {
