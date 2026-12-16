@@ -868,6 +868,11 @@ void main() {
   testWidgets('offline study guide supports local practice and feedback', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
     await tester.pumpAndSettle();
