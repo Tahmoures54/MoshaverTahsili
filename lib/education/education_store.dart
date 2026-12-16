@@ -172,14 +172,25 @@ class EducationStore extends ChangeNotifier {
     SecureLocalCipher? cipher,
     @visibleForTesting Future<bool> Function(String key)? removePreference,
   }) async {
+    // Debug-only phase timings help identify startup bottlenecks on devices.
+    // No student data, wallet values, or stored content is logged.
+    final startup = Stopwatch()..start();
+    final preferencesTimer = Stopwatch()..start();
+    final resolvedPreferences =
+        preferences ?? await SharedPreferences.getInstance();
+    preferencesTimer.stop();
+
     final store = EducationStore(
-      preferences ?? await SharedPreferences.getInstance(),
+      resolvedPreferences,
       cipher: cipher ?? secureCipherOverride ?? const AndroidKeystoreCipher(),
       removePreference: removePreference,
     );
 
+    final secureDataTimer = Stopwatch()..start();
     await store._initializeSecureData();
+    secureDataTimer.stop();
 
+    final recoveryTimer = Stopwatch()..start();
     try {
       await store.refundInterruptedRequests();
     } on Object {
@@ -190,8 +201,20 @@ class EducationStore extends ChangeNotifier {
           'کیف پول فعلاً در دسترس نیست. '
           'برنامه را دوباره باز کن.';
     }
+    recoveryTimer.stop();
 
     store._initialized = true;
+    startup.stop();
+
+    if (kDebugMode) {
+      debugPrint(
+        '[startup] EducationStore.open '
+        'preferences=${preferencesTimer.elapsedMilliseconds}ms '
+        'secureData=${secureDataTimer.elapsedMilliseconds}ms '
+        'recovery=${recoveryTimer.elapsedMilliseconds}ms '
+        'total=${startup.elapsedMilliseconds}ms',
+      );
+    }
 
     return store;
   }
