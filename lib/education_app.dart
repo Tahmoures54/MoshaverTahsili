@@ -1857,7 +1857,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               _QuickAction(
                 icon: Icons.auto_awesome_outlined,
                 title: 'مربی یادگیری من',
-                subtitle: 'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
+                subtitle:
+                    'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
                 onTap: () => _open(LearningCoachPage(store: store)),
               ),
               _QuickAction(
