@@ -210,8 +210,13 @@ void main() {
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     final coachAction = find.byKey(const Key('open_learning_coach'));
     expect(coachAction, findsOneWidget);
-    expect(tester.widget<ListTile>(coachAction).onTap, isNotNull);
-    await tester.tap(coachAction);
+    final coachTile = find.descendant(
+      of: coachAction,
+      matching: find.byType(ListTile),
+    );
+    expect(coachTile, findsOneWidget);
+    expect(tester.widget<ListTile>(coachTile).onTap, isNotNull);
+    await tester.tap(coachTile);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
