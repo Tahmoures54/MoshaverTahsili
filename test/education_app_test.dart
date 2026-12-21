@@ -1246,10 +1246,7 @@ void main() {
     tester,
   ) async {
     final store = await EducationStore.open();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day)
-        .toIso8601String()
-        .substring(0, 10);
+    final today = DateTime.now().toIso8601String().substring(0, 10);
     await store.addTask({
       'id': 'today-task',
       'title': 'مرور فصل اول',
