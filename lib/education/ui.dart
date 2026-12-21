@@ -7,6 +7,7 @@ import 'education_store.dart';
 const navy = Color(0xFF142D4E);
 const blue = Color(0xFF236B9A);
 const teal = Color(0xFF20B8AE);
+const primaryTeal = Color(0xFF087F79);
 const pale = Color(0xFFF5F8FC);
 const simorghGold = Color(0xFFF2BE58);
 
@@ -107,8 +108,10 @@ void showMessage(BuildContext context, String message) {
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: navy,
-    primary: navy,
+    primary: primaryTeal,
+    onPrimary: Colors.white,
     secondary: teal,
+    onSecondary: navy,
     tertiary: simorghGold,
     surface: const Color(0xFFFCFDFE),
     brightness: Brightness.light,
@@ -132,20 +135,26 @@ ThemeData buildAppTheme() {
 
   final textTheme = fontTheme.copyWith(
     headlineSmall: fontTheme.headlineSmall?.copyWith(
+      fontSize: 26,
       fontWeight: FontWeight.w800,
       height: 1.45,
     ),
     titleLarge: fontTheme.titleLarge?.copyWith(
+      fontSize: 22,
       fontWeight: FontWeight.w800,
       height: 1.45,
     ),
     titleMedium: fontTheme.titleMedium?.copyWith(
+      fontSize: 18,
       fontWeight: FontWeight.w700,
       height: 1.5,
     ),
-    bodyLarge: fontTheme.bodyLarge?.copyWith(height: 1.8),
-    bodyMedium: fontTheme.bodyMedium?.copyWith(height: 1.75),
-    labelLarge: fontTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+    bodyLarge: fontTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.8),
+    bodyMedium: fontTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.75),
+    bodySmall: fontTheme.bodySmall?.copyWith(fontSize: 14, height: 1.7),
+    labelLarge: fontTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+    labelMedium: fontTheme.labelMedium?.copyWith(fontSize: 14),
+    labelSmall: fontTheme.labelSmall?.copyWith(fontSize: 13),
   );
 
   return base.copyWith(
@@ -160,7 +169,7 @@ ThemeData buildAppTheme() {
       titleTextStyle: TextStyle(
         fontFamily: 'Vazirmatn',
         color: navy,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: FontWeight.w800,
       ),
     ),
@@ -177,7 +186,7 @@ ThemeData buildAppTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: Color(0xFFD8E2ED)),
@@ -188,7 +197,7 @@ ThemeData buildAppTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: teal, width: 1.7),
+        borderSide: const BorderSide(color: primaryTeal, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -202,17 +211,17 @@ ThemeData buildAppTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       elevation: 0,
-      indicatorColor: teal.withValues(alpha: .16),
+      indicatorColor: teal.withValues(alpha: .18),
       labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
         textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: teal,
-        foregroundColor: navy,
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        backgroundColor: primaryTeal,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(48, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
           fontFamily: 'Vazirmatn',
           fontWeight: FontWeight.w700,
@@ -223,8 +232,8 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: navy,
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        minimumSize: const Size(48, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
         textStyle: const TextStyle(
           fontFamily: 'Vazirmatn',
           fontWeight: FontWeight.w700,
@@ -264,7 +273,7 @@ ThemeData buildAppTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: teal,
+      color: primaryTeal,
       linearTrackColor: Color(0xFFE5EEF3),
     ),
   );
@@ -307,7 +316,7 @@ class SimorghHomeHero extends StatelessWidget {
               greeting,
               style: TextStyle(
                 color: const Color(0xFFFFE8B2),
-                fontSize: compact ? 16 : 19,
+                fontSize: compact ? 17 : 20,
                 fontWeight: FontWeight.w900,
                 height: 1.5,
               ),
@@ -317,7 +326,7 @@ class SimorghHomeHero extends StatelessWidget {
               'همراه دانای راه آینده',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 height: 1.6,
               ),
@@ -328,8 +337,8 @@ class SimorghHomeHero extends StatelessWidget {
                 grade,
                 style: const TextStyle(
                   color: Color(0xFFD9E7F2),
-                  fontSize: 11,
-                  height: 1.6,
+                  fontSize: 13,
+                  height: 1.7,
                 ),
               ),
             ],
@@ -383,7 +392,7 @@ class SimorghHomeHero extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white,
                   height: 1.8,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
               ),
               const SizedBox(height: 12),
@@ -509,7 +518,7 @@ class NoticeCard extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(color: foreground, height: 1.8, fontSize: 13),
+                style: TextStyle(color: foreground, height: 1.8, fontSize: 14),
               ),
             ),
           ],
