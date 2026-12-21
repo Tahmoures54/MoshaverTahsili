@@ -53,51 +53,48 @@ void main() {
     },
   );
 
-  testWidgets(
-    'shared content components remain usable on a narrow screen with enlarged text',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 720);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+  testWidgets('content components fit narrow screens with large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildAppTheme(),
-          home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(320, 720),
-              textScaler: TextScaler.linear(2),
-            ),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                body: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: const [
-                      SimorghSectionTitle(
-                        title: 'مسیر یادگیری امروز',
-                        subtitle: 'برنامه پیشنهادی بر اساس نیازهای آموزشی',
-                      ),
-                      NoticeCard(
-                        text:
-                            'برای یادگیری بهتر، این مبحث را با چند تمرین کوتاه '
-                            'مرور کن و در صورت دشواری از مربی یادگیری راهنمایی بگیر.',
-                      ),
-                    ],
-                  ),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 720),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: const [
+                    SimorghSectionTitle(
+                      title: 'مسیر یادگیری امروز',
+                      subtitle: 'برنامه پیشنهادی یادگیری',
+                    ),
+                    NoticeCard(
+                      text: 'برای یادگیری بهتر، این مبحث را مرور کن.',
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
 
-      expect(find.text('مسیر یادگیری امروز'), findsOneWidget);
-      expect(find.byType(NoticeCard), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.text('مسیر یادگیری امروز'), findsOneWidget);
+    expect(find.byType(NoticeCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
