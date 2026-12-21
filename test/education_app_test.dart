@@ -1271,6 +1271,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('learning coach shows a grounded progress report', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    final now = DateTime.now();
+    await store.addExam({
+      'id': 'report-exam-1',
+      'subject': 'ریاضی',
+      'score': 12,
+      'max': 20,
+      'createdAt': now.subtract(const Duration(days: 8)).toIso8601String(),
+    });
+    await store.addExam({
+      'id': 'report-exam-2',
+      'subject': 'ریاضی',
+      'score': 16,
+      'max': 20,
+      'createdAt': now.toIso8601String(),
+    });
+    await store.addTask({
+      'id': 'report-task',
+      'title': 'تمرین ثبت‌شده',
+      'minutes': 30,
+      'done': false,
+      'dueDate': now.toIso8601String().substring(0, 10),
+    });
+    await store.toggleTask('report-task');
+    await store.addCard({
+      'id': 'report-card',
+      'front': 'پرسش',
+      'back': 'پاسخ',
+      'dueAt': now.subtract(const Duration(days: 1)).toIso8601String(),
+    });
+
+    await tester.pumpWidget(frame(LearningCoachPage(store: store)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('گزارش پیشرفت ثبت‌شده'), findsOneWidget);
+    expect(find.text('نتیجه درس‌ها'), findsOneWidget);
+    expect(find.text('ریاضی'), findsOneWidget);
+    expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
+    expect(find.textContaining('فلش‌کارت برای مرور سررسید شده است'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('planner rejects malformed task durations at storage boundary', (
     tester,
   ) async {
