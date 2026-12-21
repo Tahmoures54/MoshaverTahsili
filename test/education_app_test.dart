@@ -210,7 +210,13 @@ void main() {
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     await tester.tap(find.text('مربی یادگیری من'));
     await tester.pumpAndSettle();
-    expect(find.byType(LearningCoachPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('مربی یادگیری من'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
