@@ -865,12 +865,20 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     String displayedDay,
   ) {
     final day = parseDay(displayedDay);
-    final tasks = day == null
-        ? <Map<String, dynamic>>[]
-        : widget.store.tasks
-            .where((task) => _coachTaskIsOnDay(task, day))
-            .toList(growable: false);
+    final tasks = <Map<String, dynamic>>[];
+
+    if (day != null) {
+      tasks.addAll(
+        widget.store.tasks.where(
+          (task) => _coachTaskIsOnDay(task, day),
+        ),
+      );
+    }
+
     final completed = tasks.where((task) => task['done'] == true).length;
+    final summary = tasks.isEmpty
+        ? 'هنوز کاری برای امروز ثبت نشده است.'
+        : '${faNumber(completed)} از ${faNumber(tasks.length)} کار انجام شده';
 
     return [
       const SizedBox(height: 12),
@@ -881,18 +889,11 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
         ),
       ),
       const SizedBox(height: 4),
-      Text(
-        tasks.isEmpty
-            ? 'هنوز کاری برای امروز ثبت نشده است.'
-            : '${faNumber(completed)} از '
-                '${faNumber(tasks.length)} کار انجام شده',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+      Text(summary, style: Theme.of(context).textTheme.bodySmall),
       const SizedBox(height: 8),
       if (tasks.isEmpty)
         const NoticeCard(
-          text: 'قدم‌هایی که به برنامه امروز اضافه می‌کنی، '
-              'اینجا نمایش داده می‌شوند.',
+          text: 'قدم‌های امروز در همین فهرست نمایش داده می‌شوند.',
           icon: Icons.event_note_outlined,
         ),
       for (final task in tasks)
@@ -913,8 +914,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
               ),
             ),
             subtitle: Text(
-              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} '
-              'دقیقه',
+              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} دقیقه',
             ),
           ),
         ),
