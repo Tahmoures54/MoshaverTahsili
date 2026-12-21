@@ -885,7 +885,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
         tasks.isEmpty
             ? 'هنوز کاری برای امروز ثبت نشده است.'
             : '${faNumber(completed)} از '
-                  '${faNumber(tasks.length)} کار انجام شده',
+                '${faNumber(tasks.length)} کار انجام شده',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
