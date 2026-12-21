@@ -224,7 +224,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
-    await tester.pageBack();
+    Navigator.of(tester.element(find.byType(LearningCoachPage))).pop();
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
