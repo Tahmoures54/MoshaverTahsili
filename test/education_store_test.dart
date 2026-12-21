@@ -272,6 +272,49 @@ void main() {
   });
 
   test(
+    'stale callbacks from an older reservation cannot change a newer attempt',
+    () async {
+      final store = await EducationStore.open();
+
+      final first = await store.prepareAiRequest(
+        id: 'attempted-request',
+        question: 'same question',
+      );
+      expect(first.attempt, 1);
+      expect(store.credits, 4);
+
+      await store.refundAiRequest('attempted-request', attempt: first.attempt);
+      expect(store.credits, 5);
+
+      final second = await store.prepareAiRequest(
+        id: 'attempted-request',
+        question: 'same question',
+      );
+      expect(second.attempt, 2);
+      expect(store.credits, 4);
+
+      // An old response/refund callback must not complete or refund attempt 2.
+      await store.completeAiRequest(
+        'attempted-request',
+        'stale response',
+        attempt: first.attempt,
+      );
+      await store.refundAiRequest('attempted-request', attempt: first.attempt);
+
+      expect(store.savedAiAnswer('attempted-request'), isNull);
+      expect(store.credits, 4);
+
+      await store.completeAiRequest(
+        'attempted-request',
+        'current response',
+        attempt: second.attempt,
+      );
+      expect(store.savedAiAnswer('attempted-request'), 'current response');
+      expect(store.credits, 4);
+    },
+  );
+
+  test(
     'startup refunds interrupted paid and free reservations exactly once',
     () async {
       SharedPreferences.setMockInitialValues({
