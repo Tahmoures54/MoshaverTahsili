@@ -703,7 +703,6 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     }
   }
 
-
   List<Widget> _buildProgressReport(BuildContext context, DateTime now) {
     final report = buildLearningReport(
       exams: widget.store.exams,
@@ -774,7 +773,8 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
                     child: LinearProgressIndicator(
                       value: (subject.average / 100).clamp(0.0, 1.0),
                       minHeight: 7,
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -825,8 +825,10 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
                   child: LinearProgressIndicator(
                     value: maxCompleted == 0
                         ? 0
-                        : (week.completedMinutes / maxCompleted)
-                            .clamp(0.0, 1.0),
+                        : (week.completedMinutes / maxCompleted).clamp(
+                            0.0,
+                            1.0,
+                          ),
                     minHeight: 6,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),

@@ -1271,7 +1271,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
   testWidgets('learning coach shows a grounded progress report', (
     tester,
   ) async {
@@ -1313,7 +1312,10 @@ void main() {
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
     expect(find.text('ریاضی'), findsOneWidget);
     expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
-    expect(find.textContaining('فلش‌کارت برای مرور سررسید شده است'), findsOneWidget);
+    expect(
+      find.textContaining('فلش‌کارت برای مرور سررسید شده است'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
