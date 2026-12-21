@@ -763,6 +763,9 @@ jobs:
     needs:
       - validate-and-build
 
+    # Do not let a skipped conditional ancestor suppress this job implicitly.
+    # Run only when the build job succeeded and the workflow was not cancelled.
+    if: ${{ !cancelled() && needs.validate-and-build.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
 
