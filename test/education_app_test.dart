@@ -203,6 +203,31 @@ void main() {
     );
     expect(find.text('دسترسی سریع'), findsOneWidget);
     await tester.scrollUntilVisible(
+      find.text('مربی یادگیری من'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('مربی یادگیری من'), findsOneWidget);
+    final coachAction = find.byKey(const Key('open_learning_coach'));
+    expect(coachAction, findsOneWidget);
+    final coachTile = find.descendant(
+      of: coachAction,
+      matching: find.byType(ListTile),
+    );
+    expect(coachTile, findsOneWidget);
+    expect(tester.widget<ListTile>(coachTile).onTap, isNotNull);
+    // The title can become visible while the full ListTile remains partly
+    // outside the viewport. Bring the actual hit target into view before tap.
+    await tester.ensureVisible(coachTile);
+    await tester.pump();
+    await tester.tap(coachTile);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(LearningCoachPage))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
       find.text('برنامه مطالعه'),
       250,
       scrollable: find.byType(Scrollable).first,

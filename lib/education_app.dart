@@ -9,6 +9,7 @@ import 'education/assessment_pages.dart';
 import 'education/backup_page.dart';
 import 'education/credit_shop_page.dart';
 import 'education/education_store.dart';
+import 'education/learning_coach_page.dart';
 import 'education/learning_engine.dart';
 import 'education/help_center_page.dart';
 import 'education/referral_page.dart';
@@ -1854,6 +1855,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               const SimorghSectionTitle(title: 'دسترسی سریع'),
               _QuickAction(
+                key: const Key('open_learning_coach'),
+                icon: Icons.auto_awesome_outlined,
+                title: 'مربی یادگیری من',
+                subtitle:
+                    'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
+                onTap: () => _open(LearningCoachPage(store: store)),
+              ),
+              _QuickAction(
                 icon: Icons.calendar_month_outlined,
                 title: 'برنامه مطالعه',
                 subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
@@ -2170,6 +2179,7 @@ class _DailyGoalCard extends StatelessWidget {
 
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
