@@ -1242,7 +1242,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('learning coach shows and completes today's scheduled tasks', (
+  testWidgets("learning coach shows and completes today's scheduled tasks", (
     tester,
   ) async {
     final store = await EducationStore.open();
@@ -1262,6 +1262,7 @@ void main() {
     expect(find.text('مرور فصل اول'), findsOneWidget);
     final task = find.byKey(const ValueKey('coach-today-task-today-task'));
     expect(task, findsOneWidget);
+    await tester.ensureVisible(task);
     await tester.tap(task);
     await tester.pumpAndSettle();
 
