@@ -884,7 +884,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       Text(
         tasks.isEmpty
             ? 'هنوز کاری برای امروز ثبت نشده است.'
-            : '\${faNumber(completed)} از \${faNumber(tasks.length)} کار انجام شده',
+            : '${faNumber(completed)} از ${faNumber(tasks.length)} کار انجام شده',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
@@ -896,7 +896,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       for (final task in tasks)
         Card(
           child: CheckboxListTile(
-            key: ValueKey('coach-today-task-\${task['id']}'),
+            key: ValueKey('coach-today-task-${task['id']}'),
             value: task['done'] == true,
             onChanged: _savingKey != null
                 ? null
@@ -911,7 +911,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
               ),
             ),
             subtitle: Text(
-              '\${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} دقیقه',
+              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} دقیقه',
             ),
           ),
         ),
