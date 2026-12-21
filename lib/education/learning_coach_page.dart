@@ -860,6 +860,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     ];
   }
 
+  // dart format off
   List<Widget> _buildTodayTasks(
     BuildContext context,
     String displayedDay,
@@ -921,6 +922,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     ];
   }
 
+  // dart format on
   Widget _buildStepCard(
     BuildContext context,
     LearningCoachStep step,
