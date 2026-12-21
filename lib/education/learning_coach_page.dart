@@ -683,6 +683,26 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     }
   }
 
+  Future<void> _toggleTodayTask(String id) async {
+    if (!mounted || _savingKey != null) return;
+
+    setState(() {
+      _savingKey = 'task:$id';
+    });
+
+    try {
+      await widget.store.toggleTask(id);
+    } on Object catch (error) {
+      if (mounted) showMessage(context, friendlyError(error));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _savingKey = null;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -820,6 +840,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
           padding: const EdgeInsets.only(bottom: 8),
           child: NoticeCard(text: note, warning: true),
         ),
+      ..._buildTodayTasks(context, displayedDay),
       if (plan.steps.isEmpty)
         EmptyState(
           title: plan.availableMinutes == 0
@@ -839,6 +860,69 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     ];
   }
 
+  // dart format off
+  List<Widget> _buildTodayTasks(
+    BuildContext context,
+    String displayedDay,
+  ) {
+    final day = parseDay(displayedDay);
+    final tasks = <Map<String, dynamic>>[];
+
+    if (day != null) {
+      tasks.addAll(
+        widget.store.tasks.where(
+          (task) => _coachTaskIsOnDay(task, day),
+        ),
+      );
+    }
+
+    final completed = tasks.where((task) => task['done'] == true).length;
+    final summary = tasks.isEmpty
+        ? 'هنوز کاری برای امروز ثبت نشده است.'
+        : '${faNumber(completed)} از ${faNumber(tasks.length)} کار انجام شده';
+
+    return [
+      const SizedBox(height: 12),
+      Text(
+        'کارهای برنامه امروز',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(summary, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      if (tasks.isEmpty)
+        const NoticeCard(
+          text: 'قدم‌های امروز در همین فهرست نمایش داده می‌شوند.',
+          icon: Icons.event_note_outlined,
+        ),
+      for (final task in tasks)
+        Card(
+          child: CheckboxListTile(
+            key: ValueKey('coach-today-task-${task['id']}'),
+            value: task['done'] == true,
+            onChanged: _savingKey != null
+                ? null
+                : (_) => _toggleTodayTask(task['id'].toString()),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(
+              _cleanCoachText(task['title'], fallback: 'کار بدون عنوان'),
+              style: TextStyle(
+                decoration: task['done'] == true
+                    ? TextDecoration.lineThrough
+                    : null,
+              ),
+            ),
+            subtitle: Text(
+              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} دقیقه',
+            ),
+          ),
+        ),
+    ];
+  }
+
+  // dart format on
   Widget _buildStepCard(
     BuildContext context,
     LearningCoachStep step,
