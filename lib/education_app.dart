@@ -1855,6 +1855,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               const SimorghSectionTitle(title: 'دسترسی سریع'),
               _QuickAction(
+                key: const Key('open_learning_coach'),
                 icon: Icons.auto_awesome_outlined,
                 title: 'مربی یادگیری من',
                 subtitle:
@@ -2178,6 +2179,7 @@ class _DailyGoalCard extends StatelessWidget {
 
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -2193,6 +2195,7 @@ class _QuickAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
+        key: key,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: ExcludeSemantics(child: Icon(icon, color: blue)),
         title: Text(
