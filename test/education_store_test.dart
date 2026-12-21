@@ -283,10 +283,7 @@ void main() {
       expect(first.attempt, 1);
       expect(store.credits, 4);
 
-      await store.refundAiRequest(
-        'attempted-request',
-        attempt: first.attempt,
-      );
+      await store.refundAiRequest('attempted-request', attempt: first.attempt);
       expect(store.credits, 5);
 
       final second = await store.prepareAiRequest(
@@ -302,10 +299,7 @@ void main() {
         'stale response',
         attempt: first.attempt,
       );
-      await store.refundAiRequest(
-        'attempted-request',
-        attempt: first.attempt,
-      );
+      await store.refundAiRequest('attempted-request', attempt: first.attempt);
 
       expect(store.savedAiAnswer('attempted-request'), isNull);
       expect(store.credits, 4);

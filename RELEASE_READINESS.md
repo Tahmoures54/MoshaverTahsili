@@ -49,9 +49,10 @@ if: ${{ !cancelled() && needs.validate-and-build.result == 'success' }}
 
 - Artifact: `android-1.1.2-50530066478-1`
 - Artifact ID: `17327040883`
-- اندازه: `19092519` بایت
-- فایل‌های همراه مورد انتظار: APK، `SHA256SUMS` و گزارش `signature.txt`
-- مالک باید hash APK را کنترل و اثرانگشت گواهی را با گواهی نسخه منتشرشده در Bazaar تطبیق دهد.
+- اندازه ZIP: `19092519` بایت؛ اندازه APK: `19077374` بایت
+- SHA-256 مستقل APK با مقدار `SHA256SUMS` داخل ZIP برابر است: `21bfb20667d69b48fefbf3bba16ece31a7b8e488418dbe3c1939f0f71c5b1981`.
+- گزارش `signature.txt`، verification و pin check را PASSED ثبت می‌کند؛ fingerprint گزارش‌شده: `D50BDF456D0640F5676EDD771B7406E40E066FF4EDF413589F677128D6FC851F`.
+- مالک باید fingerprint را با گواهی نسخه منتشرشده در Bazaar تطبیق دهد.
 - CI در گزارش خود policy گواهی انتشار را pass کرده؛ این جایگزین تطبیق مستقل مالک با گواهی نسخه موجود بازار نیست.
 
 ## 4. دروازه‌های باز
