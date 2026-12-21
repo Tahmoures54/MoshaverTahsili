@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moshaver_tahsili/education/ui.dart';
@@ -9,7 +11,7 @@ double _contrastRatio(Color foreground, Color background) {
     final blue = color.b;
 
     double linearize(double channel) =>
-        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055).pow(2.4);
+        channel <= 0.04045 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
 
     return 0.2126 * linearize(red) +
         0.7152 * linearize(green) +
