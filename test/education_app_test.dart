@@ -208,16 +208,14 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('مربی یادگیری من'), findsOneWidget);
-    await tester.tap(find.text('مربی یادگیری من'));
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('مربی یادگیری من'),
-      ),
-      findsOneWidget,
-    );
+    final coachAction = find.byKey(const Key('open_learning_coach'));
+    expect(coachAction, findsOneWidget);
+    expect(tester.widget<ListTile>(coachAction).onTap, isNotNull);
+    await tester.tap(coachAction);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
+    expect(find.text('مربی یادگیری من'), findsNWidgets(2));
     await tester.pageBack();
     await tester.pumpAndSettle();
 
