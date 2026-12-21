@@ -152,7 +152,10 @@ ThemeData buildAppTheme() {
     bodyLarge: fontTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.8),
     bodyMedium: fontTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.75),
     bodySmall: fontTheme.bodySmall?.copyWith(fontSize: 14, height: 1.7),
-    labelLarge: fontTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+    labelLarge: fontTheme.labelLarge?.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+    ),
     labelMedium: fontTheme.labelMedium?.copyWith(fontSize: 14),
     labelSmall: fontTheme.labelSmall?.copyWith(fontSize: 13),
   );
