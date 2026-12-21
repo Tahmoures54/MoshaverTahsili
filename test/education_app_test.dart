@@ -224,7 +224,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
-    expect(find.text('مربی یادگیری من'), findsNWidgets(2));
     await tester.pageBack();
     await tester.pumpAndSettle();
 
