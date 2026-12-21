@@ -884,13 +884,15 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       Text(
         tasks.isEmpty
             ? 'هنوز کاری برای امروز ثبت نشده است.'
-            : '${faNumber(completed)} از ${faNumber(tasks.length)} کار انجام شده',
+            : '${faNumber(completed)} از '
+                  '${faNumber(tasks.length)} کار انجام شده',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
       if (tasks.isEmpty)
         const NoticeCard(
-          text: 'قدم‌هایی که به برنامه امروز اضافه می‌کنی، اینجا نمایش داده می‌شوند.',
+          text: 'قدم‌هایی که به برنامه امروز اضافه می‌کنی، '
+              'اینجا نمایش داده می‌شوند.',
           icon: Icons.event_note_outlined,
         ),
       for (final task in tasks)
@@ -911,7 +913,8 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
               ),
             ),
             subtitle: Text(
-              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} دقیقه',
+              '${faNumber(_safeCoachMinutes(task['minutes'], fallback: 0))} '
+              'دقیقه',
             ),
           ),
         ),
