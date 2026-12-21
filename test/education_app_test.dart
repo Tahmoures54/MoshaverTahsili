@@ -1242,6 +1242,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('learning coach shows and completes today's scheduled tasks', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    final today = isoDay(startOfDay(DateTime.now()));
+    await store.addTask({
+      'id': 'today-task',
+      'title': 'مرور فصل اول',
+      'minutes': 25,
+      'done': false,
+      'dueDate': today,
+    });
+
+    await tester.pumpWidget(frame(LearningCoachPage(store: store)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('کارهای برنامه امروز'), findsOneWidget);
+    expect(find.text('مرور فصل اول'), findsOneWidget);
+    final task = find.byKey(const ValueKey('coach-today-task-today-task'));
+    expect(task, findsOneWidget);
+    await tester.tap(task);
+    await tester.pumpAndSettle();
+
+    expect(store.tasks.single['done'], isTrue);
+    expect(find.text('۱ از ۱ کار انجام شده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('planner rejects malformed task durations at storage boundary', (
     tester,
   ) async {
