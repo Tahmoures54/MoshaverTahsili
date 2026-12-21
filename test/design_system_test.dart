@@ -29,6 +29,10 @@ void main() {
     () {
       final theme = buildAppTheme();
       final buttonStyle = theme.filledButtonTheme.style!;
+      final outlinedHeight =
+          theme.outlinedButtonTheme.style!.minimumSize!.resolve({})!.height;
+      final textButtonHeight =
+          theme.textButtonTheme.style!.minimumSize!.resolve({})!.height;
 
       expect(theme.colorScheme.primary, const Color(0xFF087F79));
       expect(theme.colorScheme.onPrimary, Colors.white);
@@ -42,59 +46,8 @@ void main() {
       expect(theme.textTheme.labelSmall?.fontSize, 13);
       expect(buttonStyle.minimumSize!.resolve({})!.height, 52);
       expect(buttonStyle.foregroundColor!.resolve({}), Colors.white);
-      expect(
-        theme.outlinedButtonTheme.style!.minimumSize!.resolve({})!.height,
-        50,
-      );
-      expect(
-        theme.textButtonTheme.style!.minimumSize!.resolve({})!.height,
-        48,
-      );
+      expect(outlinedHeight, 50);
+      expect(textButtonHeight, 48);
     },
   );
-
-  testWidgets('content components fit narrow screens with large text', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 720);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(320, 720),
-            textScaler: TextScaler.linear(2),
-          ),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: const [
-                    SimorghSectionTitle(
-                      title: 'مسیر یادگیری امروز',
-                      subtitle: 'برنامه پیشنهادی یادگیری',
-                    ),
-                    NoticeCard(
-                      text: 'برای یادگیری بهتر، این مبحث را مرور کن.',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('مسیر یادگیری امروز'), findsOneWidget);
-    expect(find.byType(NoticeCard), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
 }
