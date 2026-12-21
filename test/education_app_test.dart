@@ -203,6 +203,19 @@ void main() {
     );
     expect(find.text('دسترسی سریع'), findsOneWidget);
     await tester.scrollUntilVisible(
+      find.text('مربی یادگیری من'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('مربی یادگیری من'), findsOneWidget);
+    await tester.tap(find.text('مربی یادگیری من'));
+    await tester.pumpAndSettle();
+    expect(find.text('مربی یادگیری من'), findsOneWidget);
+    expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
       find.text('برنامه مطالعه'),
       250,
       scrollable: find.byType(Scrollable).first,
