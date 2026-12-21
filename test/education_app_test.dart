@@ -216,6 +216,10 @@ void main() {
     );
     expect(coachTile, findsOneWidget);
     expect(tester.widget<ListTile>(coachTile).onTap, isNotNull);
+    // The title can become visible while the full ListTile remains partly
+    // outside the viewport. Bring the actual hit target into view before tap.
+    await tester.ensureVisible(coachTile);
+    await tester.pump();
     await tester.tap(coachTile);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
