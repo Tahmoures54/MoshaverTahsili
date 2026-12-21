@@ -41,7 +41,14 @@ void main() {
       await _settleSafely(tester); // استفاده از helper با Timeout مشخص
 
       // ۳. پذیرش قوانین و شروع
-      await tester.tap(find.byKey(TestKeys.consentCheckbox));
+      // The welcome page is taller than the emulator viewport. Scroll the
+      // consent control into view before tapping it (off-screen taps do not
+      // reach the widget on a real device).
+      final consentCheckbox = find.byKey(TestKeys.consentCheckbox);
+      await tester.ensureVisible(consentCheckbox);
+      await _settleSafely(tester);
+      expect(consentCheckbox, findsOneWidget);
+      await tester.tap(consentCheckbox);
       await _settleSafely(tester);
       await tester.ensureVisible(find.byKey(TestKeys.startButton));
       await _settleSafely(tester);
