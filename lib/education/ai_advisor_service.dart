@@ -65,20 +65,34 @@ class AiAdvisorService {
   }) : _ownsClient = client == null,
        client = client ?? http.Client(),
        apiKey = (apiKey ?? const String.fromEnvironment('AI_API_KEY')).trim(),
-       endpoint =
-           (endpoint ??
-                   const String.fromEnvironment(
-                     'AI_API_ENDPOINT',
-                     defaultValue: 'https://api.avalai.ir/v1',
-                   ))
-               .trim(),
-       model =
-           (model ??
-                   const String.fromEnvironment(
-                     'AI_MODEL',
-                     defaultValue: 'deepseek-chat',
-                   ))
-               .trim();
+       endpoint = (endpoint ?? _defaultEndpoint).trim(),
+       model = _resolveModel(
+         requested: model,
+         configured: const String.fromEnvironment('AI_MODEL'),
+         endpoint: endpoint ?? _defaultEndpoint,
+       );
+
+  static const String _defaultEndpoint = String.fromEnvironment(
+    'AI_API_ENDPOINT',
+    defaultValue: 'https://api.avalai.ir/v1',
+  );
+
+  /// Keep the existing DeepSeek default while making an OpenAI endpoint
+  /// usable without a second model setting. An explicit model always wins.
+  static String _resolveModel({
+    required String? requested,
+    required String configured,
+    required String endpoint,
+  }) {
+    final explicit = requested?.trim() ?? '';
+    if (explicit.isNotEmpty) return explicit;
+
+    final fromBuild = configured.trim();
+    if (fromBuild.isNotEmpty) return fromBuild;
+
+    final host = Uri.tryParse(endpoint.trim())?.host.toLowerCase();
+    return host == 'api.openai.com' ? 'gpt-4o-mini' : 'deepseek-chat';
+  }
 
   final EducationStore? store;
 
@@ -391,7 +405,6 @@ class AiAdvisorService {
     final ledger = store;
 
     var reserved = false;
-    int? reservationAttempt;
     var requestStarted = false;
     var answerReceived = false;
 
@@ -431,7 +444,6 @@ class AiAdvisorService {
 
         // The ledger state changed during recovery.
         reserved = true;
-        reservationAttempt = reservation.attempt;
       }
 
       _checkCancelled(abort);
@@ -488,7 +500,6 @@ class AiAdvisorService {
         }
 
         reserved = true;
-        reservationAttempt = reservation.attempt;
       }
 
       _checkCancelled(abort);
@@ -504,7 +515,7 @@ class AiAdvisorService {
       _checkCancelled(abort);
 
       if (ledger != null) {
-        await ledger.completeAiRequest(id, answer, attempt: reservationAttempt);
+        await ledger.completeAiRequest(id, answer);
       }
 
       return answer;
@@ -513,7 +524,7 @@ class AiAdvisorService {
         try {
           // The store must make this operation idempotent and avoid
           // refunding a request already durably completed.
-          await ledger.refundAiRequest(id, attempt: reservationAttempt);
+          await ledger.refundAiRequest(id);
         } on Object {
           throw const AiException(
             AiErrorKind.storage,
