@@ -192,21 +192,36 @@ void main() {
     final homeList = find.byKey(
       const PageStorageKey<String>('education-home-scroll'),
     );
-    await tester.drag(homeList, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('خلاصه مسیر یادگیری'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
 
-    await tester.drag(homeList, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('دسترسی سریع'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('دسترسی سریع'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('برنامه مطالعه'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('برنامه مطالعه'), findsOneWidget);
-    await tester.drag(homeList, const Offset(0, -420));
-    await tester.pumpAndSettle();
-    await tester.drag(homeList, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('روش‌های مؤثر مطالعه'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    await tester.drag(homeList, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('معرفی سیمرغ به دوستان'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
