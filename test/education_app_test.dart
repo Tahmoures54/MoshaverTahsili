@@ -189,9 +189,6 @@ void main() {
     expect(find.text('درود، سارا!'), findsOneWidget);
     expect(find.text('پیشنهاد امروز سیمرغ'), findsOneWidget);
 
-    final homeList = find.byKey(
-      const PageStorageKey<String>('education-home-scroll'),
-    );
     await tester.scrollUntilVisible(
       find.text('خلاصه مسیر یادگیری'),
       250,
