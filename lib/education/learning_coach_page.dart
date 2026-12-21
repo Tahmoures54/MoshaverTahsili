@@ -868,8 +868,8 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     final tasks = day == null
         ? <Map<String, dynamic>>[]
         : widget.store.tasks
-              .where((task) => _coachTaskIsOnDay(task, day))
-              .toList(growable: false);
+            .where((task) => _coachTaskIsOnDay(task, day))
+            .toList(growable: false);
     final completed = tasks.where((task) => task['done'] == true).length;
 
     return [
