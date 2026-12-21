@@ -2195,7 +2195,6 @@ class _QuickAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        key: key,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: ExcludeSemantics(child: Icon(icon, color: blue)),
         title: Text(
