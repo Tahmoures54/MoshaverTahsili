@@ -391,6 +391,7 @@ class AiAdvisorService {
     final ledger = store;
 
     var reserved = false;
+    int? reservationAttempt;
     var requestStarted = false;
     var answerReceived = false;
 
@@ -430,6 +431,7 @@ class AiAdvisorService {
 
         // The ledger state changed during recovery.
         reserved = true;
+        reservationAttempt = reservation.attempt;
       }
 
       _checkCancelled(abort);
@@ -486,6 +488,7 @@ class AiAdvisorService {
         }
 
         reserved = true;
+        reservationAttempt = reservation.attempt;
       }
 
       _checkCancelled(abort);
@@ -501,7 +504,7 @@ class AiAdvisorService {
       _checkCancelled(abort);
 
       if (ledger != null) {
-        await ledger.completeAiRequest(id, answer);
+        await ledger.completeAiRequest(id, answer, attempt: reservationAttempt);
       }
 
       return answer;
@@ -510,7 +513,7 @@ class AiAdvisorService {
         try {
           // The store must make this operation idempotent and avoid
           // refunding a request already durably completed.
-          await ledger.refundAiRequest(id);
+          await ledger.refundAiRequest(id, attempt: reservationAttempt);
         } on Object {
           throw const AiException(
             AiErrorKind.storage,
