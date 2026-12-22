@@ -55,9 +55,7 @@ class GeminiApiClient {
 
     http.StreamedResponse response;
     try {
-      response = await _client
-          .send(request)
-          .timeout(_timeout);
+      response = await _client.send(request).timeout(_timeout);
     } on Object {
       throw const GeminiCredentialException(
         GeminiCredentialError.network,

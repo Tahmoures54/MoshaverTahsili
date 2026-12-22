@@ -9,10 +9,7 @@ class _SlowBodyClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     return http.StreamedResponse(
-      Stream<List<int>>.periodic(
-        const Duration(seconds: 1),
-        (_) => <int>[123],
-      ),
+      Stream<List<int>>.periodic(const Duration(seconds: 1), (_) => <int>[123]),
       200,
     );
   }
