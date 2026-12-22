@@ -1301,8 +1301,10 @@ void main() {
       'id': 'report-card',
       'front': 'پرسش',
       'back': 'پاسخ',
-      'dueAt': now.subtract(const Duration(days: 1)).toIso8601String(),
+      // Cards without a dueAt are immediately due by the learning-engine
+      // contract; this avoids depending on wall-clock parsing in a widget test.
     });
+    expect(store.cards, hasLength(1));
 
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
     await tester.pumpAndSettle();
