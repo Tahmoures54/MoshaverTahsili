@@ -687,6 +687,7 @@ jobs:
             build/installable/
             build/reports/android/summary.md
             build/reports/android/signature.txt
+            build/reports/android/ai-credential-scan.txt
             pubspec.lock
           if-no-files-found: error
           retention-days: 14
@@ -757,7 +758,7 @@ jobs:
           rm -f -- \
             android/key.properties \
             android/app/upload-keystore.jks \
-            "$RUNNER_TEMP/ai-build-config.json" \
+            "$RUNNER_TEMP/app-build-config.json" \
             "$RUNNER_TEMP/android-config-output.txt"
 
   android-smoke:
