@@ -68,16 +68,21 @@ class AiAdvisorService {
   }) : _ownsClient = client == null,
        client = client ?? http.Client(),
        apiKey = (apiKey ?? '').trim(),
-       endpoint = (endpoint ?? (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint)).trim(),
+       endpoint =
+           (endpoint ?? (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint))
+               .trim(),
        model = _resolveModel(
          requested: model,
          configured: '',
-         endpoint: endpoint ?? (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint),
+         endpoint:
+             endpoint ??
+             (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint),
          useGeminiApi: useGeminiApi,
        );
 
   static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
-  static const String _geminiBaseEndpoint = 'https://generativelanguage.googleapis.com';
+  static const String _geminiBaseEndpoint =
+      'https://generativelanguage.googleapis.com';
 
   /// Keep the existing DeepSeek default while making an OpenAI endpoint
   /// usable without a second model setting. An explicit model always wins.
@@ -499,7 +504,8 @@ class AiAdvisorService {
               'messages': messages,
               'temperature': temperature,
               'max_tokens': maxTokens,
-              if (disableDeepSeekThinking) 'thinking': const {'type': 'disabled'},
+              if (disableDeepSeekThinking)
+                'thinking': const {'type': 'disabled'},
               if (jsonMode) 'response_format': const {'type': 'json_object'},
             };
 
@@ -544,7 +550,12 @@ class AiAdvisorService {
 
       requestStarted = true;
 
-      final answer = await _post(_endpoint(), body, abort, credential: credential);
+      final answer = await _post(
+        _endpoint(),
+        body,
+        abort,
+        credential: credential,
+      );
 
       answerReceived = true;
 
@@ -916,12 +927,14 @@ class AiAdvisorService {
         .join('\\n\\n');
     final contents = messages
         .where((message) => message['role'] != 'system')
-        .map((message) => <String, Object?>{
-              'role': message['role'] == 'assistant' ? 'model' : 'user',
-              'parts': [
-                {'text': message['content'] ?? ''},
-              ],
-            })
+        .map(
+          (message) => <String, Object?>{
+            'role': message['role'] == 'assistant' ? 'model' : 'user',
+            'parts': [
+              {'text': message['content'] ?? ''},
+            ],
+          },
+        )
         .toList(growable: false);
     return {
       if (system.isNotEmpty)

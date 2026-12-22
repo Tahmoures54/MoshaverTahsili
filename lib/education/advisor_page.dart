@@ -115,11 +115,13 @@ class _AdvisorPageState extends State<AdvisorPage> {
 
   void _configureService() {
     _ownsService = widget.service == null;
-    _service = widget.service ?? AiAdvisorService(
-      store: widget.store,
-      useGeminiApi: true,
-      credentialProvider: _credentialStore.read,
-    );
+    _service =
+        widget.service ??
+        AiAdvisorService(
+          store: widget.store,
+          useGeminiApi: true,
+          credentialProvider: _credentialStore.read,
+        );
   }
 
   void _retireService(AiAdvisorService service, bool owned) {

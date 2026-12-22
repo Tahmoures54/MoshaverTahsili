@@ -4,11 +4,7 @@ import 'ai_credential_store.dart';
 import 'gemini_api_client.dart';
 
 class GeminiSettingsPage extends StatefulWidget {
-  const GeminiSettingsPage({
-    super.key,
-    this.credentialStore,
-    this.apiClient,
-  });
+  const GeminiSettingsPage({super.key, this.credentialStore, this.apiClient});
 
   final AiCredentialStore? credentialStore;
   final GeminiApiClient? apiClient;
@@ -51,7 +47,8 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _message = 'وضعیت کلید امن قابل خواندن نیست. داده‌های تحصیلی دست‌نخورده باقی می‌مانند.';
+        _message =
+            'وضعیت کلید امن قابل خواندن نیست. داده‌های تحصیلی دست‌نخورده باقی می‌مانند.';
         _messageIsError = true;
       });
     }
@@ -83,7 +80,8 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
       setState(() {
         _saving = false;
         _hasCredential = true;
-        _message = 'کلید تأیید و به‌صورت رمزنگاری‌شده روی همین دستگاه ذخیره شد.';
+        _message =
+            'کلید تأیید و به‌صورت رمزنگاری‌شده روی همین دستگاه ذخیره شد.';
         _messageIsError = false;
       });
     } on GeminiCredentialException catch (error) {
@@ -97,7 +95,8 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _message = 'ذخیره‌سازی امن این دستگاه در دسترس نیست؛ کلید قبلی تغییر نکرد.';
+        _message =
+            'ذخیره‌سازی امن این دستگاه در دسترس نیست؛ کلید قبلی تغییر نکرد.';
         _messageIsError = true;
       });
     } on Object {
@@ -227,7 +226,8 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
                     labelText: _hasCredential
                         ? 'کلید جدید برای جایگزینی'
                         : 'کلید API از Google AI Studio',
-                    helperText: 'کلید ذخیره‌شده هرگز دوباره نمایش داده نمی‌شود.',
+                    helperText:
+                        'کلید ذخیره‌شده هرگز دوباره نمایش داده نمی‌شود.',
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       tooltip: _showKey ? 'پنهان‌کردن کلید' : 'نمایش موقت کلید',
@@ -250,7 +250,11 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.verified_outlined),
-                  label: Text(_hasCredential ? 'بررسی و جایگزینی کلید' : 'بررسی و ذخیره کلید'),
+                  label: Text(
+                    _hasCredential
+                        ? 'بررسی و جایگزینی کلید'
+                        : 'بررسی و ذخیره کلید',
+                  ),
                 ),
                 if (_hasCredential) ...[
                   const SizedBox(height: 8),

@@ -5,8 +5,9 @@ import 'package:http/http.dart' as http;
 /// Minimal, bounded Gemini REST client used to validate a user-owned key.
 /// Never includes credentials or raw provider error bodies in exceptions.
 class GeminiApiClient {
-  GeminiApiClient({http.Client? client}) : _ownsClient = client == null,
-    _client = client ?? http.Client();
+  GeminiApiClient({http.Client? client})
+    : _ownsClient = client == null,
+      _client = client ?? http.Client();
 
   static const model = 'gemini-3.8-flash';
   static const _endpoint =
@@ -49,9 +50,9 @@ class GeminiApiClient {
 
     http.StreamedResponse response;
     try {
-      response = await _client.send(request).timeout(
-        const Duration(seconds: 20),
-      );
+      response = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 20));
     } on Object {
       throw const GeminiCredentialException(
         GeminiCredentialError.network,
@@ -108,10 +109,12 @@ class GeminiApiClient {
       }
       final parts = (candidate['content'] as Map)['parts'];
       if (parts is! List ||
-          !parts.any((part) =>
-              part is Map &&
-              part['text'] is String &&
-              (part['text'] as String).trim().isNotEmpty)) {
+          !parts.any(
+            (part) =>
+                part is Map &&
+                part['text'] is String &&
+                (part['text'] as String).trim().isNotEmpty,
+          )) {
         throw const FormatException();
       }
     } on GeminiCredentialException {
