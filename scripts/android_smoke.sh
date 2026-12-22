@@ -338,7 +338,7 @@ on_exit() {
       echo "Android emulator smoke test PASSED."
       echo "The disposable x86_64 debug APK was built and preserved."
       echo "Initial installation, launch and process stability passed."
-      echo "Both integration test commands completed successfully."
+      echo "All three integration test commands completed successfully, including real Android Keystore BYOK."
       echo "The original smoke APK was reinstalled and relaunched."
       echo "No fatal Android crash matched the inspected checkpoints."
       echo "See integration logs for tested UI and storage assertions."
