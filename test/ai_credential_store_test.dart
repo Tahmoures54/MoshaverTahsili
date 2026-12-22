@@ -10,15 +10,20 @@ class _Cipher implements SecureLocalCipher {
   @override
   Future<String> encrypt(String plaintext, {required String key}) async {
     if (failEncrypt) throw StateError('crypto failure');
-    return '${EducationStore.encryptedPrefix}${Uri.encodeComponent(key)}:${Uri.encodeComponent(plaintext)}';
+    return '${EducationStore.encryptedPrefix}'
+        '${Uri.encodeComponent(key)}:'
+        '${Uri.encodeComponent(plaintext)}';
   }
 
   @override
   Future<String> decrypt(String ciphertext, {required String key}) async {
     if (failDecrypt) throw StateError('keystore unavailable');
-    final payload = ciphertext.substring(EducationStore.encryptedPrefix.length);
+    final payload = ciphertext.substring(
+      EducationStore.encryptedPrefix.length,
+    );
     final separator = payload.indexOf(':');
-    if (separator < 0 || Uri.decodeComponent(payload.substring(0, separator)) != key) {
+    if (separator < 0 ||
+        Uri.decodeComponent(payload.substring(0, separator)) != key) {
       throw const FormatException('AAD mismatch');
     }
     return Uri.decodeComponent(payload.substring(separator + 1));
@@ -40,7 +45,10 @@ void main() {
     await store.save('AIza-example-user-key');
 
     expect(await store.hasCredential, isTrue);
-    expect(prefs.getString(AiCredentialStore.preferenceKey), isNot('AIza-example-user-key'));
+    expect(
+      prefs.getString(AiCredentialStore.preferenceKey),
+      isNot('AIza-example-user-key'),
+    );
     expect(await store.read(), 'AIza-example-user-key');
   });
 
@@ -73,7 +81,10 @@ void main() {
     await store.save('valid-key');
     cipher.failDecrypt = true;
 
-    await expectLater(store.read(), throwsA(isA<AiCredentialUnavailableException>()));
+    await expectLater(
+      store.read(),
+      throwsA(isA<AiCredentialUnavailableException>()),
+    );
     expect(await store.hasCredential, isTrue);
   });
 
