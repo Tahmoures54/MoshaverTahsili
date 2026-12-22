@@ -38,6 +38,11 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
   Future<void> _load() async {
     try {
       final exists = await _store.hasCredential;
+      if (exists) {
+        // Verify the Keystore entry can still decrypt; never retain or render
+        // the returned plaintext beyond this local check.
+        await _store.read();
+      }
       if (!mounted) return;
       setState(() {
         _hasCredential = exists;
