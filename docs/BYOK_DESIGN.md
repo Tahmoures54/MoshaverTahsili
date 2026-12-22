@@ -11,6 +11,8 @@ Status: implementation in progress. The client-side Gemini BYOK flow, settings U
 
 BYOK reduces the risk of distributing one shared application credential. It does not make a client-side credential inaccessible to the device owner or to runtime instrumentation.
 
+Tell users to restrict the Google API key to the Gemini API, set conservative quotas and budget alerts, and monitor usage. The app decrypts the key in memory for each request; rooted devices, instrumentation, or a modified client can still capture it. BYOK is risk reduction, not a claim of client-side secrecy.
+
 ## Storage location and cryptographic protection
 
 The credential uses a dedicated SharedPreferences key, separate from EducationStore workspace keys and the local AI wallet: `simorgh.ai.byok.gemini.v1`.
