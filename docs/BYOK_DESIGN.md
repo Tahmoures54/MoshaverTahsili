@@ -1,6 +1,6 @@
 # BYOK Design — AI Credentials (Client-only)
 
-Status: approved implementation design; implementation is not yet complete.
+Status: implementation in progress. The client-side Gemini BYOK flow, settings UI, encrypted storage, request-time credential resolution, CI removal of shared AI build credentials, signed-APK marker scan, and automated widget coverage are implemented on `security/byok-gemini`. This PR remains draft until the real-device and release-signing gates below are closed.
 
 ## Goals and non-goals
 
