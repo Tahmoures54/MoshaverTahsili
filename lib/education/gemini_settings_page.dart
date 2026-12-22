@@ -48,6 +48,14 @@ class _GeminiSettingsPageState extends State<GeminiSettingsPage> {
         _hasCredential = exists;
         _loading = false;
       });
+    } on AiCredentialUnavailableException {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasCredential = true;
+        _message = 'کلید قبلی با کلید امن این دستگاه قابل رمزگشایی نیست؛ کلید تازه را وارد کن. اطلاعات تحصیلی حفظ می‌شوند.';
+        _messageIsError = true;
+      });
     } on Object {
       if (!mounted) return;
       setState(() {
