@@ -23,9 +23,7 @@ void main() {
           'nickname': 'byok-student-data-preserved',
         });
 
-        final credentialStore = AiCredentialStore(
-          preferences: preferences,
-        );
+        final credentialStore = AiCredentialStore(preferences: preferences);
         const canary = 'simorgh-device-byok-integration-canary';
         await credentialStore.save(canary);
 
@@ -47,19 +45,15 @@ void main() {
           throwsA(anything),
         );
 
-        final reopened = await EducationStore.open(
-          preferences: preferences,
-        );
-        expect(
-          reopened.profile?['nickname'],
-          'byok-student-data-preserved',
-        );
+        final reopened = await EducationStore.open(preferences: preferences);
+        expect(reopened.profile?['nickname'], 'byok-student-data-preserved');
 
         await credentialStore.delete();
         expect(await credentialStore.hasCredential, isFalse);
         expect(
-          (await EducationStore.open(preferences: preferences))
-              .profile?['nickname'],
+          (await EducationStore.open(
+            preferences: preferences,
+          )).profile?['nickname'],
           'byok-student-data-preserved',
         );
       } finally {

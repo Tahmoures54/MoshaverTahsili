@@ -13,7 +13,11 @@ class GeminiApiClient {
        _client = client ?? http.Client(),
        _timeout = timeout {
     if (timeout <= Duration.zero) {
-      throw ArgumentError.value(timeout, 'timeout', 'Must be greater than zero.');
+      throw ArgumentError.value(
+        timeout,
+        'timeout',
+        'Must be greater than zero.',
+      );
     }
   }
 
@@ -141,7 +145,9 @@ class GeminiApiClient {
 
     final timer = Timer(_timeout, () {
       if (!completer.isCompleted) {
-        completer.completeError(TimeoutException('Gemini response body timed out.'));
+        completer.completeError(
+          TimeoutException('Gemini response body timed out.'),
+        );
         unawaited(subscription.cancel());
       }
     });
