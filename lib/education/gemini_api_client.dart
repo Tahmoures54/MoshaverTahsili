@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -5,9 +6,12 @@ import 'package:http/http.dart' as http;
 /// Minimal, bounded Gemini REST client used to validate a user-owned key.
 /// Never includes credentials or raw provider error bodies in exceptions.
 class GeminiApiClient {
-  GeminiApiClient({http.Client? client})
-    : _ownsClient = client == null,
-      _client = client ?? http.Client();
+  GeminiApiClient({
+    http.Client? client,
+    Duration timeout = const Duration(seconds: 20),
+  }) : _ownsClient = client == null,
+       _client = client ?? http.Client(),
+       _timeout = timeout;
 
   static const model = 'gemini-3.8-flash';
   static const _endpoint =
@@ -17,6 +21,7 @@ class GeminiApiClient {
 
   final bool _ownsClient;
   final http.Client _client;
+  final Duration _timeout;
 
   Future<void> validateCredential(String credential) async {
     final key = credential.trim();
@@ -52,7 +57,7 @@ class GeminiApiClient {
     try {
       response = await _client
           .send(request)
-          .timeout(const Duration(seconds: 20));
+          .timeout(_timeout);
     } on Object {
       throw const GeminiCredentialException(
         GeminiCredentialError.network,
@@ -88,7 +93,7 @@ class GeminiApiClient {
 
     final bytes = <int>[];
     try {
-      await for (final chunk in response.stream) {
+      await for (final chunk in response.stream.timeout(_timeout)) {
         if (chunk.length > _maxResponseBytes - bytes.length) {
           throw const GeminiCredentialException(
             GeminiCredentialError.response,
@@ -119,6 +124,11 @@ class GeminiApiClient {
       }
     } on GeminiCredentialException {
       rethrow;
+    } on TimeoutException {
+      throw const GeminiCredentialException(
+        GeminiCredentialError.network,
+        'دریافت پاسخ Gemini بیش از حد طول کشید. دوباره تلاش کن.',
+      );
     } on Object {
       throw const GeminiCredentialException(
         GeminiCredentialError.response,
