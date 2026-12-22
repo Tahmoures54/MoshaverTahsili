@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:moshaver_tahsili/education/ai_credential_store.dart';
@@ -12,15 +10,12 @@ import 'package:moshaver_tahsili/education/gemini_api_client.dart';
 import 'package:moshaver_tahsili/education/gemini_settings_page.dart';
 
 class _TestCipher implements SecureLocalCipher {
-  bool failDecrypt = false;
-
   @override
   Future<String> encrypt(String plaintext, {required String key}) async =>
       '${EducationStore.encryptedPrefix}${base64Url.encode(utf8.encode('$key:$plaintext'))}';
 
   @override
   Future<String> decrypt(String ciphertext, {required String key}) async {
-    if (failDecrypt) throw StateError('keystore invalidated');
     final payload = utf8.decode(
       base64Url.decode(
         ciphertext.substring(EducationStore.encryptedPrefix.length),
@@ -63,22 +58,6 @@ class _UnavailableCredentialStore extends AiCredentialStore {
     throw const AiCredentialUnavailableException();
   }
 }
-
-http.Response _success() => http.Response(
-  jsonEncode({
-    'candidates': [
-      {
-        'content': {
-          'parts': [
-            {'text': 'OK'},
-          ],
-        },
-      },
-    ],
-  }),
-  200,
-  headers: {'content-type': 'application/json; charset=utf-8'},
-);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
