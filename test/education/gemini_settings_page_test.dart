@@ -70,10 +70,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byType(TextField),
-      'user-owned-gemini-key',
-    );
+    await tester.enterText(find.byType(TextField), 'user-owned-gemini-key');
     await tester.tap(find.text('بررسی و ذخیره کلید'));
     await tester.pumpAndSettle();
 
@@ -82,7 +79,10 @@ void main() {
       preferences.getString(AiCredentialStore.preferenceKey),
       isNot(contains('user-owned-gemini-key')),
     );
-    expect(find.text('کلید تأیید و به‌صورت رمزنگاری‌شده روی همین دستگاه ذخیره شد.'), findsOneWidget);
+    expect(
+      find.text('کلید تأیید و به‌صورت رمزنگاری‌شده روی همین دستگاه ذخیره شد.'),
+      findsOneWidget,
+    );
     expect(find.text('user-owned-gemini-key'), findsNothing);
     api.dispose();
   });
@@ -118,10 +118,7 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('student.profile', 'keep-this-record');
     final cipher = _TestCipher();
-    final store = AiCredentialStore(
-      preferences: preferences,
-      cipher: cipher,
-    );
+    final store = AiCredentialStore(preferences: preferences, cipher: cipher);
     await store.save('previous-user-key');
     cipher.failDecrypt = true;
     final api = GeminiApiClient(client: MockClient((_) async => _success()));
@@ -133,7 +130,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('کلید قبلی با کلید امن این دستگاه'), findsOneWidget);
+    expect(
+      find.textContaining('کلید قبلی با کلید امن این دستگاه'),
+      findsOneWidget,
+    );
     expect(find.text('keep-this-record'), findsNothing);
     expect(preferences.getString('student.profile'), 'keep-this-record');
     expect(await store.hasCredential, isTrue);
