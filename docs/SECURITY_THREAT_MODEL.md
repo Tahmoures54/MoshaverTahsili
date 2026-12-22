@@ -1,6 +1,6 @@
 # Simorgh Security Threat Model
 
-Status: design baseline for the BYOK migration. Controls listed as planned are not considered implemented until verified by code and tests.
+Status: implementation review for `security/byok-gemini`. Controls described as implemented have source/test evidence in this branch; human-owned actions and residual risks remain explicit release gates.
 
 ## Assets
 
@@ -27,20 +27,20 @@ Status: design baseline for the BYOK migration. Controls listed as planned are n
 | Credential leaks into logs/crash reports | Provider account abuse | Never log key, headers, ciphertext, raw credential-bearing exceptions, or provider request dumps. |
 | Credential included in backup | Cross-device disclosure | Keep credential in a dedicated preference and explicitly exclude it from Android backup/transfer and app export. |
 | Keystore key invalidated or lost | AI feature unavailable | Mark credential unavailable, request re-entry, preserve student records, never silently recreate and pretend ciphertext is valid. |
-| Student data sent unnecessarily | Privacy harm | Local-first behavior; send only after explicit AI action and consent; minimize context; no automatic transmission by local features. |
+| Student data sent unnecessarily | Privacy harm | Local-first behavior; send only after an explicit AI action and clear disclosure; optional profile context requires separate opt-in; minimize context; no automatic transmission by local features. |
 | Provider retains submitted student prompt | Privacy harm | Explain provider processing; advise against entering direct identifiers or sensitive data; user controls whether to send. |
 | Local wallet modified | Fraudulent credit balance | Treat wallet as device-local convenience only; no server-side financial integrity is claimed. |
 | Malicious or compromised build pipeline | Credential/artifact compromise | No AI secrets in CI; pin actions; least privilege; inspect release artifacts; protect signing secrets separately. |
 
 ## Data flow and minimization
 
-Local planning, tasks, grades, flashcards, progress reports, and learning-coach calculations should remain on-device. AI prompts are sent only when the student/user explicitly invokes a remote AI feature. The app should use an allowlist of context fields, exclude direct identity/contact fields by default, and avoid transmitting full local records when summaries suffice.
+Local planning, tasks, grades, flashcards, progress reports, and learning-coach calculations should remain on-device. AI prompts are sent only when the student/user explicitly invokes a remote AI feature after the settings disclosure. Optional profile context is controlled by a separate opt-in. The implementation uses an allowlist of grade, school year, field, and goal; direct identity/contact fields and arbitrary profile fields are excluded.
 
 Provider-side processing and retention are outside the app's direct control. The user must be told which provider is selected and that the prompt leaves the device.
 
 ## BYOK credential lifecycle
 
-The planned lifecycle is documented in [BYOK_DESIGN.md](BYOK_DESIGN.md). The key is supplied by the user, validated over HTTPS, stored only as authenticated ciphertext, loaded just-in-time for requests, and excluded from all backup/export flows. Gemini native REST calls use the `x-goog-api-key` header, not URL query parameters.
+The implemented lifecycle is documented in [BYOK_DESIGN.md](BYOK_DESIGN.md). The key is supplied by the user, validated over HTTPS, stored only as authenticated ciphertext, loaded just-in-time for requests, and excluded from all backup/export flows. Gemini native REST calls use the `x-goog-api-key` header, not URL query parameters.
 
 ## Residual risks and honest claims
 
