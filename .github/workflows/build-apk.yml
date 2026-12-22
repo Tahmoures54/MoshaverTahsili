@@ -191,6 +191,7 @@ jobs:
             scripts/flutter_build.py
             scripts/apk_size_report.py
             scripts/check_signer.py
+            scripts/check_apk_ai_secrets.py
           )
 
           for file in "${required[@]}"; do
@@ -569,6 +570,25 @@ jobs:
             "$apk" \
             --apksigner "$signer" \
             | tee build/reports/android/signature.txt
+
+      - name: Scan signed APK for AI credentials
+        env:
+          VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          apk="build/installable/MoshaverTahsili-${VERSION}-arm64.apk"
+          python3 scripts/check_apk_ai_secrets.py "$apk" \
+            | tee build/reports/android/ai-credential-scan.txt
+
+      - name: Refresh APK checksum after security scans
+        env:
+          VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          (
+            cd build/installable
+            sha256sum -- *.apk > SHA256SUMS
+          )
 
           # The APK changed when a temporary CI signature was applied.
           (
