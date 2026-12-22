@@ -44,13 +44,7 @@ void main() {
     () async {
       http.BaseRequest? captured;
       var providerReads = 0;
-      final service = AiAdvisorService(
-        useGeminiApi: true,
-        credentialProvider: () async {
-          providerReads++;
-          return 'one-time-user-key';
-        },
-        client: _GeminiTestClient((request) async {
+      final testClient = _GeminiTestClient((request) async {
           captured = request;
           return http.Response(
             jsonEncode({
@@ -67,10 +61,20 @@ void main() {
             }),
             200,
           );
-        }),
+        });
+      final service = AiAdvisorService(
+        useGeminiApi: true,
+        credentialProvider: () async {
+          providerReads++;
+          return 'one-time-user-key';
+        },
+        client: testClient,
       );
 
-      final result = await service.ask(
+      String? askFailure;
+      String? result;
+      try {
+        result = await service.ask(
         profile: null,
         history: [
           {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
@@ -78,7 +82,12 @@ void main() {
         ],
         question: 'پرسش تازه',
       );
+      } catch (error) {
+        askFailure = error.toString();
+      }
 
+      expect(testClient.transportFailure, isNull, reason: 'Mock transport failed: ${testClient.transportFailure}');
+      expect(askFailure, isNull, reason: 'Service failed: $askFailure');
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
       expect(captured!.url.host, 'generativelanguage.googleapis.com');
