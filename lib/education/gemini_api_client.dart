@@ -11,7 +11,11 @@ class GeminiApiClient {
     Duration timeout = const Duration(seconds: 20),
   }) : _ownsClient = client == null,
        _client = client ?? http.Client(),
-       _timeout = timeout;
+       _timeout = timeout {
+    if (timeout <= Duration.zero) {
+      throw ArgumentError.value(timeout, 'timeout', 'Must be greater than zero.');
+    }
+  }
 
   static const model = 'gemini-3.8-flash';
   static const _endpoint =
@@ -64,7 +68,11 @@ class GeminiApiClient {
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      await response.stream.drain<void>();
+      try {
+        await response.stream.listen((_) {}).cancel();
+      } on Object {
+        // The status code is sufficient; never read provider error bodies.
+      }
       if (response.statusCode == 401 || response.statusCode == 403) {
         throw const GeminiCredentialException(
           GeminiCredentialError.rejected,
@@ -89,17 +97,8 @@ class GeminiApiClient {
       );
     }
 
-    final bytes = <int>[];
     try {
-      await for (final chunk in response.stream.timeout(_timeout)) {
-        if (chunk.length > _maxResponseBytes - bytes.length) {
-          throw const GeminiCredentialException(
-            GeminiCredentialError.response,
-            'پاسخ آزمایشی Gemini بیش از حد مجاز بود.',
-          );
-        }
-        bytes.addAll(chunk);
-      }
+      final bytes = await _readResponseBody(response.stream);
       final decoded = jsonDecode(utf8.decode(bytes));
       if (decoded is! Map ||
           decoded['candidates'] is! List ||
@@ -133,6 +132,52 @@ class GeminiApiClient {
         'پاسخ آزمایشی Gemini معتبر نبود. کلید ذخیره نشد.',
       );
     }
+  }
+
+  Future<List<int>> _readResponseBody(Stream<List<int>> stream) {
+    final completer = Completer<List<int>>();
+    final bytes = BytesBuilder(copy: false);
+    late StreamSubscription<List<int>> subscription;
+
+    final timer = Timer(_timeout, () {
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException('Gemini response body timed out.'));
+        unawaited(subscription.cancel());
+      }
+    });
+
+    subscription = stream.listen(
+      (chunk) {
+        if (completer.isCompleted) return;
+        if (chunk.length > _maxResponseBytes - bytes.length) {
+          completer.completeError(
+            const GeminiCredentialException(
+              GeminiCredentialError.response,
+              'پاسخ آزمایشی Gemini بیش از حد مجاز بود.',
+            ),
+          );
+          unawaited(subscription.cancel());
+          return;
+        }
+        bytes.add(chunk);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!completer.isCompleted) {
+          completer.completeError(error, stackTrace);
+        }
+      },
+      onDone: () {
+        if (!completer.isCompleted) {
+          completer.complete(bytes.takeBytes());
+        }
+      },
+      cancelOnError: true,
+    );
+
+    return completer.future.whenComplete(() {
+      timer.cancel();
+      return subscription.cancel();
+    });
   }
 
   void dispose() {
