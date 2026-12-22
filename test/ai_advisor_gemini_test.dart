@@ -49,7 +49,11 @@ void main() {
           profile: null,
           history: [
             {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
-            {'role': 'assistant', 'content': 'پاسخ قبلی', 'status': 'completed'},
+            {
+              'role': 'assistant',
+              'content': 'پاسخ قبلی',
+              'status': 'completed',
+            },
           ],
           question: 'پرسش تازه',
         );
