@@ -25,7 +25,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'Gemini mode resolves key per request and maps conversation roles',
+    'Gemini mode resolves the key per request and sends it only in the header',
     () async {
       http.BaseRequest? captured;
       var providerReads = 0;
