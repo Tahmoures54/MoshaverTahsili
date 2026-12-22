@@ -13,11 +13,11 @@ BYOK reduces the risk of distributing one shared application credential. It does
 
 ## Storage location and cryptographic protection
 
-The credential will use a dedicated SharedPreferences key, separate from EducationStore workspace keys and the local AI wallet, for example `edu.ai.byok.gemini.v1`.
+The credential uses a dedicated SharedPreferences key, separate from EducationStore workspace keys and the local AI wallet: `simorgh.ai.byok.gemini.v1`.
 
 Only an authenticated ciphertext envelope is stored in SharedPreferences. The plaintext API key must never be written to preferences, files, logs, analytics, crash reports, backup exports, or build artifacts.
 
-Encryption and decryption use the existing Android native secure-storage channel and Android Keystore-backed AES-256-GCM implementation exposed through `AndroidKeystoreCipher`. Use a credential-specific associated-data identifier (AAD), such as `edu.ai.byok.gemini.v1`, so ciphertext cannot be silently substituted for another stored value. Confirm the native implementation's AAD and key alias behavior before implementation; do not assume that the existing generic cipher's current AAD is already credential-specific.
+Repository inspection confirms the native channel uses Android Keystore AES-256-GCM (256-bit key, 12-byte IV, 128-bit authentication tag) and passes the caller-supplied storage key as GCM AAD on both encryption and decryption. The credential store supplies the dedicated AAD identifier `edu.ai.byok.gemini.v1`, while the Android Keystore alias remains the app-wide legacy alias `simorgh.local.data.aes.v1` for compatibility with existing student data. AAD separates the credential ciphertext domain, but the underlying hardware-backed AES key is shared with other local encrypted records. Do not rename or delete that legacy alias as part of BYOK; doing so would make existing encrypted student data unreadable. The Android manifest currently disables app backup and excludes shared preferences from cloud backup and device transfer.
 
 The credential repository is independent of `EducationStore.workspaceKeys`. It must not be included in workspace import/export, student-data backup, wallet serialization, or migration of education records.
 
@@ -99,4 +99,4 @@ The app must clearly explain that BYOK is the responsible option under the no-se
 The previously distributed provider key must be treated as compromised. The account owner must revoke/rotate it in the provider console and configure quotas/budget limits. Code changes cannot revoke a provider credential, and this repository workflow does not have authority to perform that account action.
 
 
-Implementation status: credential-store implementation is in progress; provider/UI integration remains pending.
+Implementation status (2026-12-22): credential repository and isolated preference/AAD identifier are implemented. Native AES-GCM/AAD behavior and the shared legacy Keystore alias were verified by source inspection. Settings UI, provider validation, Gemini adapter, request-time credential injection, error mapping, APK canary scan, and end-to-end tests remain pending.
