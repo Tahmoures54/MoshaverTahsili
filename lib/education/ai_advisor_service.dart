@@ -954,24 +954,25 @@ class AiAdvisorService {
   }
 
   String _parseGeminiResponse(Object? data) {
-    if (data is! Map ||
+    if (data is! Map<String, dynamic> ||
         data['error'] != null ||
         data['candidates'] is! List ||
         (data['candidates'] as List).isEmpty) {
       throw const FormatException();
     }
     final candidate = (data['candidates'] as List).first;
-    if (candidate is! Map || candidate['content'] is! Map) {
+    if (candidate is! Map<String, dynamic> ||
+        candidate['content'] is! Map<String, dynamic>) {
       throw const FormatException();
     }
     final finishReason = candidate['finishReason'];
     if (finishReason != null && finishReason != 'STOP') {
       throw const FormatException();
     }
-    final parts = (candidate['content'] as Map)['parts'];
+    final parts = (candidate['content'] as Map<String, dynamic>)['parts'];
     if (parts is! List) throw const FormatException();
     final answer = parts
-        .whereType<Map>()
+        .whereType<Map<String, dynamic>>()
         .map((part) => part['text'])
         .whereType<String>()
         .join()
@@ -994,7 +995,7 @@ class AiAdvisorService {
     }
 
     if (status == 401 || status == 403) {
-      return const AiException(
+      return AiException(
         AiErrorKind.configuration,
         useGeminiApi
             ? 'کلید Gemini پذیرفته نشد یا دسترسی API فعال نیست. تنظیمات کلید را بررسی کن.'
