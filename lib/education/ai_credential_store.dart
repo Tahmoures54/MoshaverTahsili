@@ -7,11 +7,9 @@ import 'education_store.dart';
 /// Only the authenticated ciphertext is persisted in SharedPreferences.
 /// The encryption key remains in Android Keystore through [AndroidKeystoreCipher].
 class AiCredentialStore {
-  AiCredentialStore({
-    SharedPreferences? preferences,
-    SecureLocalCipher? cipher,
-  }) : _preferences = preferences,
-       _cipher = cipher ?? const AndroidKeystoreCipher();
+  AiCredentialStore({SharedPreferences? preferences, SecureLocalCipher? cipher})
+    : _preferences = preferences,
+      _cipher = cipher ?? const AndroidKeystoreCipher();
 
   static const storageKey = 'edu.ai.byok.gemini.v1';
   static const preferenceKey = 'simorgh.ai.byok.gemini.v1';

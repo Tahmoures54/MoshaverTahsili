@@ -18,9 +18,7 @@ class _Cipher implements SecureLocalCipher {
   @override
   Future<String> decrypt(String ciphertext, {required String key}) async {
     if (failDecrypt) throw StateError('keystore unavailable');
-    final payload = ciphertext.substring(
-      EducationStore.encryptedPrefix.length,
-    );
+    final payload = ciphertext.substring(EducationStore.encryptedPrefix.length);
     final separator = payload.indexOf(':');
     if (separator < 0 ||
         Uri.decodeComponent(payload.substring(0, separator)) != key) {
