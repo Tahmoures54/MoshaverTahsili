@@ -22,7 +22,9 @@ class _TestCipher implements SecureLocalCipher {
   Future<String> decrypt(String ciphertext, {required String key}) async {
     if (failDecrypt) throw StateError('keystore invalidated');
     final payload = utf8.decode(
-      base64Url.decode(ciphertext.substring(EducationStore.encryptedPrefix.length)),
+      base64Url.decode(
+        ciphertext.substring(EducationStore.encryptedPrefix.length),
+      ),
     );
     final separator = payload.indexOf(':');
     if (payload.substring(0, separator) != key) {

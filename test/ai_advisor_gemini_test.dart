@@ -61,18 +61,20 @@ void main() {
       expect(captured!.headers['Authorization'], isNull);
       expect(captured!.url.query, isEmpty);
 
-      final payload = jsonDecode((captured as http.Request).body)
-          as Map<String, dynamic>;
+      final payload =
+          jsonDecode((captured as http.Request).body) as Map<String, dynamic>;
       expect(payload['systemInstruction'], isA<Map<String, dynamic>>());
       final contents = payload['contents'] as List<dynamic>;
+      expect(contents.map((entry) => (entry as Map<String, dynamic>)['role']), [
+        'user',
+        'model',
+        'user',
+      ]);
       expect(
-        contents.map((entry) => (entry as Map<String, dynamic>)['role']),
-        ['user', 'model', 'user'],
-      );
-      expect(
-        contents.map((entry) =>
-            ((entry as Map<String, dynamic>)['parts'] as List<dynamic>)
-                .first['text']),
+        contents.map(
+          (entry) => ((entry as Map<String, dynamic>)['parts'] as List<dynamic>)
+              .first['text'],
+        ),
         ['پرسش قبلی', 'پاسخ قبلی', 'پرسش تازه'],
       );
 
