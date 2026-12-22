@@ -13,6 +13,7 @@ void main() {
     () async {
       http.BaseRequest? captured;
       var providerReads = 0;
+      Object? transportError;
       final testClient = MockClient((request) async {
         captured = request;
         return http.Response(
@@ -33,6 +34,7 @@ void main() {
       });
       final service = AiAdvisorService(
         useGeminiApi: true,
+        onTransportErrorForTesting: (error) => transportError = error,
         credentialProvider: () async {
           providerReads++;
           return 'one-time-user-key';
@@ -49,6 +51,11 @@ void main() {
         question: 'پرسش تازه',
       );
 
+      expect(
+        transportError,
+        isNull,
+        reason: 'Transport threw ${transportError.runtimeType}: $transportError',
+      );
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
       expect(captured!.url.host, 'generativelanguage.googleapis.com');
