@@ -478,8 +478,8 @@ class AiAdvisorService {
           ? apiKey
           : (await credentialProvider!())?.trim() ?? '';
       if (credential.isEmpty ||
-          credential.contains('\\r') ||
-          credential.contains('\\n')) {
+          credential.contains('\r') ||
+          credential.contains('\n')) {
         throw const AiException(
           AiErrorKind.configuration,
           'برای گفت‌وگوی آنلاین، کلید شخصی Gemini را در تنظیمات ثبت کن.',
@@ -950,16 +950,16 @@ class AiAdvisorService {
     }
     final parts = (candidate['content'] as Map)['parts'];
     if (parts is! List) throw const FormatException();
-    final text = parts
+    final answer = parts
         .whereType<Map>()
         .map((part) => part['text'])
         .whereType<String>()
         .join()
         .trim();
-    if (text.isEmpty || text.length > EducationStore.maxAnswerLength) {
+    if (answer.isEmpty || answer.length > EducationStore.maxAnswerLength) {
       throw const FormatException();
     }
-    return text;
+    return answer;
   }
 
   AiException? _statusError(int status) {
