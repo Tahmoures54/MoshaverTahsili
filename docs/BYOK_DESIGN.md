@@ -97,3 +97,6 @@ The app must clearly explain that BYOK is the responsible option under the no-se
 ## Human security action
 
 The previously distributed provider key must be treated as compromised. The account owner must revoke/rotate it in the provider console and configure quotas/budget limits. Code changes cannot revoke a provider credential, and this repository workflow does not have authority to perform that account action.
+
+
+Implementation status: credential-store implementation is in progress; provider/UI integration remains pending.
