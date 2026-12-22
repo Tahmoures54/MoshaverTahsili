@@ -354,37 +354,9 @@ def build_configuration(root: Path) -> dict[str, object]:
 
     version, build_number = read_app_version(root)
 
-    api_key = environment_value(
-        "AI_API_KEY",
-        "DEEPSEEK_API_KEY",
-    )
-
-    endpoint = environment_value(
-        "AI_API_ENDPOINT",
-        "DEEPSEEK_API_ENDPOINT",
-    ) or DEFAULT_API_ENDPOINT
-
-    model = environment_value(
-        "AI_MODEL",
-        "DEEPSEEK_MODEL",
-    ) or DEFAULT_AI_MODEL
-
-    validate_endpoint(endpoint)
-
-    if any(
-        ord(character) < 32 or ord(character) == 127
-        for character in model
-    ):
-        raise ConfigurationError(
-            "AI model name contains control characters."
-        )
-
     return {
         "APP_VERSION": version,
         "APP_BUILD_NUMBER": build_number,
-        "AI_API_KEY": api_key,
-        "AI_API_ENDPOINT": endpoint,
-        "AI_MODEL": model,
         "BAZAAR_RSA_PUBLIC_KEY": environment_value(
             "BAZAAR_RSA_PUBLIC_KEY",
         ),
@@ -529,13 +501,6 @@ def main() -> int:
         if not config["BAZAAR_CATALOG_CONFIRMED"]:
             print(
                 "::warning::Bazaar catalog has not been confirmed."
-            )
-
-        if config["AI_API_KEY"]:
-            print(
-                "::warning::Compiler defines can be extracted "
-                "from the application. Keep production API "
-                "secrets on a backend."
             )
 
         return 0
