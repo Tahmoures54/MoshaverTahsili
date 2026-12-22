@@ -703,6 +703,174 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     }
   }
 
+  List<Widget> _buildProgressReport(BuildContext context, DateTime now) {
+    final report = buildLearningReport(
+      exams: widget.store.exams,
+      tasks: widget.store.tasks,
+      cards: widget.store.cards,
+      now: now,
+    );
+    final theme = Theme.of(context);
+    final maxCompleted = report.weeks.fold<int>(
+      0,
+      (maximum, week) =>
+          week.completedMinutes > maximum ? week.completedMinutes : maximum,
+    );
+
+    return [
+      const SizedBox(height: 20),
+      Text(
+        'گزارش پیشرفت ثبت‌شده',
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'این گزارش فقط از آزمون‌ها و کارهایی ساخته می‌شود که ثبت کرده‌ای.',
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: 10),
+      if (report.subjects.isEmpty)
+        const NoticeCard(
+          text: 'برای نمایش روند درس‌ها، نتیجه آزمون را همراه نام درس ثبت کن.',
+          icon: Icons.insights_outlined,
+        )
+      else
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'نتیجه درس‌ها',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final subject in report.subjects.take(4)) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _cleanCoachText(subject.subject, maxLength: 48),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                      Text(
+                        '${faNumber(subject.average.round())}٪',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (subject.average / 100).clamp(0.0, 1.0),
+                      minHeight: 7,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subject.trend == null
+                        ? 'بر پایه ${faNumber(subject.examCount)} آزمون؛ روند زمانی هنوز قابل محاسبه نیست.'
+                        : 'تغییر آخرین نمره نسبت به میانگین آزمون‌های قبلی: '
+                              '${subject.trend! >= 0 ? '+' : ''}${faNumber(subject.trend!.round())} واحد درصد',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            ),
+          ),
+        ),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'کارهای تکمیل‌شده در چهار بازه هفت‌روزه',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final week in report.weeks) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${faNumber(week.start.day)} ${faNumber(week.start.month)}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                    Text(
+                      '${faNumber(week.completedMinutes)} دقیقه ثبت‌شده',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: maxCompleted == 0
+                        ? 0
+                        : (week.completedMinutes / maxCompleted).clamp(
+                            0.0,
+                            1.0,
+                          ),
+                    minHeight: 6,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+                const SizedBox(height: 9),
+              ],
+              Text(
+                'مدت‌ها از زمان ثبت‌شده کارها محاسبه شده‌اند و اندازه‌گیری زمان واقعی مطالعه نیستند.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (report.adherenceSample >= 3 && report.adherence != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            'از ${faNumber(report.adherenceSample)} کار دارای موعد در ۱۴ روز گذشته، '
+            '${faNumber((report.adherence! * 100).round())}٪ تکمیل شده است.',
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      if (report.dueCards > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            '${faNumber(report.dueCards)} فلش‌کارت برای مرور سررسید شده است.',
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      if (report.dataGaps.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: NoticeCard(
+            text: report.dataGaps.take(3).join('\\n'),
+            icon: Icons.info_outline,
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -841,6 +1009,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
           child: NoticeCard(text: note, warning: true),
         ),
       ..._buildTodayTasks(context, displayedDay),
+      ..._buildProgressReport(context, DateTime.now()),
       if (plan.steps.isEmpty)
         EmptyState(
           title: plan.availableMinutes == 0

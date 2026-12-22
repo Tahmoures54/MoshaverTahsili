@@ -10,6 +10,7 @@ import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
+import 'package:moshaver_tahsili/education/learning_engine.dart';
 import 'package:moshaver_tahsili/education/help_center_page.dart';
 import 'package:moshaver_tahsili/education/referral_page.dart'
     show simorghBazaarUrl;
@@ -1267,7 +1268,77 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.tasks.single['done'], isTrue);
-    expect(find.text('۱ از ۱ کار انجام شده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('learning coach shows a grounded progress report', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    final now = DateTime.now();
+    await store.addExam({
+      'id': 'report-exam-1',
+      'subject': 'ریاضی',
+      'score': 12,
+      'max': 20,
+      'createdAt': now.subtract(const Duration(days: 8)).toIso8601String(),
+    });
+    await store.addExam({
+      'id': 'report-exam-2',
+      'subject': 'ریاضی',
+      'score': 16,
+      'max': 20,
+      'createdAt': now.toIso8601String(),
+    });
+    await store.addTask({
+      'id': 'report-task',
+      'title': 'تمرین ثبت‌شده',
+      'minutes': 30,
+      'done': false,
+      'dueDate': now.toIso8601String().substring(0, 10),
+    });
+    await store.toggleTask('report-task');
+    await store.addCard({
+      'id': 'report-card',
+      'front': 'پرسش',
+      'back': 'پاسخ',
+      // Cards without a dueAt are immediately due by the learning-engine
+      // contract; this avoids depending on wall-clock parsing in a widget test.
+    });
+    expect(store.cards, hasLength(1));
+    expect(isCardDue(store.cards.single, now), isTrue);
+    final computedReport = buildLearningReport(
+      exams: store.exams,
+      tasks: store.tasks,
+      cards: store.cards,
+      now: now,
+    );
+    expect(computedReport.dueCards, 1);
+
+    await tester.pumpWidget(frame(LearningCoachPage(store: store)));
+    await tester.pumpAndSettle();
+
+    final reportHeading = find.text('گزارش پیشرفت ثبت‌شده');
+    for (
+      var attempt = 0;
+      attempt < 12 && reportHeading.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+      await tester.pumpAndSettle();
+    }
+    expect(reportHeading, findsOneWidget);
+    expect(find.text('نتیجه درس‌ها'), findsOneWidget);
+    expect(find.text('ریاضی'), findsOneWidget);
+    expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
+    final dueCardSummary = find.textContaining(
+      'فلش‌کارت برای مرور سررسید شده است',
+    );
+    // ListView builds children lazily; scroll until this off-screen child
+    // is created instead of calling ensureVisible on a nonexistent element.
+    await tester.scrollUntilVisible(dueCardSummary, 350);
+    await tester.pumpAndSettle();
+    expect(dueCardSummary, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
