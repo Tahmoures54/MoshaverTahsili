@@ -10,6 +10,7 @@ import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
 import 'package:moshaver_tahsili/education/assessment_pages.dart';
 import 'package:moshaver_tahsili/education/analytics_page.dart';
 import 'package:moshaver_tahsili/education/learning_coach_page.dart';
+import 'package:moshaver_tahsili/education/learning_engine.dart';
 import 'package:moshaver_tahsili/education/help_center_page.dart';
 import 'package:moshaver_tahsili/education/referral_page.dart'
     show simorghBazaarUrl;
@@ -1305,6 +1306,14 @@ void main() {
       // contract; this avoids depending on wall-clock parsing in a widget test.
     });
     expect(store.cards, hasLength(1));
+    expect(isCardDue(store.cards.single, now), isTrue);
+    final computedReport = buildLearningReport(
+      exams: store.exams,
+      tasks: store.tasks,
+      cards: store.cards,
+      now: now,
+    );
+    expect(computedReport.dueCards, 1);
 
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
     await tester.pumpAndSettle();
@@ -1322,10 +1331,14 @@ void main() {
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
     expect(find.text('ریاضی'), findsOneWidget);
     expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
-    expect(
-      find.textContaining('فلش‌کارت برای مرور سررسید شده است'),
-      findsOneWidget,
+    final dueCardSummary = find.textContaining(
+      'فلش‌کارت برای مرور سررسید شده است',
     );
+    // The report is below the fold in a scrollable page. Build its lazy
+    // child before asserting that the summary is rendered.
+    await tester.ensureVisible(dueCardSummary);
+    await tester.pumpAndSettle();
+    expect(dueCardSummary, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
