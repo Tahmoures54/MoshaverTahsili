@@ -14,6 +14,7 @@ set -Eeuo pipefail
 #   - A running x86_64 Android emulator
 #   - integration_test/app_test.dart
 #   - integration_test/secure_storage_test.dart
+#   - integration_test/byok_keystore_test.dart
 #
 # IMPORTANT:
 #   - The initial uninstall deletes this package's emulator data.
@@ -70,6 +71,7 @@ INSTALL_LOG="$REPORT_DIR/install.txt"
 LAUNCH_LOG="$REPORT_DIR/launch.txt"
 APP_TEST_LOG="$REPORT_DIR/app-integration.txt"
 SECURE_TEST_LOG="$REPORT_DIR/secure-storage-integration.txt"
+BYOK_TEST_LOG="$REPORT_DIR/byok-keystore-integration.txt"
 SCREENSHOT="$REPORT_DIR/launch.png"
 FINAL_SCREENSHOT="$REPORT_DIR/final-launch.png"
 
@@ -93,6 +95,8 @@ APP_TEST_STATUS="NOT_RUN"
 APP_CRASH_STATUS="NOT_RUN"
 SECURE_TEST_STATUS="NOT_RUN"
 SECURE_CRASH_STATUS="NOT_RUN"
+BYOK_TEST_STATUS="NOT_RUN"
+BYOK_CRASH_STATUS="NOT_RUN"
 FINAL_STATUS="NOT_RUN"
 
 log() {
@@ -284,6 +288,8 @@ write_summary() {
     echo "Post-app-test Android crash check: $APP_CRASH_STATUS"
     echo "Secure storage integration: $SECURE_TEST_STATUS"
     echo "Post-storage-test Android crash check: $SECURE_CRASH_STATUS"
+    echo "BYOK Android Keystore integration: $BYOK_TEST_STATUS"
+    echo "Post-BYOK Android crash check: $BYOK_CRASH_STATUS"
     echo "Original APK reinstall and final verification: $FINAL_STATUS"
     echo
     echo "Exit code: $EXIT_CODE"
@@ -332,7 +338,7 @@ on_exit() {
       echo "Android emulator smoke test PASSED."
       echo "The disposable x86_64 debug APK was built and preserved."
       echo "Initial installation, launch and process stability passed."
-      echo "Both integration test commands completed successfully."
+      echo "All three integration test commands completed successfully, including real Android Keystore BYOK."
       echo "The original smoke APK was reinstalled and relaunched."
       echo "No fatal Android crash matched the inspected checkpoints."
       echo "See integration logs for tested UI and storage assertions."
@@ -404,6 +410,9 @@ validate_positive_integer PROCESS_STABILITY_SECONDS "$PROCESS_STABILITY_SECONDS"
 [[ -f "integration_test/secure_storage_test.dart" ]] \
   || fail "integration_test/secure_storage_test.dart was not found."
 
+[[ -f "integration_test/byok_keystore_test.dart" ]] \
+  || fail "integration_test/byok_keystore_test.dart was not found."
+
 # Remove stale artifacts produced by this script.
 # Other files in REPORT_DIR are left untouched.
 rm -f -- \
@@ -416,6 +425,7 @@ rm -f -- \
   "$LAUNCH_LOG" \
   "$APP_TEST_LOG" \
   "$SECURE_TEST_LOG" \
+  "$BYOK_TEST_LOG" \
   "$REPORT_DIR/build.txt" \
   "$REPORT_DIR/devices.txt" \
   "$REPORT_DIR/device-properties.txt" \
@@ -433,10 +443,12 @@ rm -f -- \
   "$REPORT_DIR/crash-initial.txt" \
   "$REPORT_DIR/crash-after-app-test.txt" \
   "$REPORT_DIR/crash-after-storage-test.txt" \
+  "$REPORT_DIR/crash-after-byok-test.txt" \
   "$REPORT_DIR/crash-final.txt" \
   "$REPORT_DIR/logcat-initial.txt" \
   "$REPORT_DIR/logcat-after-app-test.txt" \
   "$REPORT_DIR/logcat-after-storage-test.txt" \
+  "$REPORT_DIR/logcat-after-byok-test.txt" \
   "$REPORT_DIR/logcat-final.txt"
 
 timed 120 flutter --version \
@@ -670,7 +682,27 @@ check_crashes after-storage-test
 complete_step
 
 # ------------------------------------------------------------
-# 11. Restore and verify the ORIGINAL application
+# 11. Exercise BYOK with the real Android Keystore
+# ------------------------------------------------------------
+
+begin_step "BYOK Android Keystore integration tests" BYOK_TEST_STATUS
+
+timed "$TEST_TIMEOUT_SECONDS" flutter test \
+  integration_test/byok_keystore_test.dart \
+  -d "$DEVICE_ID" \
+  --reporter expanded \
+  2>&1 | tee "$BYOK_TEST_LOG"
+
+complete_step
+
+begin_step "Android crash inspection after BYOK tests" BYOK_CRASH_STATUS
+
+check_crashes after-byok-test
+
+complete_step
+
+# ------------------------------------------------------------
+# 12. Restore and verify the ORIGINAL application
 # ------------------------------------------------------------
 
 begin_step \

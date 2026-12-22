@@ -41,11 +41,6 @@ REQUIRED_CONFIGURATION_VALUES = SIGNING_SECRETS + (
     "EXPECTED_RELEASE_CERT_SHA256",
 )
 
-AI_SECRET_NAMES = (
-    "AI_API_KEY",
-    "DEEPSEEK_API_KEY",
-)
-
 CATALOG_CONFIRMATION_NAME = "BAZAAR_CATALOG_CONFIRMED"
 
 PUBSPEC_PATH = Path("pubspec.yaml")
@@ -98,7 +93,6 @@ class Configuration:
     build_number: str
     missing_required: tuple[str, ...]
     present_required: tuple[str, ...]
-    available_ai_keys: tuple[str, ...]
     catalog_confirmed: bool
 
     @property
@@ -113,14 +107,9 @@ class Configuration:
         return "BAZAAR_RSA_PUBLIC_KEY" in self.present_required
 
     @property
-    def ai_key_present(self) -> bool:
-        return bool(self.available_ai_keys)
-
-    @property
     def configuration_inputs_complete(self) -> bool:
         return (
             not self.missing_required
-            and self.ai_key_present
             and self.catalog_confirmed
         )
 
@@ -279,12 +268,6 @@ def inspect_configuration() -> Configuration:
         if name not in present_required
     )
 
-    available_ai_keys = tuple(
-        name
-        for name in AI_SECRET_NAMES
-        if environment_value(name)
-    )
-
     catalog_confirmed = (
         environment_value(CATALOG_CONFIRMATION_NAME).lower()
         in TRUE_VALUES
@@ -295,7 +278,6 @@ def inspect_configuration() -> Configuration:
         build_number=build_number,
         missing_required=missing_required,
         present_required=present_required,
-        available_ai_keys=available_ai_keys,
         catalog_confirmed=catalog_confirmed,
     )
 
@@ -325,22 +307,6 @@ def generate_summary(config: Configuration) -> str:
 
     lines.extend([
         "",
-        "### AI configuration",
-        "",
-    ])
-
-    for name in AI_SECRET_NAMES:
-        status = (
-            "present"
-            if name in config.available_ai_keys
-            else "absent"
-        )
-        lines.append(f"- `{name}`: **{status}**")
-
-    lines.extend([
-        "",
-        "At least one supported AI key is required.",
-        "",
         "### Bazaar catalog confirmation",
         "",
         f"- `{CATALOG_CONFIRMATION_NAME}`: "
@@ -359,12 +325,6 @@ def generate_summary(config: Configuration) -> str:
 
         for name in config.missing_required:
             lines.append(f"- Missing: `{name}`")
-
-        if not config.ai_key_present:
-            lines.append(
-                "- Missing: at least one of "
-                "`AI_API_KEY` or `DEEPSEEK_API_KEY`"
-            )
 
         if not config.catalog_confirmed:
             lines.append(
@@ -405,7 +365,6 @@ def print_machine_output(config: Configuration) -> None:
         ("production_ready", boolean_text(config.production_ready)),
         ("signing_ready", boolean_text(config.signing_ready)),
         ("bazaar_key_present", boolean_text(config.bazaar_key_present)),
-        ("ai_key_present", boolean_text(config.ai_key_present)),
         (
             "bazaar_catalog_confirmed",
             boolean_text(config.catalog_confirmed),

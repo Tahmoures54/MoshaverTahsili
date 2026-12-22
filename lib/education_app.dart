@@ -10,6 +10,7 @@ import 'education/backup_page.dart';
 import 'education/credit_shop_page.dart';
 import 'education/education_store.dart';
 import 'education/learning_coach_page.dart';
+import 'education/gemini_settings_page.dart';
 import 'education/learning_engine.dart';
 import 'education/help_center_page.dart';
 import 'education/referral_page.dart';
@@ -1140,6 +1141,9 @@ class _DashboardState extends State<Dashboard> {
           await showProfileSheet(context, store);
           _refresh();
           break;
+        case 'ai':
+          await _push(const GeminiSettingsPage());
+          break;
         case 'wallet':
           await _push(CreditShopPage(store: store));
           break;
@@ -1441,6 +1445,12 @@ class _SettingsSheet extends StatelessWidget {
                       : profileSummary,
                 ),
                 onTap: () => _select(context, 'profile'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.key_outlined),
+                title: const Text('اتصال هوش مصنوعی Gemini'),
+                subtitle: const Text('ثبت و مدیریت کلید شخصی و امن'),
+                onTap: () => _select(context, 'ai'),
               ),
               ListTile(
                 leading: const Icon(Icons.account_balance_wallet_outlined),

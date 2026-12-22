@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'ai_credential_store.dart';
 import 'ai_safety_policy.dart';
 import 'education_store.dart';
 import 'simorgh_persona.dart';
@@ -56,6 +57,8 @@ class AiAdvisorService {
     String? apiKey,
     String? endpoint,
     String? model,
+    this.credentialProvider,
+    this.useGeminiApi = false,
     this.store,
     this.timeout = const Duration(seconds: 45),
     this.temperature = 0.55,
@@ -64,18 +67,22 @@ class AiAdvisorService {
     this.disableDeepSeekThinking = false,
   }) : _ownsClient = client == null,
        client = client ?? http.Client(),
-       apiKey = (apiKey ?? const String.fromEnvironment('AI_API_KEY')).trim(),
-       endpoint = (endpoint ?? _defaultEndpoint).trim(),
+       apiKey = (apiKey ?? '').trim(),
+       endpoint =
+           (endpoint ?? (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint))
+               .trim(),
        model = _resolveModel(
          requested: model,
-         configured: const String.fromEnvironment('AI_MODEL'),
-         endpoint: endpoint ?? _defaultEndpoint,
+         configured: '',
+         endpoint:
+             endpoint ??
+             (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint),
+         useGeminiApi: useGeminiApi,
        );
 
-  static const String _defaultEndpoint = String.fromEnvironment(
-    'AI_API_ENDPOINT',
-    defaultValue: 'https://api.avalai.ir/v1',
-  );
+  static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
+  static const String _geminiBaseEndpoint =
+      'https://generativelanguage.googleapis.com';
 
   /// Keep the existing DeepSeek default while making an OpenAI endpoint
   /// usable without a second model setting. An explicit model always wins.
@@ -83,9 +90,12 @@ class AiAdvisorService {
     required String? requested,
     required String configured,
     required String endpoint,
+    bool useGeminiApi = false,
   }) {
     final explicit = requested?.trim() ?? '';
     if (explicit.isNotEmpty) return explicit;
+
+    if (useGeminiApi) return 'gemini-3.8-flash';
 
     final fromBuild = configured.trim();
     if (fromBuild.isNotEmpty) return fromBuild;
@@ -93,6 +103,9 @@ class AiAdvisorService {
     final host = Uri.tryParse(endpoint.trim())?.host.toLowerCase();
     return host == 'api.openai.com' ? 'gpt-4o-mini' : 'deepseek-chat';
   }
+
+  final Future<String?> Function()? credentialProvider;
+  final bool useGeminiApi;
 
   final EducationStore? store;
 
@@ -152,11 +165,12 @@ class AiAdvisorService {
   }
 
   void _validateConfiguration() {
-    if (apiKey.isEmpty ||
+    if ((apiKey.isEmpty && credentialProvider == null) ||
         apiKey.contains('\r') ||
         apiKey.contains('\n') ||
         model.isEmpty ||
         model.length > 200 ||
+        (useGeminiApi && !RegExp(r'^gemini-[a-z0-9.-]+$').hasMatch(model)) ||
         timeout <= Duration.zero ||
         !temperature.isFinite ||
         temperature < 0 ||
@@ -187,6 +201,19 @@ class AiAdvisorService {
       throw const AiException(
         AiErrorKind.configuration,
         'نشانی سرویس پاسخ‌گویی در این نسخه معتبر نیست.',
+      );
+    }
+
+    if (useGeminiApi) {
+      if (uri.host != 'generativelanguage.googleapis.com' ||
+          (uri.path.isNotEmpty && uri.path != '/')) {
+        throw const AiException(
+          AiErrorKind.configuration,
+          'نشانی رسمی Gemini معتبر نیست.',
+        );
+      }
+      return _cachedEndpoint = uri.replace(
+        path: '/v1beta/models/$model:generateContent',
       );
     }
 
@@ -459,14 +486,29 @@ class AiAdvisorService {
         );
       }
 
-      final payload = <String, Object?>{
-        'model': model,
-        'messages': messages,
-        'temperature': temperature,
-        'max_tokens': maxTokens,
-        if (disableDeepSeekThinking) 'thinking': const {'type': 'disabled'},
-        if (jsonMode) 'response_format': const {'type': 'json_object'},
-      };
+      final credential = credentialProvider == null
+          ? apiKey
+          : (await credentialProvider!())?.trim() ?? '';
+      if (credential.isEmpty ||
+          credential.contains('\r') ||
+          credential.contains('\n')) {
+        throw const AiException(
+          AiErrorKind.configuration,
+          'برای گفت‌وگوی آنلاین، کلید شخصی Gemini را در تنظیمات ثبت کن.',
+        );
+      }
+
+      final payload = useGeminiApi
+          ? _geminiPayload(messages, jsonMode: jsonMode)
+          : <String, Object?>{
+              'model': model,
+              'messages': messages,
+              'temperature': temperature,
+              'max_tokens': maxTokens,
+              if (disableDeepSeekThinking)
+                'thinking': const {'type': 'disabled'},
+              if (jsonMode) 'response_format': const {'type': 'json_object'},
+            };
 
       final body = utf8.encode(jsonEncode(payload));
 
@@ -509,7 +551,12 @@ class AiAdvisorService {
 
       requestStarted = true;
 
-      final answer = await _post(_endpoint(), body, abort);
+      final answer = await _post(
+        _endpoint(),
+        body,
+        abort,
+        credential: credential,
+      );
 
       answerReceived = true;
 
@@ -536,6 +583,13 @@ class AiAdvisorService {
             'از پاک‌کردن داده‌های برنامه خودداری کن.',
           );
         }
+      }
+
+      if (error is AiCredentialUnavailableException) {
+        throw const AiException(
+          AiErrorKind.configuration,
+          'کلید امن این دستگاه در دسترس نیست؛ کلید Gemini را دوباره وارد کن.',
+        );
       }
 
       if (error is AiException || error is LocalDataException) {
@@ -669,7 +723,12 @@ class AiAdvisorService {
     return value >= 0xD800 && value <= 0xDBFF;
   }
 
-  Future<String> _post(Uri uri, List<int> body, Completer<void> abort) async {
+  Future<String> _post(
+    Uri uri,
+    List<int> body,
+    Completer<void> abort, {
+    required String credential,
+  }) async {
     _checkCancelled(abort);
 
     final result = Completer<String>();
@@ -739,7 +798,8 @@ class AiAdvisorService {
             http.AbortableRequest('POST', uri, abortTrigger: abort.future)
               ..followRedirects = false
               ..headers.addAll({
-                'Authorization': 'Bearer $apiKey',
+                if (useGeminiApi) 'x-goog-api-key': credential,
+                if (!useGeminiApi) 'Authorization': 'Bearer $credential',
                 'Content-Type': 'application/json; charset=utf-8',
                 'Accept': 'application/json',
               })
@@ -814,7 +874,7 @@ class AiAdvisorService {
             if (finished) return;
 
             try {
-              succeed(_parse(bytes.takeBytes()));
+              succeed(_parse(bytes.takeBytes(), gemini: useGeminiApi));
             } on AiException catch (error) {
               fail(error);
             } on Object {
@@ -858,6 +918,71 @@ class AiAdvisorService {
     }
   }
 
+  Map<String, Object?> _geminiPayload(
+    List<Map<String, String>> messages, {
+    required bool jsonMode,
+  }) {
+    final system = messages
+        .where((message) => message['role'] == 'system')
+        .map((message) => message['content'] ?? '')
+        .join('\\n\\n');
+    final contents = messages
+        .where((message) => message['role'] != 'system')
+        .map(
+          (message) => <String, Object?>{
+            'role': message['role'] == 'assistant' ? 'model' : 'user',
+            'parts': [
+              {'text': message['content'] ?? ''},
+            ],
+          },
+        )
+        .toList(growable: false);
+    return {
+      if (system.isNotEmpty)
+        'systemInstruction': {
+          'parts': [
+            {'text': system},
+          ],
+        },
+      'contents': contents,
+      'generationConfig': {
+        'temperature': temperature,
+        'maxOutputTokens': maxTokens,
+        if (jsonMode) 'responseMimeType': 'application/json',
+      },
+    };
+  }
+
+  String _parseGeminiResponse(Object? data) {
+    if (data is! Map<String, dynamic> ||
+        data['error'] != null ||
+        data['candidates'] is! List ||
+        (data['candidates'] as List).isEmpty) {
+      throw const FormatException();
+    }
+    final candidate = (data['candidates'] as List).first;
+    if (candidate is! Map<String, dynamic> ||
+        candidate['content'] is! Map<String, dynamic>) {
+      throw const FormatException();
+    }
+    final finishReason = candidate['finishReason'];
+    if (finishReason != null && finishReason != 'STOP') {
+      throw const FormatException();
+    }
+    final parts = (candidate['content'] as Map<String, dynamic>)['parts'];
+    if (parts is! List) throw const FormatException();
+    final answer = parts
+        .whereType<Map<String, dynamic>>()
+        .map((part) => part['text'])
+        .whereType<String>()
+        .join()
+        .trim();
+    if (answer.isEmpty || answer.length > EducationStore.maxAnswerLength) {
+      throw const FormatException();
+    }
+    return answer;
+  }
+
   AiException? _statusError(int status) {
     if (status >= 200 && status < 300) return null;
 
@@ -870,10 +995,11 @@ class AiAdvisorService {
     }
 
     if (status == 401 || status == 403) {
-      return const AiException(
+      return AiException(
         AiErrorKind.configuration,
-        'دسترسی سرویس مشاور تأیید نشد. '
-        'تنظیمات انتشار نیاز به بررسی دارد.',
+        useGeminiApi
+            ? 'کلید Gemini پذیرفته نشد یا دسترسی API فعال نیست. تنظیمات کلید را بررسی کن.'
+            : 'دسترسی سرویس مشاور تأیید نشد. تنظیمات اتصال را بررسی کن.',
       );
     }
 
@@ -915,7 +1041,7 @@ class AiAdvisorService {
     );
   }
 
-  String _parse(List<int> bytes) {
+  String _parse(List<int> bytes, {bool gemini = false}) {
     try {
       if (bytes.isEmpty || bytes.length > maxResponseBytes) {
         throw const FormatException();
@@ -924,6 +1050,8 @@ class AiAdvisorService {
       final Object? data = jsonDecode(
         utf8.decode(bytes, allowMalformed: false),
       );
+
+      if (gemini) return _parseGeminiResponse(data);
 
       if (data is! Map ||
           data['error'] != null ||
