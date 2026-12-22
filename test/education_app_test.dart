@@ -1308,9 +1308,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final reportHeading = find.text('گزارش پیشرفت ثبت‌شده');
-    for (var attempt = 0;
-        attempt < 12 && reportHeading.evaluate().isEmpty;
-        attempt++) {
+    for (
+      var attempt = 0;
+      attempt < 12 && reportHeading.evaluate().isEmpty;
+      attempt++
+    ) {
       await tester.drag(find.byType(ListView).first, const Offset(0, -350));
       await tester.pumpAndSettle();
     }
