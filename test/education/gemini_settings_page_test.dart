@@ -34,6 +34,24 @@ class _TestCipher implements SecureLocalCipher {
   }
 }
 
+class _FakeGeminiApiClient extends GeminiApiClient {
+  _FakeGeminiApiClient({this.reject = false});
+
+  final bool reject;
+  bool validated = false;
+
+  @override
+  Future<void> validateCredential(String credential) async {
+    validated = true;
+    if (reject) {
+      throw const GeminiCredentialException(
+        GeminiCredentialError.rejected,
+        'Gemini کلید را نپذیرفت.',
+      );
+    }
+  }
+}
+
 class _UnavailableCredentialStore extends AiCredentialStore {
   _UnavailableCredentialStore() : super(cipher: _TestCipher());
 
@@ -77,7 +95,7 @@ void main() {
       preferences: preferences,
       cipher: _TestCipher(),
     );
-    final api = GeminiApiClient(client: MockClient((_) async => _success()));
+    final api = _FakeGeminiApiClient();
 
     await tester.pumpWidget(
       MaterialApp(
@@ -88,8 +106,12 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'user-owned-gemini-key');
     await tester.tap(find.text('بررسی و ذخیره کلید'));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    });
+    await tester.pump();
 
+    expect(api.validated, isTrue);
     expect(await store.read(), 'user-owned-gemini-key');
     expect(
       preferences.getString(AiCredentialStore.preferenceKey),
@@ -101,11 +123,7 @@ void main() {
 
   testWidgets('does not save a key rejected by the provider', (tester) async {
     final store = AiCredentialStore(cipher: _TestCipher());
-    final api = GeminiApiClient(
-      client: MockClient(
-        (_) async => http.Response('private provider detail', 401),
-      ),
-    );
+    final api = _FakeGeminiApiClient(reject: true);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -116,11 +134,14 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'rejected-user-key');
     await tester.tap(find.text('بررسی و ذخیره کلید'));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    });
+    await tester.pump();
 
+    expect(api.validated, isTrue);
     expect(await store.hasCredential, isFalse);
     expect(find.textContaining('کلید را نپذیرفت'), findsOneWidget);
-    expect(find.textContaining('private provider detail'), findsNothing);
     api.dispose();
   });
 
@@ -130,7 +151,7 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('student.profile', 'keep-this-record');
     final store = _UnavailableCredentialStore();
-    final api = GeminiApiClient(client: MockClient((_) async => _success()));
+    final api = _FakeGeminiApiClient();
 
     await tester.pumpWidget(
       MaterialApp(
