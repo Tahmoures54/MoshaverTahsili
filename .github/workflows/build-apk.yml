@@ -192,6 +192,7 @@ jobs:
             scripts/apk_size_report.py
             scripts/check_signer.py
             scripts/check_apk_ai_secrets.py
+            integration_test/byok_keystore_test.dart
           )
 
           for file in "${required[@]}"; do
