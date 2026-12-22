@@ -170,6 +170,7 @@ class AiAdvisorService {
         apiKey.contains('\n') ||
         model.isEmpty ||
         model.length > 200 ||
+        (useGeminiApi && !RegExp(r'^gemini-[a-z0-9.-]+$').hasMatch(model)) ||
         timeout <= Duration.zero ||
         !temperature.isFinite ||
         temperature < 0 ||
@@ -995,8 +996,9 @@ class AiAdvisorService {
     if (status == 401 || status == 403) {
       return const AiException(
         AiErrorKind.configuration,
-        'دسترسی سرویس مشاور تأیید نشد. '
-        'تنظیمات انتشار نیاز به بررسی دارد.',
+        useGeminiApi
+            ? 'کلید Gemini پذیرفته نشد یا دسترسی API فعال نیست. تنظیمات کلید را بررسی کن.'
+            : 'دسترسی سرویس مشاور تأیید نشد. تنظیمات اتصال را بررسی کن.',
       );
     }
 
