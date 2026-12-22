@@ -103,26 +103,9 @@ jobs:
       version: ${{ steps.config.outputs.version }}
       artifact_name: ${{ steps.artifact.outputs.name }}
 
-    # Secrets are available only for:
-    # - push to main
-    # - push of a v* tag
-    # - manual execution from main
-    #
-    # Protect main and v* tags with repository rulesets.
-    # PRs and arena branches receive empty secret values.
+    # Only release-signing and Bazaar configuration are supplied to CI.
+    # AI credentials are user-owned BYOK values and never enter the build.
     env:
-      AI_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_KEY || '' }}
-
-      DEEPSEEK_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_API_KEY || '' }}
-
-      AI_API_ENDPOINT: ${{ vars.AI_API_ENDPOINT || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_ENDPOINT) || '' }}
-
-      DEEPSEEK_API_ENDPOINT: ${{ vars.DEEPSEEK_API_ENDPOINT || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_API_ENDPOINT) || '' }}
-
-      AI_MODEL: ${{ vars.AI_MODEL || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_MODEL) || '' }}
-
-      DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_MODEL) || '' }}
-
       BAZAAR_RSA_PUBLIC_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.BAZAAR_RSA_PUBLIC_KEY || '' }}
 
       BAZAAR_CATALOG_CONFIRMED: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (vars.BAZAAR_CATALOG_CONFIRMED || secrets.BAZAAR_CATALOG_CONFIRMED) || '' }}
@@ -203,7 +186,6 @@ jobs:
             scripts/security_check.py
             scripts/annotate_analysis.py
             scripts/build_config.py
-            scripts/write_build_config.py
             scripts/write_signing_config.py
             scripts/flutter_build.py
             scripts/apk_size_report.py
@@ -354,7 +336,7 @@ jobs:
           set -euo pipefail
           umask 077
 
-          config_file="$RUNNER_TEMP/ai-build-config.json"
+          config_file="$RUNNER_TEMP/app-build-config.json"
           keystore="android/app/upload-keystore.jks"
           properties="android/key.properties"
 
@@ -615,8 +597,6 @@ jobs:
           from urllib.parse import quote
 
           names = (
-              "AI_API_KEY",
-              "DEEPSEEK_API_KEY",
               "RELEASE_KEYSTORE_BASE64",
               "RELEASE_KEYSTORE_PASSWORD",
               "RELEASE_KEY_PASSWORD",
