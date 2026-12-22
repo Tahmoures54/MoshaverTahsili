@@ -5,6 +5,19 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:moshaver_tahsili/education/gemini_api_client.dart';
 
+class _SlowBodyClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    return http.StreamedResponse(
+      Stream<List<int>>.periodic(
+        const Duration(seconds: 1),
+        (_) => <int>[123],
+      ),
+      200,
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -100,6 +113,25 @@ void main() {
       throwsA(isA<GeminiCredentialException>()),
     );
     expect(sent, isFalse);
+    client.dispose();
+  });
+
+  test('times out while waiting for the validation response body', () async {
+    final client = GeminiApiClient(
+      client: _SlowBodyClient(),
+      timeout: const Duration(milliseconds: 10),
+    );
+
+    await expectLater(
+      client.validateCredential('user-secret-key'),
+      throwsA(
+        isA<GeminiCredentialException>().having(
+          (error) => error.kind,
+          'kind',
+          GeminiCredentialError.network,
+        ),
+      ),
+    );
     client.dispose();
   });
 
