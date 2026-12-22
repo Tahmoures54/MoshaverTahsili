@@ -59,14 +59,15 @@ void main() {
       expect(captured!.headers['Authorization'], isNull);
       expect(captured!.url.query, isEmpty);
 
-      final body = jsonDecode((captured as http.Request).body) as Map;
-      expect(body['systemInstruction'], isA<Map>());
-      final contents = body['contents'] as List;
+      final body =
+          jsonDecode((captured as http.Request).body) as Map<String, dynamic>;
+      expect(body['systemInstruction'], isA<Map<String, dynamic>>());
+      final contents = body['contents'] as List<dynamic>;
       expect(
-        contents.map((entry) => entry['role']),
+        contents.map((entry) => (entry as Map<String, dynamic>)['role']),
         containsAll(['user', 'model']),
       );
-      expect((contents.last['parts'] as List).first['text'], 'پرسش تازه');
+      expect(((contents.last as Map<String, dynamic>)['parts'] as List<dynamic>).first['text'], 'پرسش تازه');
       expect(
         (captured as http.Request).body,
         isNot(contains('one-time-user-key')),
