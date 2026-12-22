@@ -103,26 +103,8 @@ jobs:
       version: ${{ steps.config.outputs.version }}
       artifact_name: ${{ steps.artifact.outputs.name }}
 
-    # Secrets are available only for:
-    # - push to main
-    # - push of a v* tag
-    # - manual execution from main
-    #
-    # Protect main and v* tags with repository rulesets.
-    # PRs and arena branches receive empty secret values.
+    # No provider credential or AI endpoint/model is injected into the APK.
     env:
-      AI_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_KEY || '' }}
-
-      DEEPSEEK_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_API_KEY || '' }}
-
-      AI_API_ENDPOINT: ${{ vars.AI_API_ENDPOINT || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_ENDPOINT) || '' }}
-
-      DEEPSEEK_API_ENDPOINT: ${{ vars.DEEPSEEK_API_ENDPOINT || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_API_ENDPOINT) || '' }}
-
-      AI_MODEL: ${{ vars.AI_MODEL || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_MODEL) || '' }}
-
-      DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || (((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.DEEPSEEK_MODEL) || '' }}
-
       BAZAAR_RSA_PUBLIC_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.BAZAAR_RSA_PUBLIC_KEY || '' }}
 
       BAZAAR_CATALOG_CONFIRMED: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (vars.BAZAAR_CATALOG_CONFIRMED || secrets.BAZAAR_CATALOG_CONFIRMED) || '' }}
