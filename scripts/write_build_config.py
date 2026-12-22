@@ -30,7 +30,7 @@ def main() -> int:
         if resolved_parent == root or root in resolved_parent.parents:
             raise ValueError
         pubspec = (root / "pubspec.yaml").read_text(encoding="utf-8")
-        versions = re.findall(r"^version:\\s*['\\"]?([0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\\+([0-9]+)", pubspec, re.M)
+        versions = re.findall(r"^version:\s*['\\"]?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\+([0-9]+)", pubspec, re.M)
         if len(versions) != 1:
             raise ValueError
         version, build = versions[0]
@@ -47,7 +47,7 @@ def main() -> int:
                 os.fchmod(fd, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 json.dump(config, stream, separators=(",", ":"))
-                stream.write("\\n")
+                stream.write("\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, output)
