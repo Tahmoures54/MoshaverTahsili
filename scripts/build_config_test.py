@@ -37,7 +37,6 @@ class BuildConfigTests(unittest.TestCase):
             "RELEASE_KEY_PASSWORD": "test-key-password",
             "BAZAAR_RSA_PUBLIC_KEY": "test-public-key",
             "EXPECTED_RELEASE_CERT_SHA256": "ab" * 32,
-            "AI_API_KEY": "test-ai-key",
             "BAZAAR_CATALOG_CONFIRMED": "true",
         }
 
