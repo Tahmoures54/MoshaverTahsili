@@ -11,12 +11,21 @@ class _GeminiTestClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final response = await handler(request);
+    final body = await request.finalize().toBytes();
+
+    // Rebuild a replayable request for the test handler after finalizing the
+    // AbortableRequest supplied by the production service.
+    final replay = http.Request(request.method, request.url)
+      ..headers.addAll(request.headers)
+      ..followRedirects = request.followRedirects
+      ..maxRedirects = request.maxRedirects
+      ..bodyBytes = body;
+    final response = await handler(replay);
     return http.StreamedResponse(
       Stream<List<int>>.value(response.bodyBytes),
       response.statusCode,
       headers: response.headers,
-      request: request,
+      request: replay,
     );
   }
 }
