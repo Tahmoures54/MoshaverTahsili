@@ -95,10 +95,6 @@ void main() {
       preferences.getString(AiCredentialStore.preferenceKey),
       isNot(contains('user-owned-gemini-key')),
     );
-    expect(
-      find.text('کلید تأیید و به‌صورت رمزنگاری‌شده روی همین دستگاه ذخیره شد.'),
-      findsOneWidget,
-    );
     expect(find.text('user-owned-gemini-key'), findsNothing);
     api.dispose();
   });
@@ -143,6 +139,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      find.text('یک کلید رمزنگاری‌شده روی این دستگاه ذخیره است.'),
+      findsOneWidget,
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
     expect(
       find.textContaining('کلید قبلی با کلید امن این دستگاه'),
       findsOneWidget,
