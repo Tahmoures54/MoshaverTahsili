@@ -28,12 +28,16 @@ def main() -> int:
     try:
         resolved_parent = output.parent.resolve(strict=False)
         if resolved_parent == root or root in resolved_parent.parents:
-            raise ValueError
+            raise ValueError("output must be outside repository")
         pubspec = (root / "pubspec.yaml").read_text(encoding="utf-8")
-        versions = re.findall(r"^version:\s*['\\"]?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\+([0-9]+)", pubspec, re.M)
-        if len(versions) != 1:
-            raise ValueError
-        version, build = versions[0]
+        matches = re.findall(
+            r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\+([0-9]+)\s*$",
+            pubspec,
+            re.M,
+        )
+        if len(matches) != 1:
+            raise ValueError("invalid pubspec version")
+        version, build = matches[0]
         config = {
             "APP_VERSION": version,
             "APP_BUILD_NUMBER": build,
