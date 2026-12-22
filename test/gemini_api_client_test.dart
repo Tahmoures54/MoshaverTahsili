@@ -41,7 +41,8 @@ void main() {
     expect(captured!.url.query, isEmpty);
     expect(captured!.headers['Authorization'], isNull);
     final request = captured as http.Request;
-    expect(jsonDecode(request.body)['contents'], isA<List>());
+    final body = jsonDecode(request.body) as Map<String, dynamic>;
+    expect(body['contents'], isA<List<dynamic>>());
     expect(request.body, isNot(contains('user-secret-key')));
     client.dispose();
   });
