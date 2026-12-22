@@ -2,24 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:moshaver_tahsili/education/ai_advisor_service.dart';
-
-class _GeminiTestClient extends http.BaseClient {
-  _GeminiTestClient(this.handler);
-
-  final Future<http.Response> Function(http.BaseRequest request) handler;
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final response = await handler(request);
-    return http.StreamedResponse(
-      Stream<List<int>>.value(response.bodyBytes),
-      response.statusCode,
-      headers: response.headers,
-      request: request,
-    );
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +13,7 @@ void main() {
     () async {
       http.BaseRequest? captured;
       var providerReads = 0;
-      final testClient = _GeminiTestClient((request) async {
+      final testClient = MockClient((request) async {
         captured = request;
         return http.Response(
           jsonEncode({
@@ -87,7 +71,7 @@ void main() {
       final service = AiAdvisorService(
         useGeminiApi: true,
         credentialProvider: () async => null,
-        client: _GeminiTestClient((_) async {
+        client: MockClient((_) async {
           sent = true;
           return http.Response('{}', 200);
         }),
@@ -116,7 +100,7 @@ void main() {
     final service = AiAdvisorService(
       useGeminiApi: true,
       credentialProvider: () async => 'one-time-user-key',
-      client: _GeminiTestClient(
+      client: MockClient(
         (_) async => http.Response(
           jsonEncode({
             'candidates': [
