@@ -15,14 +15,14 @@ class _GeminiTestClient extends http.BaseClient {
     try {
       final body = await request.finalize().toBytes();
 
-    // Rebuild a replayable request for the test handler after finalizing the
-    // AbortableRequest supplied by the production service.
-    final replay = http.Request(request.method, request.url)
-      ..headers.addAll(request.headers)
-      ..followRedirects = request.followRedirects
-      ..maxRedirects = request.maxRedirects
-      ..bodyBytes = body;
-    final response = await handler(replay);
+      // Rebuild a replayable request for the test handler after finalizing the
+      // AbortableRequest supplied by the production service.
+      final replay = http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..followRedirects = request.followRedirects
+        ..maxRedirects = request.maxRedirects
+        ..bodyBytes = body;
+      final response = await handler(replay);
       return http.StreamedResponse(
         Stream<List<int>>.value(response.bodyBytes),
         response.statusCode,
@@ -45,23 +45,23 @@ void main() {
       http.BaseRequest? captured;
       var providerReads = 0;
       final testClient = _GeminiTestClient((request) async {
-          captured = request;
-          return http.Response(
-            jsonEncode({
-              'candidates': [
-                {
-                  'finishReason': 'STOP',
-                  'content': {
-                    'parts': [
-                      {'text': 'پاسخ آموزشی'},
-                    ],
-                  },
+        captured = request;
+        return http.Response(
+          jsonEncode({
+            'candidates': [
+              {
+                'finishReason': 'STOP',
+                'content': {
+                  'parts': [
+                    {'text': 'پاسخ آموزشی'},
+                  ],
                 },
-              ],
-            }),
-            200,
-          );
-        });
+              },
+            ],
+          }),
+          200,
+        );
+      });
       final service = AiAdvisorService(
         useGeminiApi: true,
         credentialProvider: () async {
@@ -75,18 +75,26 @@ void main() {
       String? result;
       try {
         result = await service.ask(
-        profile: null,
-        history: [
-          {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
-          {'role': 'assistant', 'content': 'پاسخ قبلی', 'status': 'completed'},
-        ],
-        question: 'پرسش تازه',
-      );
+          profile: null,
+          history: [
+            {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
+            {
+              'role': 'assistant',
+              'content': 'پاسخ قبلی',
+              'status': 'completed',
+            },
+          ],
+          question: 'پرسش تازه',
+        );
       } catch (error) {
         askFailure = error.toString();
       }
 
-      expect(testClient.transportFailure, isNull, reason: 'Mock transport failed: ${testClient.transportFailure}');
+      expect(
+        testClient.transportFailure,
+        isNull,
+        reason: 'Mock transport failed: ${testClient.transportFailure}',
+      );
       expect(askFailure, isNull, reason: 'Service failed: $askFailure');
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
