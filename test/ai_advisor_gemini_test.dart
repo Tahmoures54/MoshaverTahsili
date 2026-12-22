@@ -8,10 +8,12 @@ class _GeminiTestClient extends http.BaseClient {
   _GeminiTestClient(this.handler);
 
   final Future<http.Response> Function(http.BaseRequest request) handler;
+  Object? transportFailure;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final body = await request.finalize().toBytes();
+    try {
+      final body = await request.finalize().toBytes();
 
     // Rebuild a replayable request for the test handler after finalizing the
     // AbortableRequest supplied by the production service.
@@ -21,12 +23,16 @@ class _GeminiTestClient extends http.BaseClient {
       ..maxRedirects = request.maxRedirects
       ..bodyBytes = body;
     final response = await handler(replay);
-    return http.StreamedResponse(
-      Stream<List<int>>.value(response.bodyBytes),
-      response.statusCode,
-      headers: response.headers,
-      request: replay,
-    );
+      return http.StreamedResponse(
+        Stream<List<int>>.value(response.bodyBytes),
+        response.statusCode,
+        headers: response.headers,
+        request: replay,
+      );
+    } catch (error) {
+      transportFailure = error;
+      rethrow;
+    }
   }
 }
 
