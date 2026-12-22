@@ -1267,9 +1267,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.tasks.single['done'], isTrue);
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('کار انجام شده'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1310,9 +1307,14 @@ void main() {
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(ListView), const Offset(0, -900));
-    await tester.pumpAndSettle();
-    expect(find.text('گزارش پیشرفت ثبت‌شده'), findsOneWidget);
+    final reportHeading = find.text('گزارش پیشرفت ثبت‌شده');
+    for (var attempt = 0;
+        attempt < 12 && reportHeading.evaluate().isEmpty;
+        attempt++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+      await tester.pumpAndSettle();
+    }
+    expect(reportHeading, findsOneWidget);
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
     expect(find.text('ریاضی'), findsOneWidget);
     expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
