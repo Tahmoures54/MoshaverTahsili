@@ -62,7 +62,8 @@ class AiCredentialStore {
     }
 
     final ciphertext = await _cipher.encrypt(normalized, key: storageKey);
-    if (ciphertext.isEmpty || !ciphertext.startsWith(EducationStore.encryptedPrefix)) {
+    if (ciphertext.isEmpty ||
+        !ciphertext.startsWith(EducationStore.encryptedPrefix)) {
       throw const AiCredentialUnavailableException();
     }
 
@@ -80,7 +81,7 @@ class AiCredentialStore {
 
   static bool _isValidCredential(String value) {
     if (value.isEmpty || value.length > _maxCredentialLength) return false;
-    return !RegExp(r'[\\u0000-\\u001F\\u007F\\s]').hasMatch(value);
+    return !RegExp(r'[\u0000-\u001F\u007F\s]').hasMatch(value);
   }
 }
 
