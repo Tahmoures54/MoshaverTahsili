@@ -64,18 +64,15 @@ class AiAdvisorService {
     this.disableDeepSeekThinking = false,
   }) : _ownsClient = client == null,
        client = client ?? http.Client(),
-       apiKey = (apiKey ?? const String.fromEnvironment('AI_API_KEY')).trim(),
+       apiKey = (apiKey ?? '').trim(),
        endpoint = (endpoint ?? _defaultEndpoint).trim(),
        model = _resolveModel(
          requested: model,
-         configured: const String.fromEnvironment('AI_MODEL'),
+         configured: '',
          endpoint: endpoint ?? _defaultEndpoint,
        );
 
-  static const String _defaultEndpoint = String.fromEnvironment(
-    'AI_API_ENDPOINT',
-    defaultValue: 'https://api.avalai.ir/v1',
-  );
+  static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
 
   /// Keep the existing DeepSeek default while making an OpenAI endpoint
   /// usable without a second model setting. An explicit model always wins.
