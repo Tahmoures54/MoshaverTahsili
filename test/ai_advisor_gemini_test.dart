@@ -13,7 +13,6 @@ void main() {
     () async {
       http.BaseRequest? captured;
       var providerReads = 0;
-      Object? transportError;
       final testClient = MockClient((request) async {
         captured = request;
         return http.Response(
@@ -30,11 +29,11 @@ void main() {
             ],
           }),
           200,
+          encoding: utf8,
         );
       });
       final service = AiAdvisorService(
         useGeminiApi: true,
-        onTransportErrorForTesting: (error) => transportError = error,
         credentialProvider: () async {
           providerReads++;
           return 'one-time-user-key';
@@ -42,32 +41,15 @@ void main() {
         client: testClient,
       );
 
-      String? result;
-      Object? requestError;
-      try {
-        result = await service.ask(
-          profile: null,
-          history: [
-            {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
-            {
-              'role': 'assistant',
-              'content': 'پاسخ قبلی',
-              'status': 'completed',
-            },
-          ],
-          question: 'پرسش تازه',
-        );
-      } on Object catch (error) {
-        requestError = error;
-      }
-
-      expect(
-        transportError,
-        isNull,
-        reason:
-            'Transport threw ${transportError.runtimeType}: $transportError',
+      final result = await service.ask(
+        profile: null,
+        history: [
+          {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
+          {'role': 'assistant', 'content': 'پاسخ قبلی', 'status': 'completed'},
+        ],
+        question: 'پرسش تازه',
       );
-      expect(requestError, isNull, reason: 'Request failed: $requestError');
+
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
       expect(captured!.url.host, 'generativelanguage.googleapis.com');
