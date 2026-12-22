@@ -29,7 +29,7 @@ void main() {
             ],
           }),
           200,
-          encoding: utf8,
+          headers: {'content-type': 'application/json; charset=utf-8'},
         );
       });
       final service = AiAdvisorService(
