@@ -59,7 +59,6 @@ class AiAdvisorService {
     String? model,
     this.credentialProvider,
     this.useGeminiApi = false,
-    this.onTransportErrorForTesting,
     this.store,
     this.timeout = const Duration(seconds: 45),
     this.temperature = 0.55,
@@ -107,9 +106,6 @@ class AiAdvisorService {
 
   final Future<String?> Function()? credentialProvider;
   final bool useGeminiApi;
-
-  /// Test-only diagnostic hook; production callers must leave it unset.
-  final void Function(Object error)? onTransportErrorForTesting;
 
   final EducationStore? store;
 
@@ -897,8 +893,7 @@ class AiAdvisorService {
         if (finished) {
           await cancelSubscription();
         }
-      } on Object catch (error) {
-        onTransportErrorForTesting?.call(error);
+      } on Object {
         if (finished) return;
 
         fail(
