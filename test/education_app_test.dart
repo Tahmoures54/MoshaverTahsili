@@ -1267,7 +1267,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.tasks.single['done'], isTrue);
-    expect(find.text('۱ از ۱ کار انجام شده'), findsOneWidget);
+    final completedSummary = find.text('۱ از ۱ کار انجام شده');
+    await tester.scrollUntilVisible(completedSummary, 300);
+    await tester.pumpAndSettle();
+    expect(completedSummary, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1308,7 +1311,10 @@ void main() {
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
     await tester.pumpAndSettle();
 
-    expect(find.text('گزارش پیشرفت ثبت‌شده'), findsOneWidget);
+    final reportHeading = find.text('گزارش پیشرفت ثبت‌شده');
+    await tester.scrollUntilVisible(reportHeading, 300);
+    await tester.pumpAndSettle();
+    expect(reportHeading, findsOneWidget);
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
     expect(find.text('ریاضی'), findsOneWidget);
     expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
