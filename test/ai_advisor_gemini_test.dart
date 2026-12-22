@@ -42,14 +42,20 @@ void main() {
         client: testClient,
       );
 
-      final result = await service.ask(
-        profile: null,
-        history: [
-          {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
-          {'role': 'assistant', 'content': 'پاسخ قبلی', 'status': 'completed'},
-        ],
-        question: 'پرسش تازه',
-      );
+      String? result;
+      Object? requestError;
+      try {
+        result = await service.ask(
+          profile: null,
+          history: [
+            {'role': 'user', 'content': 'پرسش قبلی', 'status': 'completed'},
+            {'role': 'assistant', 'content': 'پاسخ قبلی', 'status': 'completed'},
+          ],
+          question: 'پرسش تازه',
+        );
+      } on Object catch (error) {
+        requestError = error;
+      }
 
       expect(
         transportError,
@@ -57,6 +63,7 @@ void main() {
         reason:
             'Transport threw ${transportError.runtimeType}: $transportError',
       );
+      expect(requestError, isNull, reason: 'Request failed: $requestError');
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
       expect(captured!.url.host, 'generativelanguage.googleapis.com');
