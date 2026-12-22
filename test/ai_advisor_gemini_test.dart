@@ -67,7 +67,11 @@ void main() {
         contents.map((entry) => (entry as Map<String, dynamic>)['role']),
         containsAll(['user', 'model']),
       );
-      expect(((contents.last as Map<String, dynamic>)['parts'] as List<dynamic>).first['text'], 'پرسش تازه');
+      expect(
+        ((contents.last as Map<String, dynamic>)['parts'] as List<dynamic>)
+            .first['text'],
+        'پرسش تازه',
+      );
       expect(
         (captured as http.Request).body,
         isNot(contains('one-time-user-key')),
