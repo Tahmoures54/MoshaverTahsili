@@ -28,7 +28,8 @@ class ApkAiSecretScanTests(unittest.TestCase):
             self._apk(b"compiled canary-value"),
             (b"canary-value",),
         )
-        self.assertTrue(any("canary-value" in item for item in findings))
+        self.assertTrue(any("custom canary #1" in item for item in findings))
+        self.assertFalse(any("canary-value" in item for item in findings))
 
     def test_invalid_archive_fails_closed(self) -> None:
         with tempfile.NamedTemporaryFile(suffix=".apk") as temp:
