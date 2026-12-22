@@ -16,17 +16,31 @@ class _TestCipher implements SecureLocalCipher {
 
   @override
   Future<String> encrypt(String plaintext, {required String key}) async =>
-      '${EducationStore.encryptedPrefix}${Uri.encodeComponent(key)}:${Uri.encodeComponent(plaintext)}';
+      '${EducationStore.encryptedPrefix}${base64Url.encode(utf8.encode('$key:$plaintext'))}';
 
   @override
   Future<String> decrypt(String ciphertext, {required String key}) async {
     if (failDecrypt) throw StateError('keystore invalidated');
-    final payload = ciphertext.substring(EducationStore.encryptedPrefix.length);
+    final payload = utf8.decode(
+      base64Url.decode(ciphertext.substring(EducationStore.encryptedPrefix.length)),
+    );
     final separator = payload.indexOf(':');
-    if (Uri.decodeComponent(payload.substring(0, separator)) != key) {
+    if (payload.substring(0, separator) != key) {
       throw const FormatException('AAD mismatch');
     }
-    return Uri.decodeComponent(payload.substring(separator + 1));
+    return payload.substring(separator + 1);
+  }
+}
+
+class _UnavailableCredentialStore extends AiCredentialStore {
+  _UnavailableCredentialStore() : super(cipher: _TestCipher());
+
+  @override
+  Future<bool> get hasCredential async => true;
+
+  @override
+  Future<String?> read() async {
+    throw const AiCredentialUnavailableException();
   }
 }
 
@@ -117,10 +131,7 @@ void main() {
   ) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('student.profile', 'keep-this-record');
-    final cipher = _TestCipher();
-    final store = AiCredentialStore(preferences: preferences, cipher: cipher);
-    await store.save('previous-user-key');
-    cipher.failDecrypt = true;
+    final store = _UnavailableCredentialStore();
     final api = GeminiApiClient(client: MockClient((_) async => _success()));
 
     await tester.pumpWidget(
