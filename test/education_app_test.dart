@@ -1331,15 +1331,12 @@ void main() {
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
     expect(find.text('ریاضی'), findsOneWidget);
     expect(find.text('کارهای تکمیل‌شده در چهار بازه هفت‌روزه'), findsOneWidget);
-    debugPrint(
-      'COACH_REPORT_TEXTS=${tester.widgetList<Text>(find.byType(Text)).map((widget) => widget.data ?? widget.textSpan?.toPlainText()).toList()}',
-    );
     final dueCardSummary = find.textContaining(
       'فلش‌کارت برای مرور سررسید شده است',
     );
-    // The report is below the fold in a scrollable page. Build its lazy
-    // child before asserting that the summary is rendered.
-    await tester.ensureVisible(dueCardSummary);
+    // ListView builds children lazily; scroll until this off-screen child
+    // is created instead of calling ensureVisible on a nonexistent element.
+    await tester.scrollUntilVisible(dueCardSummary, 350);
     await tester.pumpAndSettle();
     expect(dueCardSummary, findsOneWidget);
     expect(tester.takeException(), isNull);
