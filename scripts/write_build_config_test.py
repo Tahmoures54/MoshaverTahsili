@@ -26,7 +26,7 @@ class WriteBuildConfigTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             config = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(config["APP_VERSION"], "1.1.2")
+            self.assertEqual(config["APP_VERSION"], "1.1.3")
             self.assertEqual(config["BAZAAR_RSA_PUBLIC_KEY"], "public-test-value")
             serialized = json.dumps(config)
             for forbidden in (
