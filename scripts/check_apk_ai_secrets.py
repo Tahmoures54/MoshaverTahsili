@@ -26,24 +26,31 @@ def scan_apk(path: Path, canaries: tuple[bytes, ...] = ()) -> list[str]:
     if not path.is_file() or path.stat().st_size == 0:
         raise ValueError("APK path is missing or empty.")
     findings: set[str] = set()
-    needles = (*LEGACY_MARKERS, *DEFAULT_CANARIES, *canaries)
+    needles = [
+        (marker.decode("ascii"), marker)
+        for marker in (*LEGACY_MARKERS, *DEFAULT_CANARIES)
+    ]
+    needles.extend(
+        (f"custom canary #{index}", marker)
+        for index, marker in enumerate(canaries, start=1)
+    )
     try:
         with zipfile.ZipFile(path) as archive:
             bad = archive.testzip()
             if bad is not None:
-                raise ValueError(f"APK archive entry failed CRC validation: {bad}")
+                raise ValueError("APK archive CRC validation failed.")
             for entry in archive.infolist():
                 if entry.is_dir():
                     continue
                 with archive.open(entry) as stream:
                     data = stream.read()
-                for needle in needles:
+                for label, needle in needles:
                     if needle in data:
-                        findings.add(f"{entry.filename}: {needle.decode('utf-8', 'replace')}")
+                        findings.add(f"{entry.filename}: {label}")
         raw = path.read_bytes()
-        for needle in needles:
+        for label, needle in needles:
             if needle in raw:
-                findings.add(f"<apk-bytes>: {needle.decode('utf-8', 'replace')}")
+                findings.add(f"<apk-bytes>: {label}")
     except zipfile.BadZipFile as error:
         raise ValueError("Input is not a valid APK/ZIP archive.") from error
     return sorted(findings)
