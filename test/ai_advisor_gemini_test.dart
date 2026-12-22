@@ -54,7 +54,8 @@ void main() {
       expect(
         transportError,
         isNull,
-        reason: 'Transport threw ${transportError.runtimeType}: $transportError',
+        reason:
+            'Transport threw ${transportError.runtimeType}: $transportError',
       );
       expect(result, 'پاسخ آموزشی');
       expect(providerReads, 1);
