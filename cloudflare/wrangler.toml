@@ -1,0 +1,11 @@
+name = "simorgh-ai-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+# Cloudflare's edge rate limiter is local to each location and is not an
+# account-wide billing quota. It is an abuse-control layer, not authentication.
+[[ratelimits]]
+name = "AI_RATE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
