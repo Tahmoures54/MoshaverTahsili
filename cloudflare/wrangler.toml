@@ -1,4 +1,4 @@
-name = "simorgh-ai-proxy"
+name = "simorgh-ai"
 main = "src/index.ts"
 compatibility_date = "2026-12-23"
 workers_dev = true
