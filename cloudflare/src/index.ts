@@ -27,6 +27,67 @@ function error(status: number, message: string): Response {
   return json({ error: { message, status } }, status);
 }
 
+async function readBoundedBody(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function readBoundedResponse(response: Response): Promise<ArrayBuffer | null> {
+  if (!response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes.buffer;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -53,24 +114,31 @@ export default {
     }
 
     const declaredLength = Number(request.headers.get("content-length") ?? "0");
-    if (declaredLength > MAX_REQUEST_BYTES) {
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
       return error(413, "Request is too large.");
     }
 
-    // Rate limiting is deliberately keyed by the network source. The mobile
-    // app contains no shared bearer token or provider credential.
+    // Cloudflare supplies this edge header; never trust a client-provided
+    // installation ID as an identity or as proof of paid entitlement.
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const rate = await env.AI_RATE_LIMIT.limit({ key: ip });
+    let rate: { success: boolean };
+    try {
+      rate = await env.AI_RATE_LIMIT.limit({ key: ip });
+    } catch {
+      // Fail closed if the rate-limit binding is unavailable.
+      return error(503, "Request protection is temporarily unavailable.");
+    }
     if (!rate.success) {
       return error(429, "Too many requests. Please try again later.");
     }
 
+    const raw = await readBoundedBody(request);
+    if (raw === null) {
+      return error(413, "Request is too large or empty.");
+    }
+
     let payload: Record<string, unknown>;
     try {
-      const raw = await request.text();
-      if (new TextEncoder().encode(raw).byteLength > MAX_REQUEST_BYTES) {
-        return error(413, "Request is too large.");
-      }
       const parsed: unknown = JSON.parse(raw);
       if (
         parsed === null ||
@@ -136,9 +204,9 @@ export default {
       return error(400, "The AI provider rejected this request.");
     }
 
-    const responseBody = await upstream.arrayBuffer();
-    if (responseBody.byteLength > MAX_RESPONSE_BYTES) {
-      return error(502, "The AI provider response was too large.");
+    const responseBody = await readBoundedResponse(upstream);
+    if (responseBody === null) {
+      return error(502, "The AI provider response was too large or empty.");
     }
 
     return new Response(responseBody, {
