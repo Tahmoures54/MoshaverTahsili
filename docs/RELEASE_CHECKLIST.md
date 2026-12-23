@@ -16,18 +16,23 @@
 - [x] تست‌های unit/widget و تست Android Keystore روی Emulator در CI اجرا شده‌اند.
 - [x] اسکن APK برای نشانگرهای قدیمی و canaryهای امنیتی در Workflow وجود دارد.
 - [x] اجرای PR #77 با نتیجه success: [51112792463](https://github.com/Tahmoures54/MoshaverTahsili/actions/runs/51112792463).
-- [ ] اجرای پس از ادغام main: [51128275661](https://github.com/Tahmoures54/MoshaverTahsili/actions/runs/51128275661) باید با نتیجه نهایی success تأیید شود.
-- [ ] شاخه نسخه `release/cafe-bazaar-1.1.3` و شماره نسخه `1.1.3+6` باید CI کامل را بگذراند و ادغام شود.
+- [x] اجرای پس از ادغام main: [51138011853](https://github.com/Tahmoures54/MoshaverTahsili/actions/runs/51138011853)؛ `validate-and-build` و `android-smoke` هر دو success.
+- [x] PR #79 نسخه `1.1.3+6` را در main ادغام کرد.
+- [x] `production_ready=true` و APK با گواهی اصلی انتشار ساخته شد.
+- [x] اسکن امنیتی APK موفق؛ گزارش امضا و pin گواهی PASSED.
+- [x] Artifact `android-1.1.3-51138011853-1` تولید شد؛ حجم APK برابر 19,274,726 بایت.
+- [x] SHA-256 APK: `ebf5e5bc706a8f8704038d0e489f95bc383bfe6daabedde11a81efabc9d8b886`.
 
 ## 1. APK و امضا
 
-- [ ] APK نهایی فقط از SHA نهایی main و با کلید اصلی انتشار ساخته شود.
-- [ ] package برابر `ir.moshaver.tahsili` و version برابر `1.1.3+6` باشد.
-- [ ] امضای APK با `apksigner verify --verbose --print-certs` معتبر باشد.
-- [ ] SHA-256 گواهی با گواهی نسخه فعلی منتشرشده در بازار تطبیق داده شود.
-- [ ] SHA-256 فایل APK با checksum همراه artifact تطبیق داده شود.
-- [ ] اسکن نهایی APK موفق باشد و هیچ credential یا marker قدیمی وجود نداشته باشد.
-- [ ] APK و checksum و گزارش امضا برای نگهداری انتشار ذخیره شوند.
+- [x] APK از SHA نهایی main ساخته شد و `production_ready=true` بود.
+- [x] پیکربندی نسخه `1.1.3+6` و شناسه برنامه در CI اعتبارسنجی شد.
+- [x] امضای APK معتبر است؛ گزارش CI: `APK signature verification: PASSED`.
+- [x] اثرانگشت گواهی با pin تولید منطبق است: `D50BDF456D0640F5676EDD771B7406E40E066FF4EDF413589F677128D6FC851F`.
+- [x] SHA-256 فایل APK با checksum همراه Artifact منطبق است.
+- [x] اسکن APK موفق است و markerهای قدیمی/canary پیدا نشده‌اند.
+- [x] APK، checksum و گزارش امضا در Artifact `android-1.1.3-51138011853-1` موجودند.
+- [ ] مالک اثرانگشت را با گواهی نسخه فعلی در پنل/نسخه منتشرشده بازار تطبیق دهد.
 
 ## 2. تست گوشی واقعی
 
