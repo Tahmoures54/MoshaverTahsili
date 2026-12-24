@@ -10,7 +10,7 @@ import 'education/backup_page.dart';
 import 'education/credit_shop_page.dart';
 import 'education/education_store.dart';
 import 'education/learning_coach_page.dart';
-import 'education/gemini_settings_page.dart';
+import 'education/ai_service_info_page.dart';
 import 'education/learning_engine.dart';
 import 'education/help_center_page.dart';
 import 'education/referral_page.dart';
@@ -1142,7 +1142,7 @@ class _DashboardState extends State<Dashboard> {
           _refresh();
           break;
         case 'ai':
-          await _push(const GeminiSettingsPage());
+          await _push(const AiServiceInfoPage());
           break;
         case 'wallet':
           await _push(CreditShopPage(store: store));
@@ -1447,9 +1447,9 @@ class _SettingsSheet extends StatelessWidget {
                 onTap: () => _select(context, 'profile'),
               ),
               ListTile(
-                leading: const Icon(Icons.key_outlined),
-                title: const Text('اتصال هوش مصنوعی Gemini'),
-                subtitle: const Text('ثبت و مدیریت کلید شخصی و امن'),
+                leading: const Icon(Icons.cloud_done_outlined),
+                title: const Text('مشاور هوشمند سیمرغ'),
+                subtitle: const Text('اتصال امن؛ بدون نیاز به API Key شخصی'),
                 onTap: () => _select(context, 'ai'),
               ),
               ListTile(
@@ -1828,107 +1828,111 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         final goal = _storedText(profile['goal']);
 
         return _ContentWidth(
-          child: ListView(
+          child: SingleChildScrollView(
             key: const PageStorageKey<String>('education-home-scroll'),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-            children: [
-              ..._dataNotices(store),
-              SimorghHomeHero(
-                nickname: nickname,
-                gradeLine: _profileGradeLine(profile),
-                onChat: () => widget.go(4),
-              ),
-              const SizedBox(height: 14),
-              CreditSummary(
-                store: store,
-                onShop: () => _open(CreditShopPage(store: store)),
-              ),
-              const SimorghSectionTitle(
-                title: 'پیشنهاد امروز سیمرغ',
-                subtitle: 'پیشنهادهای ساده بر اساس اطلاعات محلی تو.',
-              ),
-              _DailySuggestions(snapshot: snapshot, go: widget.go),
-              if (goal.isNotEmpty)
-                NoticeCard(text: 'هدف تو: $goal', icon: Icons.flag_outlined),
-              const SimorghSectionTitle(
-                title: 'خلاصه مسیر یادگیری',
-                subtitle: 'هفت روز تقویمی اخیر، شامل امروز.',
-              ),
-              _StatsGrid(snapshot: snapshot),
-              _DailyGoalCard(snapshot: snapshot),
-              const NoticeCard(
-                text:
-                    'دقیقه‌ها و روزهای فعال از تاریخ تکمیل کارهای ثبت‌شده '
-                    'محاسبه می‌شوند؛ این شاخص‌ها اندازه‌گیری خودکار زمان '
-                    'مطالعه یا اثبات کیفیت یادگیری نیستند.',
-                icon: Icons.timer_outlined,
-              ),
-              const SimorghSectionTitle(title: 'دسترسی سریع'),
-              _QuickAction(
-                key: const Key('open_learning_coach'),
-                icon: Icons.auto_awesome_outlined,
-                title: 'مربی یادگیری من',
-                subtitle:
-                    'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
-                onTap: () => _open(LearningCoachPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.calendar_month_outlined,
-                title: 'برنامه مطالعه',
-                subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
-                onTap: () => widget.go(1),
-              ),
-              _QuickAction(
-                icon: Icons.assessment_outlined,
-                title: 'ثبت و بررسی نمره‌ها',
-                subtitle: 'نتیجه‌ها را ثبت کن و تغییرها را دنبال کن',
-                onTap: () => widget.go(2),
-              ),
-              _QuickAction(
-                icon: Icons.style_outlined,
-                title: 'مرور فلش‌کارت‌ها',
-                subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
-                onTap: () => widget.go(3),
-              ),
-              _QuickAction(
-                icon: Icons.insights_outlined,
-                title: 'گزارش محلی پیشرفت',
-                subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
-                onTap: () => _open(_LocalProgressPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.menu_book_outlined,
-                title: 'روش‌های مؤثر مطالعه',
-                subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
-                onTap: () => _open(const StudyTipsPage()),
-              ),
-              _QuickAction(
-                icon: Icons.share_outlined,
-                title: 'معرفی سیمرغ به دوستان',
-                subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
-                onTap: () => _open(const ReferralPage()),
-              ),
-              _QuickAction(
-                icon: Icons.history_edu_outlined,
-                title: 'تاریخچه مشاوره‌ها',
-                subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
-                onTap: () => _open(ReportsPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.backup_outlined,
-                title: 'پشتیبان‌گیری',
-                subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
-                onTap: () => _open(BackupPage(store: store)),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                faNumber(appVersionLabel),
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
-              ),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._dataNotices(store),
+                SimorghHomeHero(
+                  nickname: nickname,
+                  gradeLine: _profileGradeLine(profile),
+                  onChat: () => widget.go(4),
+                ),
+                const SimorghSectionTitle(
+                  title: 'قدم بعدی امروز',
+                  subtitle:
+                      'حداکثر سه پیشنهاد بر پایه برنامه‌ها و مرورهای ثبت‌شده.',
+                ),
+                _DailySuggestions(snapshot: snapshot, go: widget.go),
+                if (goal.isNotEmpty)
+                  NoticeCard(text: 'هدف تو: $goal', icon: Icons.flag_outlined),
+                const SimorghSectionTitle(
+                  title: 'روند یادگیری',
+                  subtitle: 'هفت روز اخیر؛ فعالیت ثبت‌شده، نه سنجش قطعی تسلط.',
+                ),
+                _StatsGrid(snapshot: snapshot),
+                _DailyGoalCard(snapshot: snapshot),
+                const SizedBox(height: 12),
+                CreditSummary(
+                  store: store,
+                  onShop: () => _open(CreditShopPage(store: store)),
+                ),
+                const NoticeCard(
+                  text:
+                      'دقیقه‌ها و روزهای فعال از تاریخ تکمیل کارهای ثبت‌شده '
+                      'محاسبه می‌شوند؛ این شاخص‌ها اندازه‌گیری خودکار زمان '
+                      'مطالعه یا اثبات کیفیت یادگیری نیستند.',
+                  icon: Icons.timer_outlined,
+                ),
+                const SimorghSectionTitle(title: 'دسترسی سریع'),
+                _QuickAction(
+                  key: const Key('open_learning_coach'),
+                  icon: Icons.auto_awesome_outlined,
+                  title: 'مربی یادگیری من',
+                  subtitle:
+                      'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
+                  onTap: () => _open(LearningCoachPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.calendar_month_outlined,
+                  title: 'برنامه مطالعه',
+                  subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
+                  onTap: () => widget.go(1),
+                ),
+                _QuickAction(
+                  icon: Icons.assessment_outlined,
+                  title: 'ثبت و بررسی نمره‌ها',
+                  subtitle: 'نتیجه‌ها را ثبت کن و تغییرها را دنبال کن',
+                  onTap: () => widget.go(2),
+                ),
+                _QuickAction(
+                  icon: Icons.style_outlined,
+                  title: 'مرور فلش‌کارت‌ها',
+                  subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
+                  onTap: () => widget.go(3),
+                ),
+                _QuickAction(
+                  icon: Icons.insights_outlined,
+                  title: 'گزارش محلی پیشرفت',
+                  subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
+                  onTap: () => _open(_LocalProgressPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.menu_book_outlined,
+                  title: 'روش‌های مؤثر مطالعه',
+                  subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
+                  onTap: () => _open(const StudyTipsPage()),
+                ),
+                _QuickAction(
+                  icon: Icons.share_outlined,
+                  title: 'معرفی سیمرغ به دوستان',
+                  subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
+                  onTap: () => _open(const ReferralPage()),
+                ),
+                _QuickAction(
+                  icon: Icons.history_edu_outlined,
+                  title: 'تاریخچه مشاوره‌ها',
+                  subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
+                  onTap: () => _open(ReportsPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.backup_outlined,
+                  title: 'پشتیبان‌گیری',
+                  subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
+                  onTap: () => _open(BackupPage(store: store)),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  faNumber(appVersionLabel),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -1962,66 +1966,63 @@ class _DailySuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (snapshot.overdueTasks > 0)
-          _QuickAction(
-            icon: Icons.event_busy_outlined,
-            title: 'موعد بعضی برنامه‌ها گذشته است',
-            subtitle:
-                '${faNumber(snapshot.overdueTasks)} کار را '
-                'بازبینی کن؛ لازم نیست همه را امروز انجام بدهی.',
-            onTap: () => go(1),
-          ),
-        if (snapshot.nextExamDate != null)
-          _QuickAction(
-            icon: Icons.flag_outlined,
-            title: 'امتحان پیش‌رو: ${snapshot.nextExamSubject}',
-            subtitle:
-                'تاریخ میلادی: '
-                '${_dateLabel(snapshot.nextExamDate!)}؛ '
-                'برای مرور و حل نمونه‌سؤال زمان بگذار.',
-            onTap: () => go(1),
-          ),
-        if (snapshot.dueCards > 0)
-          _QuickAction(
-            icon: Icons.psychology_alt_outlined,
-            title: 'یک مرور کوتاه',
-            subtitle:
-                '${faNumber(snapshot.dueCards)} فلش‌کارت '
-                'آماده مرور است. با چند کارت شروع کن.',
-            onTap: () => go(3),
-          ),
-        if (snapshot.nextTask != null)
-          _QuickAction(
-            icon: Icons.checklist_outlined,
-            title: 'قدم بعدی: ${snapshot.nextTask}',
-            subtitle: snapshot.dailyMinutes > 0
-                ? 'با توجه به توان امروز و هدف '
-                      '${faNumber(snapshot.dailyMinutes)} دقیقه‌ای '
-                      'خودت، حجم کار را تنظیم کن.'
-                : 'فعلاً هدف زمانی نداری؛ '
-                      'یک قدم کوچک و قابل‌انجام انتخاب کن.',
-            onTap: () => go(1),
-          ),
-        if (snapshot.pendingTasks == 0)
-          _QuickAction(
-            icon: Icons.add_task,
-            title: 'یک قدم کوچک تعریف کن',
-            subtitle:
-                'برنامه انجام‌نشده‌ای نداری. '
-                'اگر آماده‌ای، یک کار کوتاه اضافه کن.',
-            onTap: () => go(1),
-          ),
-        if (snapshot.dueCards == 0 && snapshot.totalCards > 0)
-          const NoticeCard(
-            text:
-                'فعلاً فلش‌کارت آماده مرور نداری. '
-                'می‌توانی روی تمرین، فهم مفاهیم یا استراحت تمرکز کنی.',
-            icon: Icons.done_all,
-          ),
-      ],
-    );
+    final suggestions = <Widget>[
+      if (snapshot.overdueTasks > 0)
+        _QuickAction(
+          icon: Icons.event_busy_outlined,
+          title: 'بازبینی برنامه‌های عقب‌افتاده',
+          subtitle:
+              '${faNumber(snapshot.overdueTasks)} کار موعدگذشته داری؛ '
+              'یکی را انتخاب کن یا زمانش را جابه‌جا کن.',
+          onTap: () => go(1),
+        ),
+      if (snapshot.nextExamDate != null)
+        _QuickAction(
+          icon: Icons.flag_outlined,
+          title: 'آمادگی برای امتحان ${snapshot.nextExamSubject}',
+          subtitle:
+              'امتحان پیش‌رو در ${_dateLabel(snapshot.nextExamDate!)}؛ '
+              'یک مرور یا نمونه‌سؤال کوتاه شروع خوبی است.',
+          onTap: () => go(1),
+        ),
+      if (snapshot.dueCards > 0)
+        _QuickAction(
+          icon: Icons.psychology_alt_outlined,
+          title: 'بازیابی از حافظه',
+          subtitle:
+              '${faNumber(snapshot.dueCards)} فلش‌کارت سررسید شده؛ '
+              'با چند کارت شروع کن.',
+          onTap: () => go(3),
+        ),
+      if (snapshot.nextTask != null)
+        _QuickAction(
+          icon: Icons.checklist_outlined,
+          title: 'ادامه قدم بعدی: ${snapshot.nextTask}',
+          subtitle: snapshot.dailyMinutes > 0
+              ? 'هدف زمانی امروز ${faNumber(snapshot.dailyMinutes)} دقیقه است؛ '
+                    'اگر زیاد است آن را کوچک‌تر کن.'
+              : 'یک بخش کوتاه و قابل انجام انتخاب کن.',
+          onTap: () => go(1),
+        ),
+      if (snapshot.pendingTasks == 0)
+        _QuickAction(
+          icon: Icons.add_task,
+          title: 'یک هدف کوچک برای امروز بساز',
+          subtitle: 'کار باز ثبت نشده؛ یک قدم واقع‌بینانه اضافه کن.',
+          onTap: () => go(1),
+        ),
+    ];
+
+    if (suggestions.isEmpty) {
+      return const NoticeCard(
+        text:
+            'برای امروز کار فوری یا مرور سررسیدشده‌ای ثبت نشده؛ '
+            'می‌توانی یک مبحث تازه تمرین کنی یا استراحت داشته باشی.',
+        icon: Icons.spa_outlined,
+      );
+    }
+
+    return Column(children: suggestions.take(3).toList(growable: false));
   }
 }
 

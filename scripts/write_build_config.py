@@ -351,6 +351,17 @@ def build_configuration(root: Path) -> dict[str, object]:
 
     version, build_number = read_app_version(root)
 
+    hormouz_model = environment_value("SIMORGH_HORMOUZ_MODEL") or "deepseek-chat"
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", hormouz_model):
+        raise ConfigurationError("SIMORGH_HORMOUZ_MODEL is invalid.")
+
+    hormouz_api_key = environment_value("AI_API_KEY")
+    if hormouz_api_key and (
+        any(ord(character) < 32 for character in hormouz_api_key)
+        or len(hormouz_api_key) > 4096
+    ):
+        raise ConfigurationError("AI_API_KEY is invalid.")
+
     return {
         "APP_VERSION": version,
         "APP_BUILD_NUMBER": build_number,
@@ -360,6 +371,10 @@ def build_configuration(root: Path) -> dict[str, object]:
         "BAZAAR_CATALOG_CONFIRMED": parse_boolean(
             "BAZAAR_CATALOG_CONFIRMED",
         ),
+        # Intentionally embedded in the APK at the owner's request.
+        # Anyone inspecting the APK can extract and reuse this key.
+        "SIMORGH_HORMOUZ_API_KEY": hormouz_api_key,
+        "SIMORGH_HORMOUZ_MODEL": hormouz_model,
     }
 
 

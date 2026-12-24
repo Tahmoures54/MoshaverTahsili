@@ -188,26 +188,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('درود، سارا!'), findsOneWidget);
-    expect(find.text('پیشنهاد امروز سیمرغ'), findsOneWidget);
+    expect(find.text('قدم بعدی امروز'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('خلاصه مسیر یادگیری'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
+    await tester.ensureVisible(find.text('روند یادگیری'));
+    await tester.pumpAndSettle();
+    expect(find.text('روند یادگیری'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('دسترسی سریع'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('دسترسی سریع'));
+    await tester.pumpAndSettle();
     expect(find.text('دسترسی سریع'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مربی یادگیری من'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('مربی یادگیری من'));
+    await tester.pumpAndSettle();
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     final coachAction = find.byKey(const Key('open_learning_coach'));
     expect(coachAction, findsOneWidget);
@@ -228,23 +219,14 @@ void main() {
     Navigator.of(tester.element(find.byType(LearningCoachPage))).pop();
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('برنامه مطالعه'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('برنامه مطالعه'));
+    await tester.pumpAndSettle();
     expect(find.text('برنامه مطالعه'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('روش‌های مؤثر مطالعه'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('روش‌های مؤثر مطالعه'));
+    await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('معرفی سیمرغ به دوستان'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('معرفی سیمرغ به دوستان'));
+    await tester.pumpAndSettle();
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -458,22 +440,16 @@ void main() {
         await tester.pumpWidget(EducationApp(store: store));
         await tester.pumpAndSettle();
         expect(find.text('درود بر جوینده دانایی!'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('پیشنهاد امروز سیمرغ'),
-          180,
-          scrollable: find.byType(Scrollable).first,
-        );
+        await tester.ensureVisible(find.text('قدم بعدی امروز'));
         await tester.pumpAndSettle();
-        expect(find.text('پیشنهاد امروز سیمرغ'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('خلاصه مسیر یادگیری'),
-          180,
-          scrollable: find.byType(Scrollable).first,
-        );
         await tester.pumpAndSettle();
-        expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
+        expect(find.text('قدم بعدی امروز'), findsOneWidget);
+        await tester.ensureVisible(find.text('روند یادگیری'));
+        await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
+        expect(find.text('روند یادگیری'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+        await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
         await tester.pumpAndSettle();
         expect(find.text('افزودن برنامه'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.assessment_outlined).last);
@@ -821,6 +797,7 @@ void main() {
         frame(AdvisorPage(store: store, service: service)),
       );
       expect(store.hasActiveAiRequests, isFalse);
+      await tester.pumpAndSettle();
       final startTeachingButton = tester.widget<OutlinedButton>(
         find.byKey(const ValueKey('simorgh-start-teaching')),
       );
@@ -1117,6 +1094,12 @@ void main() {
       });
 
       await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('study_share_0')));
       await tester.pumpAndSettle();

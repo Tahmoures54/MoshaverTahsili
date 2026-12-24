@@ -39,6 +39,7 @@ SIGNING_SECRETS = (
 REQUIRED_CONFIGURATION_VALUES = SIGNING_SECRETS + (
     "BAZAAR_RSA_PUBLIC_KEY",
     "EXPECTED_RELEASE_CERT_SHA256",
+    "AI_API_KEY",
 )
 
 CATALOG_CONFIRMATION_NAME = "BAZAAR_CATALOG_CONFIRMED"
@@ -293,7 +294,7 @@ def generate_summary(config: Configuration) -> str:
         "- Production configuration inputs complete: "
         f"**{boolean_text(config.configuration_inputs_complete)}**",
         "",
-        "### Signing, certificate pin and Bazaar configuration",
+        "### Signing, certificate pin, Bazaar and AI gateway configuration",
         "",
     ]
 

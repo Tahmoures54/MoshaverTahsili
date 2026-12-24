@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ai_advisor_service.dart';
-import 'ai_credential_store.dart';
 import 'ai_safety_policy.dart';
 import 'credit_shop_page.dart';
 import 'education_store.dart';
@@ -65,7 +64,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
 
   late AiAdvisorService _service;
   late bool _ownsService;
-  late final AiCredentialStore _credentialStore;
 
   final Set<AiAdvisorService> _runningServices = {};
   final Set<AiAdvisorService> _retiredServices = {};
@@ -102,7 +100,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
   void initState() {
     super.initState();
 
-    _credentialStore = AiCredentialStore();
     _configureService();
     _loadLocalState();
 
@@ -119,8 +116,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
         widget.service ??
         AiAdvisorService(
           store: widget.store,
-          useGeminiApi: true,
-          credentialProvider: _credentialStore.read,
+          apiKey: AiAdvisorService.hormouzApiKey,
+          endpoint: 'https://api.hormouz.net/v1',
+          model: AiAdvisorService.hormouzModel,
         );
   }
 
@@ -1456,20 +1454,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         children: [
-          Card(
-            margin: EdgeInsets.zero,
-            color: colors.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: SimorghChatAvatar(
-                state: resolveSimorghChatState(
-                  busy: _busy,
-                  messages: _messages,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -1494,6 +1478,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
           if (session != null) ...[
             const SizedBox(height: 6),
             Card(
@@ -1532,6 +1517,19 @@ class _AdvisorPageState extends State<AdvisorPage> {
               ),
             ),
           ],
+          Card(
+            margin: EdgeInsets.zero,
+            color: colors.surfaceContainerLow,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: SimorghChatAvatar(
+                state: resolveSimorghChatState(
+                  busy: _busy,
+                  messages: _messages,
+                ),
+              ),
+            ),
+          ),
           CreditSummary(
             store: widget.store,
             onShop: _canOperate ? _openShop : null,
