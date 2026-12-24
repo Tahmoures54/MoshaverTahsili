@@ -194,9 +194,7 @@ void main() {
       find.text('خلاصه مسیر یادگیری'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -206,9 +204,7 @@ void main() {
       find.text('دسترسی سریع'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -217,9 +213,7 @@ void main() {
       find.text('مربی یادگیری من'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -247,9 +241,7 @@ void main() {
       find.text('برنامه مطالعه'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -258,9 +250,7 @@ void main() {
       find.text('روش‌های مؤثر مطالعه'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -269,9 +259,7 @@ void main() {
       find.text('معرفی سیمرغ به دوستان'),
       250,
       scrollable: find.descendant(
-        of: find.byKey(
-          const PageStorageKey<String>('education-home-scroll'),
-        ),
+        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
     );
@@ -879,10 +867,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'شروع ارزیابی'));
       await tester.pumpAndSettle();
       expect(store.teachingSessions.single['stage'], 'diagnostic');
-      expect(
-        find.textContaining('روش تدریس سیمرغ'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('روش تدریس سیمرغ'), findsOneWidget);
       await tester.enterText(find.byType(TextField).last, 'یک دوم');
       final sendButton = find.ancestor(
         of: find.byTooltip('ارسال پیام به سیمرغ'),
