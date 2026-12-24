@@ -52,7 +52,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       (github.event.pull_request.head.ref == 'release/prepare-v1' ||
-       github.event.pull_request.head.ref == 'security/byok-gemini') &&
+       github.event.pull_request.head.ref == 'security/byok-gemini' ||
+       github.event.pull_request.head.ref == 'feat/simorgh-learning-companion-rebuild-20261224') &&
       github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
@@ -251,7 +252,7 @@ jobs:
       - name: Check release configuration without exposing values
         id: config
         env:
-          SIMORGH_AI_PROXY_URL: ${{ vars.SIMORGH_AI_PROXY_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
         run: |
           set -euo pipefail
           umask 077
@@ -337,8 +338,8 @@ jobs:
         env:
           VERSION: ${{ steps.config.outputs.version }}
           PRODUCTION_READY: ${{ steps.config.outputs.production_ready }}
-          SIMORGH_AI_PROXY_URL: ${{ vars.SIMORGH_AI_PROXY_URL }}
-          SIMORGH_AI_PROXY_MODEL: ${{ vars.SIMORGH_AI_PROXY_MODEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          SIMORGH_HORMOUZ_MODEL: ${{ vars.SIMORGH_HORMOUZ_MODEL }}
         run: |
           set -euo pipefail
           umask 077
