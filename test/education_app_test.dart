@@ -35,6 +35,14 @@ Widget frame(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 
+Future<void> pumpUi(WidgetTester tester) async {
+  // SimorghMark intentionally animates continuously; settle only the finite
+  // route/scroll transition instead of waiting for every ticker to stop.
+  await tester.pump(const Duration(milliseconds: 350));
+  // Flush route-removal and post-frame callbacks after finite transitions.
+  await tester.pump();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
@@ -46,7 +54,7 @@ void main() {
     'Persian welcome requires privacy acknowledgement before profile',
     (tester) async {
       await tester.pumpWidget(const EducationApp());
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(
         find.text('سیمرغ؛ همراه هوشمند مسیر موفقیت تحصیلی'),
         findsOneWidget,
@@ -60,28 +68,31 @@ void main() {
       expect(find.text('فلش‌کارت و مرور'), findsOneWidget);
       expect(find.text('سخنی با اولیا و دانش‌آموزان گرامی'), findsOneWidget);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
-      await tester.tap(find.text('جزئیات حریم خصوصی و نکات مهم'));
-      await tester.pumpAndSettle();
+      final privacyDetails = find.text('جزئیات حریم خصوصی و نکات مهم');
+      await tester.ensureVisible(privacyDetails);
+      await pumpUi(tester);
+      await tester.tap(privacyDetails);
+      await pumpUi(tester);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
       await tester.ensureVisible(find.text('بزن بریم'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.text('بزن بریم'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('پایه تحصیلی'), findsNothing);
       await tester.ensureVisible(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.ensureVisible(find.text('بزن بریم'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.text('بزن بریم'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('مقطع تحصیلی'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, 'سارا احمدی');
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.ensureVisible(find.text('ذخیره پروفایل'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.text('ذخیره پروفایل'));
       // The dashboard contains an intentionally repeating companion animation;
       // pump a bounded frame instead of waiting for all tickers to settle.
@@ -191,14 +202,14 @@ void main() {
     expect(find.text('قدم بعدی امروز'), findsOneWidget);
 
     await tester.ensureVisible(find.text('روند یادگیری'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('روند یادگیری'), findsOneWidget);
 
     await tester.ensureVisible(find.text('دسترسی سریع'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('دسترسی سریع'), findsOneWidget);
     await tester.ensureVisible(find.text('مربی یادگیری من'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     final coachAction = find.byKey(const Key('open_learning_coach'));
     expect(coachAction, findsOneWidget);
@@ -217,16 +228,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
     Navigator.of(tester.element(find.byType(LearningCoachPage))).pop();
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     await tester.ensureVisible(find.text('برنامه مطالعه'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('برنامه مطالعه'), findsOneWidget);
     await tester.ensureVisible(find.text('روش‌های مؤثر مطالعه'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
     await tester.ensureVisible(find.text('معرفی سیمرغ به دوستان'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -276,15 +287,15 @@ void main() {
       ),
     );
     await tester.tap(find.text('ویرایش'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.scrollUntilVisible(
       find.text('ذخیره پروفایل'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('ذخیره پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.profile?['dailyMinutes'], 90);
     expect(store.profile?['aiContextConsent'], isTrue);
     expect(store.profile?['customPreference'], 'keep-me');
@@ -314,11 +325,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('ویرایش پروفایل'));
-    await tester.pumpAndSettle();
+    final editProfileButton = find.text('ویرایش پروفایل');
+    await tester.ensureVisible(editProfileButton);
+    await pumpUi(tester);
+    await tester.tap(editProfileButton);
+    await pumpUi(tester);
     final consentLabel = find.text('اجازه استفاده سیمرغ از زمینه تحصیلی');
     await tester.ensureVisible(consentLabel);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(
       tester
           .widget<CheckboxListTile>(
@@ -331,23 +345,23 @@ void main() {
       isFalse,
     );
     await tester.tap(consentLabel);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.ensureVisible(find.text('ذخیره پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('ذخیره پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.profile?['aiProfileContextConsent'], isTrue);
 
     await tester.tap(find.text('ویرایش پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.ensureVisible(consentLabel);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(consentLabel);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.ensureVisible(find.text('ذخیره پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('ذخیره پروفایل'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.profile?['aiProfileContextConsent'], isFalse);
     expect(tester.takeException(), isNull);
   });
@@ -388,7 +402,7 @@ void main() {
         find.byKey(const PageStorageKey<String>('education-home-scroll')),
         const Offset(0, -420),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('کار تکمیل‌شده در ۷ روز'), findsOneWidget);
       expect(find.text('دقیقه ثبت‌شده در ۷ روز'), findsOneWidget);
       expect(find.text('۳۵'), findsOneWidget);
@@ -410,17 +424,17 @@ void main() {
     });
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     await tester.tap(find.text('ساخت برنامه هوشمند'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
     expect(find.text('اعمال برنامه'), findsOneWidget);
     await tester.tap(find.text('فعلاً نه'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
 
     await tester.tap(find.text('ساخت برنامه هوشمند'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('اعمال برنامه'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.tasks.single['dueDate'], isNot('2020-01-01'));
     expect(tester.takeException(), isNull);
   });
@@ -438,22 +452,22 @@ void main() {
           'field': 'ریاضی',
         });
         await tester.pumpWidget(EducationApp(store: store));
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(find.text('درود بر جوینده دانایی!'), findsOneWidget);
         await tester.ensureVisible(find.text('قدم بعدی امروز'));
-        await tester.pumpAndSettle();
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
+        await pumpUi(tester);
         expect(find.text('قدم بعدی امروز'), findsOneWidget);
         await tester.ensureVisible(find.text('روند یادگیری'));
-        await tester.pumpAndSettle();
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
+        await pumpUi(tester);
         expect(find.text('روند یادگیری'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(find.text('افزودن برنامه'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.assessment_outlined).last);
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(find.text('ثبت نمره'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
@@ -468,28 +482,28 @@ void main() {
     final store = await EducationStore.open();
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     await tester.tap(find.text('افزودن برنامه'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('افزودن'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('عنوان کار را بنویس.'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(0), 'حل تمرین ریاضی');
     await tester.enterText(find.byType(TextFormField).at(2), '۴۵');
     await tester.tap(find.text('افزودن'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.tasks.single['minutes'], 45);
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('حل تمرین ریاضی'), findsOneWidget);
 
     await tester.pumpWidget(frame(ExamsPage(store: store, changed: () {})));
     await tester.tap(find.text('ثبت نمره'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.enterText(find.byType(TextFormField).at(0), 'ریاضی');
     await tester.enterText(find.byType(TextFormField).at(1), '۱۸');
     await tester.tap(find.widgetWithText(FilledButton, 'ثبت نمره'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.exams.single['score'], 18);
     expect(examPercentage(store.exams.single), 90);
   });
@@ -530,15 +544,15 @@ void main() {
       );
 
       await tester.pumpWidget(frame(CardsPage(store: store, changed: () {})));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.text('نمایش پاسخ'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final shareButton = find.byKey(
         const ValueKey('flashcard-share-share-card-1'),
       );
       await tester.ensureVisible(shareButton);
       await tester.tap(shareButton);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
 
       expect(sharedText, contains('فتوسنتز چیست؟'));
       expect(sharedText, contains('فرایندی است که گیاه'));
@@ -551,7 +565,7 @@ void main() {
       );
       await tester.ensureVisible(copyButton);
       await tester.tap(copyButton);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(clipboardText, sharedText);
       expect(tester.takeException(), isNull);
 
@@ -608,11 +622,11 @@ void main() {
       );
 
       await tester.pumpWidget(frame(AdvisorPage(store: store)));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final shareButton = find.byKey(const ValueKey('advisor-share-answer-1'));
       await tester.ensureVisible(shareButton);
       await tester.tap(shareButton);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
 
       expect(sharedTexts, hasLength(1));
       expect(sharedTexts.single, contains('پاسخ آموزشی سیمرغ'));
@@ -624,7 +638,7 @@ void main() {
       final copyButton = find.byKey(const ValueKey('advisor-copy-answer-1'));
       await tester.ensureVisible(copyButton);
       await tester.tap(copyButton);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(clipboardText, sharedTexts.single);
       expect(tester.takeException(), isNull);
 
@@ -687,7 +701,7 @@ void main() {
       await tester.pumpWidget(
         frame(AdvisorPage(store: store, service: service)),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final composer = find.byWidgetPredicate(
         (widget) =>
             widget is TextField &&
@@ -706,7 +720,7 @@ void main() {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 350)),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(store.messages.last['role'], 'user');
       expect(store.messages.last['content'], 'چطور بهتر مطالعه کنم؟');
       expect(store.credits, 1);
@@ -720,8 +734,8 @@ void main() {
       final retryButton = find.byKey(ValueKey('advisor-retry-$requestId'));
       expect(find.text('تلاش دوباره همین درخواست'), findsWidgets);
       await tester.ensureVisible(retryButton);
-      await tester.pumpAndSettle();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
+      await pumpUi(tester);
       expect(retryButton, findsOneWidget);
       expect(tester.widget<TextButton>(retryButton).onPressed, isNotNull);
       tester.widget<TextButton>(retryButton).onPressed!.call();
@@ -730,7 +744,7 @@ void main() {
         () => Future<void>.delayed(const Duration(seconds: 3)),
       );
       await tester.pump();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(calls, 2);
       final completedWallet = store.walletSnapshot;
       expect(completedWallet['requests'][requestId]['charge'], 'credit');
@@ -773,18 +787,24 @@ void main() {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           final messages = body['messages'] as List;
           teachingPrompt = messages.first['content']?.toString();
+          final evaluation = teachingProviderCalls == 1
+              ? {
+                  'feedback': 'برای شروع، این پرسش را بررسی کن.',
+                  'outcome': 'unclear',
+                  'error': 'unknown',
+                  'nextQuestion': 'یک دوم یعنی چه؟',
+                }
+              : {
+                  'feedback': 'آفرین؛ پاسخ تو درست بود.',
+                  'outcome': 'correct',
+                  'error': 'unknown',
+                  'nextQuestion': 'یک مثال دیگر حل کن.',
+                };
           return http.Response(
             jsonEncode({
               'choices': [
                 {
-                  'message': {
-                    'content': jsonEncode({
-                      'feedback': 'آفرین؛ پاسخ تو درست بود.',
-                      'outcome': 'correct',
-                      'error': 'unknown',
-                      'nextQuestion': 'یک مثال دیگر حل کن.',
-                    }),
-                  },
+                  'message': {'content': jsonEncode(evaluation)},
                 },
               ],
             }),
@@ -797,7 +817,7 @@ void main() {
         frame(AdvisorPage(store: store, service: service)),
       );
       expect(store.hasActiveAiRequests, isFalse);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final startTeachingButton = tester.widget<OutlinedButton>(
         find.byKey(const ValueKey('simorgh-start-teaching')),
       );
@@ -805,29 +825,59 @@ void main() {
       await tester.ensureVisible(
         find.byKey(const ValueKey('simorgh-start-teaching')),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.byKey(const ValueKey('simorgh-start-teaching')));
       await tester.pump();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.byType(TextFormField), findsOneWidget);
       await tester.enterText(find.byType(TextFormField), 'کسرها');
       await tester.tap(find.widgetWithText(FilledButton, 'شروع ارزیابی'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(store.teachingSessions.single['stage'], 'diagnostic');
       expect(find.textContaining('روش تدریس سیمرغ'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'یک دوم');
       final sendButton = find.ancestor(
         of: find.byTooltip('ارسال پیام به سیمرغ'),
         matching: find.byType(IconButton),
       );
+
+      // First send the prepared prompt to receive the diagnostic question.
       tester.widget<IconButton>(sendButton).onPressed!.call();
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(teachingProviderCalls, 1);
+      expect(store.teachingSessions.single['diagnosticCount'], 0);
+      expect(store.messages.last['content'], contains('یک دوم یعنی چه؟'));
+
+      // Only the student's subsequent answer is eligible for evaluation.
+      final composer = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.hintText == 'با سیمرغ حرف بزن…',
+      );
+      expect(composer, findsOneWidget);
+      await tester.enterText(composer, 'یک دوم یعنی نصف');
+      await pumpUi(tester);
+      final answerSendButton = find.ancestor(
+        of: find.byTooltip('ارسال پیام به سیمرغ'),
+        matching: find.byType(IconButton),
+      );
+      expect(
+        tester.widget<IconButton>(answerSendButton).onPressed,
+        isNotNull,
+        reason:
+            'The composer must enable send after entering the student answer.',
+      );
+      tester.widget<IconButton>(answerSendButton).onPressed!.call();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await pumpUi(tester);
+      expect(teachingProviderCalls, 2);
       expect(teachingPrompt, contains('ساختار دقیق'));
       expect(teachingPrompt, contains('پرسش شماره 1 از 3'));
       expect(teachingPrompt, contains('پایه تحصیلی مشخص نشده'));
@@ -838,9 +888,25 @@ void main() {
         store.messages.last['content'],
         contains('آفرین؛ پاسخ تو درست بود.'),
       );
-      expect(store.teachingSessions.single['diagnosticCount'], 1);
+      expect(
+        store.teachingSessions.single['diagnosticCount'],
+        1,
+        reason:
+            'Teaching answer did not advance the active session. '
+            'Session: ${store.teachingSessions.single}; '
+            'last message: ${store.messages.last}.',
+      );
       expect(store.teachingSessions.single['diagnosticCorrect'], 1);
-      expect(find.textContaining('آفرین؛ پاسخ تو درست بود.'), findsOneWidget);
+      final evaluatedFeedback = find.textContaining('آفرین؛ پاسخ تو درست بود.');
+      // The advisor transcript is a lazy ListView; scroll the completed
+      // assistant message into the viewport before asserting its rendering.
+      await tester.scrollUntilVisible(
+        evaluatedFeedback,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpUi(tester);
+      expect(evaluatedFeedback, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       service.dispose();
@@ -919,15 +985,15 @@ void main() {
       await tester.ensureVisible(
         find.byKey(const ValueKey('simorgh-start-teaching')),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.byKey(const ValueKey('simorgh-start-teaching')));
       await tester.pump();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.byType(TextFormField), findsOneWidget);
       await tester.enterText(find.byType(TextFormField), 'کسرها');
       await tester.tap(find.widgetWithText(FilledButton, 'شروع ارزیابی'));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
 
       Future<void> answer(String value) async {
         final previousCall = call;
@@ -951,7 +1017,7 @@ void main() {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
         );
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(
           call,
           previousCall + 1,
@@ -1045,23 +1111,23 @@ void main() {
         home: CreditShopPage(store: store, billing: billing),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.pump(const Duration(seconds: 1));
     await tester.scrollUntilVisible(
       find.text('خرید از بازار'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(find.text('خرید از بازار').first);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(store.credits, 105);
     await tester.scrollUntilVisible(
       find.text('تاریخچه پرها'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('تاریخچه پرها'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -1094,15 +1160,15 @@ void main() {
       });
 
       await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.scrollUntilVisible(
         find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'),
         240,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.tap(find.byKey(const Key('study_share_0')));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
 
       expect(sharedText, contains('یادآوری فعال؛ مهم‌ترین تمرین حافظه'));
       expect(
@@ -1126,27 +1192,27 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
     expect(find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'), findsOneWidget);
     final selectFirstMethod = find.byKey(const Key('study_select_0'));
     await tester.ensureVisible(selectFirstMethod);
     await tester.tap(selectFirstMethod);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('تمرین کوتاه تو'), findsOneWidget);
     final completeFirstExercise = find.byKey(const Key('study_complete_0'));
     await tester.ensureVisible(completeFirstExercise);
     await tester.tap(completeFirstExercise);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final helpfulFeedback = find.byKey(const Key('study_feedback_helpful_0'));
     await tester.ensureVisible(helpfulFeedback);
     await tester.tap(helpfulFeedback);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getStringList('simorgh.study_guide.completed.v1'), ['0']);
     expect(prefs.getStringList('simorgh.study_guide.feedback.v1'), ['0:1']);
     await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('این تمرین را انجام داده‌ای.'), findsOneWidget);
     expect(find.text('بازخوردت روی همین دستگاه ذخیره شد.'), findsOneWidget);
     expect(StudyTipsPage.tips.any((tip) => tip.$1 == 'مرور فاصله‌دار'), isTrue);
@@ -1221,7 +1287,7 @@ void main() {
       },
     ]);
     await tester.pumpWidget(frame(AnalyticsPage(store: store)));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     // Inactive malformed legacy sessions are excluded from active lesson cards.
     expect(tester.takeException(), isNull);
   });
@@ -1240,7 +1306,7 @@ void main() {
     });
 
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     expect(find.text('کارهای برنامه امروز'), findsOneWidget);
     expect(find.text('مرور فصل اول'), findsOneWidget);
@@ -1248,7 +1314,7 @@ void main() {
     expect(task, findsOneWidget);
     await tester.ensureVisible(task);
     await tester.tap(task);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     expect(store.tasks.single['done'], isTrue);
     expect(tester.takeException(), isNull);
@@ -1299,7 +1365,7 @@ void main() {
     expect(computedReport.dueCards, 1);
 
     await tester.pumpWidget(frame(LearningCoachPage(store: store)));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     final reportHeading = find.text('گزارش پیشرفت ثبت‌شده');
     for (
@@ -1308,7 +1374,7 @@ void main() {
       attempt++
     ) {
       await tester.drag(find.byType(ListView).first, const Offset(0, -350));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
     }
     expect(reportHeading, findsOneWidget);
     expect(find.text('نتیجه درس‌ها'), findsOneWidget);
@@ -1320,7 +1386,7 @@ void main() {
     // ListView builds children lazily; scroll until this off-screen child
     // is created instead of calling ensureVisible on a nonexistent element.
     await tester.scrollUntilVisible(dueCardSummary, 350);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(dueCardSummary, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
