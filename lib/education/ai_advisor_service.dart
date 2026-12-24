@@ -87,11 +87,17 @@ class AiAdvisorService {
          useProxyApi: useProxyApi,
        );
 
-  static const String _defaultEndpoint = 'https://api.avalai.ir/v1';
+  static const String _defaultEndpoint = 'https://api.hormouz.net/v1';
   static const String _geminiBaseEndpoint =
       'https://generativelanguage.googleapis.com';
   static const String _proxyEndpoint =
       String.fromEnvironment('SIMORGH_AI_PROXY_URL');
+  static const String hormouzApiKey =
+      String.fromEnvironment('SIMORGH_HORMOUZ_API_KEY');
+  static const String hormouzModel = String.fromEnvironment(
+    'SIMORGH_HORMOUZ_MODEL',
+    defaultValue: 'deepseek-chat',
+  );
   static const String _proxyModel = String.fromEnvironment(
     'SIMORGH_AI_PROXY_MODEL',
     defaultValue: 'simorgh-educational',
