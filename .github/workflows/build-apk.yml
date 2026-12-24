@@ -250,6 +250,8 @@ jobs:
 
       - name: Check release configuration without exposing values
         id: config
+        env:
+          SIMORGH_AI_PROXY_URL: ${{ vars.SIMORGH_AI_PROXY_URL }}
         run: |
           set -euo pipefail
           umask 077
