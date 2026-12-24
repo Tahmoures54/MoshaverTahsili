@@ -116,7 +116,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
         widget.service ??
         AiAdvisorService(
           store: widget.store,
-          useProxyApi: true,
+          apiKey: AiAdvisorService.hormouzApiKey,
+          endpoint: 'https://api.hormouz.net/v1',
+          model: AiAdvisorService.hormouzModel,
         );
   }
 
