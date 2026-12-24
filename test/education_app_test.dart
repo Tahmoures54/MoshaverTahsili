@@ -190,33 +190,15 @@ void main() {
     expect(find.text('درود، سارا!'), findsOneWidget);
     expect(find.text('قدم بعدی امروز'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('خلاصه مسیر یادگیری'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('خلاصه مسیر یادگیری'));
+      await tester.pumpAndSettle();
     expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('دسترسی سریع'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('دسترسی سریع'));
+      await tester.pumpAndSettle();
     expect(find.text('دسترسی سریع'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مربی یادگیری من'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('مربی یادگیری من'));
+      await tester.pumpAndSettle();
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     final coachAction = find.byKey(const Key('open_learning_coach'));
     expect(coachAction, findsOneWidget);
@@ -237,32 +219,14 @@ void main() {
     Navigator.of(tester.element(find.byType(LearningCoachPage))).pop();
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('برنامه مطالعه'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('برنامه مطالعه'));
+      await tester.pumpAndSettle();
     expect(find.text('برنامه مطالعه'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('روش‌های مؤثر مطالعه'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('روش‌های مؤثر مطالعه'));
+      await tester.pumpAndSettle();
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('معرفی سیمرغ به دوستان'),
-      250,
-      scrollable: find.ancestor(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('معرفی سیمرغ به دوستان'));
+      await tester.pumpAndSettle();
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -476,28 +440,12 @@ void main() {
         await tester.pumpWidget(EducationApp(store: store));
         await tester.pumpAndSettle();
         expect(find.text('درود بر جوینده دانایی!'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('قدم بعدی امروز'),
-          180,
-          scrollable: find.ancestor(
-            of: find.byKey(
-              const PageStorageKey<String>('education-home-scroll'),
-            ),
-            matching: find.byType(Scrollable),
-          ),
-        );
+        await tester.ensureVisible(find.text('قدم بعدی امروز'));
+      await tester.pumpAndSettle();
         await tester.pumpAndSettle();
         expect(find.text('قدم بعدی امروز'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('خلاصه مسیر یادگیری'),
-          180,
-          scrollable: find.ancestor(
-            of: find.byKey(
-              const PageStorageKey<String>('education-home-scroll'),
-            ),
-            matching: find.byType(Scrollable),
-          ),
-        );
+        await tester.ensureVisible(find.text('خلاصه مسیر یادگیری'));
+      await tester.pumpAndSettle();
         await tester.pumpAndSettle();
         expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
         expect(tester.takeException(), isNull);
