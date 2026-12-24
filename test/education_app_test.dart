@@ -190,9 +190,9 @@ void main() {
     expect(find.text('درود، سارا!'), findsOneWidget);
     expect(find.text('قدم بعدی امروز'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('خلاصه مسیر یادگیری'));
+    await tester.ensureVisible(find.text('روند یادگیری'));
     await tester.pumpAndSettle();
-    expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
+    expect(find.text('روند یادگیری'), findsOneWidget);
 
     await tester.ensureVisible(find.text('دسترسی سریع'));
     await tester.pumpAndSettle();
@@ -444,10 +444,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.pumpAndSettle();
         expect(find.text('قدم بعدی امروز'), findsOneWidget);
-        await tester.ensureVisible(find.text('خلاصه مسیر یادگیری'));
+        await tester.ensureVisible(find.text('روند یادگیری'));
         await tester.pumpAndSettle();
         await tester.pumpAndSettle();
-        expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
+        expect(find.text('روند یادگیری'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.tap(find.byIcon(Icons.calendar_month_outlined));
         await tester.pumpAndSettle();
