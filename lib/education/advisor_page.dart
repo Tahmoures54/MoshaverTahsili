@@ -1454,20 +1454,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         children: [
-          Card(
-            margin: EdgeInsets.zero,
-            color: colors.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: SimorghChatAvatar(
-                state: resolveSimorghChatState(
-                  busy: _busy,
-                  messages: _messages,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -1491,6 +1477,20 @@ class _AdvisorPageState extends State<AdvisorPage> {
                   icon: const Icon(Icons.close),
                 ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Card(
+            margin: EdgeInsets.zero,
+            color: colors.surfaceContainerLow,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: SimorghChatAvatar(
+                state: resolveSimorghChatState(
+                  busy: _busy,
+                  messages: _messages,
+                ),
+              ),
+            ),
           ),
           if (session != null) ...[
             const SizedBox(height: 6),
