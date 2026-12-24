@@ -3,6 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moshaver_tahsili/education/referral_page.dart';
 
+Future<void> pumpUi(WidgetTester tester) async {
+  // SimorghMark intentionally animates continuously; settle only the finite
+  // route/scroll transition instead of waiting for every ticker to stop.
+  await tester.pump(const Duration(milliseconds: 350));
+}
+
 void main() {
   testWidgets(
     'referral page displays the official Bazaar link and sharing copy',
@@ -16,10 +22,10 @@ void main() {
         findsOneWidget,
       );
       await tester.drag(find.byType(ListView).first, const Offset(0, -520));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('معرفی به دوستان'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('کپی متن معرفی و لینک'), findsOneWidget);
     },
   );
@@ -38,11 +44,11 @@ void main() {
       });
       await tester.pumpWidget(const MaterialApp(home: ReferralPage()));
       await tester.drag(find.byType(ListView).first, const Offset(0, -520));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final shareButton = find.text('معرفی به دوستان');
       expect(shareButton, findsOneWidget);
       await tester.tap(shareButton);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(sharedText, contains('همراه هوشمند مسیر موفقیت تحصیلی'));
       expect(sharedText, contains(simorghBazaarUrl));
       expect(sharedText, isNot(contains('شماره تماس')));
@@ -68,8 +74,8 @@ void main() {
 
       await tester.pumpWidget(const MaterialApp(home: ReferralPage()));
       await tester.drag(find.byType(ListView).first, const Offset(0, -650));
-      await tester.pumpAndSettle();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
+      await pumpUi(tester);
       await tester.tap(find.text('کپی متن معرفی و لینک'));
       await tester.pump();
 
