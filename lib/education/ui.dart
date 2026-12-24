@@ -6,8 +6,11 @@ import 'education_store.dart';
 
 const navy = Color(0xFF142D4E);
 const blue = Color(0xFF236B9A);
-const teal = Color(0xFF20B8AE);
+/// Accessible deep teal for primary actions and text on white surfaces.
 const primaryTeal = Color(0xFF087F79);
+/// Brighter brand teal for accents, selected states, and visual highlights.
+const simorghAccentTeal = Color(0xFF079E98);
+const teal = Color(0xFF20B8AE);
 const pale = Color(0xFFF5F8FC);
 const simorghGold = Color(0xFFF2BE58);
 
@@ -110,7 +113,7 @@ ThemeData buildAppTheme() {
     seedColor: navy,
     primary: primaryTeal,
     onPrimary: Colors.white,
-    secondary: teal,
+    secondary: simorghAccentTeal,
     onSecondary: navy,
     tertiary: simorghGold,
     surface: const Color(0xFFFCFDFE),
@@ -149,9 +152,9 @@ ThemeData buildAppTheme() {
       fontWeight: FontWeight.w700,
       height: 1.5,
     ),
-    bodyLarge: fontTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.8),
-    bodyMedium: fontTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.75),
-    bodySmall: fontTheme.bodySmall?.copyWith(fontSize: 14, height: 1.7),
+    bodyLarge: fontTheme.bodyLarge?.copyWith(fontSize: 17, height: 1.8),
+    bodyMedium: fontTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.75),
+    bodySmall: fontTheme.bodySmall?.copyWith(fontSize: 15, height: 1.7),
     labelLarge: fontTheme.labelLarge?.copyWith(
       fontSize: 15,
       fontWeight: FontWeight.w700,
@@ -214,7 +217,7 @@ ThemeData buildAppTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       elevation: 0,
-      indicatorColor: teal.withValues(alpha: .18),
+      indicatorColor: simorghAccentTeal.withValues(alpha: .18),
       labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
         textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
@@ -223,7 +226,7 @@ ThemeData buildAppTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: primaryTeal,
         foregroundColor: Colors.white,
-        minimumSize: const Size(48, 52),
+        minimumSize: const Size(48, 56),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
           fontFamily: 'Vazirmatn',
@@ -235,7 +238,7 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: navy,
-        minimumSize: const Size(48, 50),
+        minimumSize: const Size(48, 54),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
         textStyle: const TextStyle(
           fontFamily: 'Vazirmatn',
