@@ -31,16 +31,17 @@ void main() {
       final buttonStyle = theme.filledButtonTheme.style!;
 
       expect(theme.colorScheme.primary, const Color(0xFF087F79));
+      expect(theme.colorScheme.secondary, const Color(0xFF079E98));
       expect(theme.colorScheme.onPrimary, Colors.white);
       expect(
         _contrastRatio(theme.colorScheme.onPrimary, theme.colorScheme.primary),
         greaterThanOrEqualTo(4.5),
       );
-      expect(theme.textTheme.bodyLarge?.fontSize, 16);
-      expect(theme.textTheme.bodyMedium?.fontSize, 15);
-      expect(theme.textTheme.bodySmall?.fontSize, 14);
+      expect(theme.textTheme.bodyLarge?.fontSize, 17);
+      expect(theme.textTheme.bodyMedium?.fontSize, 16);
+      expect(theme.textTheme.bodySmall?.fontSize, 15);
       expect(theme.textTheme.labelSmall?.fontSize, 13);
-      expect(buttonStyle.minimumSize!.resolve({})!.height, 52);
+      expect(buttonStyle.minimumSize!.resolve({})!.height, 56);
       expect(buttonStyle.foregroundColor!.resolve({}), Colors.white);
     },
   );
