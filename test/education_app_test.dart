@@ -897,7 +897,18 @@ void main() {
             'last message: ${store.messages.last}.',
       );
       expect(store.teachingSessions.single['diagnosticCorrect'], 1);
-      expect(find.textContaining('آفرین؛ پاسخ تو درست بود.'), findsOneWidget);
+      final evaluatedFeedback = find.textContaining(
+        'آفرین؛ پاسخ تو درست بود.',
+      );
+      // The advisor transcript is a lazy ListView; scroll the completed
+      // assistant message into the viewport before asserting its rendering.
+      await tester.scrollUntilVisible(
+        evaluatedFeedback,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpUi(tester);
+      expect(evaluatedFeedback, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       service.dispose();
