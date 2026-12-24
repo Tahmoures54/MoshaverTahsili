@@ -500,7 +500,7 @@ void main() {
       expect(result, contains('برنامه'));
       expect(
         captured!.url.toString(),
-        'https://api.avalai.ir/v1/chat/completions',
+        'https://api.hormouz.net/v1/chat/completions',
       );
       expect(captured!.headers['Authorization'], 'Bearer test-key');
       final body = jsonDecode(captured!.body) as Map<String, dynamic>;
