@@ -19,7 +19,10 @@ double _contrastRatio(Color foreground, Color background) {
         0.0722 * linearize(blue);
   }
 
-  final values = [luminance(foreground), luminance(background)]..sort();
+  final values = [
+    luminance(foreground),
+    luminance(background),
+  ]..sort();
   return (values[1] + 0.05) / (values[0] + 0.05);
 }
 
@@ -45,4 +48,20 @@ void main() {
       expect(buttonStyle.foregroundColor!.resolve({}), Colors.white);
     },
   );
+
+  testWidgets('Simorgh mascot is accessible and animates without assets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: SimorghMark(size: 72)),
+      ),
+    );
+
+    expect(find.bySemanticsLabel('نشان زنده سیمرغ'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(SimorghMark), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }
