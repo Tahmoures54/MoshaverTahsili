@@ -853,13 +853,13 @@ void main() {
         contains('آفرین؛ پاسخ تو درست بود.'),
       );
       expect(
-      store.teachingSessions.single['diagnosticCount'],
-      1,
-      reason:
-          'Teaching answer did not advance the active session. '
-          'Session: ${store.teachingSessions.single}; '
-          'last message: ${store.messages.last}.',
-    );
+        store.teachingSessions.single['diagnosticCount'],
+        1,
+        reason:
+            'Teaching answer did not advance the active session. '
+            'Session: ${store.teachingSessions.single}; '
+            'last message: ${store.messages.last}.',
+      );
       expect(store.teachingSessions.single['diagnosticCorrect'], 1);
       expect(find.textContaining('آفرین؛ پاسخ تو درست بود.'), findsOneWidget);
       expect(tester.takeException(), isNull);
