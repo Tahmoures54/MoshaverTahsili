@@ -1828,10 +1828,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         final goal = _storedText(profile['goal']);
 
         return _ContentWidth(
-          child: ListView(
+          child: SingleChildScrollView(
             key: const PageStorageKey<String>('education-home-scroll'),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               ..._dataNotices(store),
               SimorghHomeHero(
                 nickname: nickname,
@@ -1929,7 +1931,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   context,
                 ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
               ),
-            ],
+              ],
+            ),
           ),
         );
       },
