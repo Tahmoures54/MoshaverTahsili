@@ -480,9 +480,11 @@ void main() {
           find.text('قدم بعدی امروز'),
           180,
           scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
+            of: find.byKey(
+              const PageStorageKey<String>('education-home-scroll'),
+            ),
+            matching: find.byType(Scrollable),
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.text('قدم بعدی امروز'), findsOneWidget);
@@ -490,9 +492,11 @@ void main() {
           find.text('خلاصه مسیر یادگیری'),
           180,
           scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
-      ),
+            of: find.byKey(
+              const PageStorageKey<String>('education-home-scroll'),
+            ),
+            matching: find.byType(Scrollable),
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
