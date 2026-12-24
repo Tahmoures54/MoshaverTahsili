@@ -1840,7 +1840,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               const SimorghSectionTitle(
                 title: 'قدم بعدی امروز',
-                subtitle: 'حداکثر سه پیشنهاد بر پایه برنامه‌ها و مرورهای ثبت‌شده.',
+                subtitle:
+                    'حداکثر سه پیشنهاد بر پایه برنامه‌ها و مرورهای ثبت‌شده.',
               ),
               _DailySuggestions(snapshot: snapshot, go: widget.go),
               if (goal.isNotEmpty)
@@ -2011,7 +2012,8 @@ class _DailySuggestions extends StatelessWidget {
 
     if (suggestions.isEmpty) {
       return const NoticeCard(
-        text: 'برای امروز کار فوری یا مرور سررسیدشده‌ای ثبت نشده؛ '
+        text:
+            'برای امروز کار فوری یا مرور سررسیدشده‌ای ثبت نشده؛ '
             'می‌توانی یک مبحث تازه تمرین کنی یا استراحت داشته باشی.',
         icon: Icons.spa_outlined,
       );

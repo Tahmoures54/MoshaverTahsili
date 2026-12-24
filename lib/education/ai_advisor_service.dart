@@ -73,7 +73,9 @@ class AiAdvisorService {
            (endpoint ??
                    (useProxyApi
                        ? _proxyEndpoint
-                       : (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint)))
+                       : (useGeminiApi
+                             ? _geminiBaseEndpoint
+                             : _defaultEndpoint)))
                .trim(),
        model = _resolveModel(
          requested: model,
@@ -90,10 +92,12 @@ class AiAdvisorService {
   static const String _defaultEndpoint = 'https://api.hormouz.net/v1';
   static const String _geminiBaseEndpoint =
       'https://generativelanguage.googleapis.com';
-  static const String _proxyEndpoint =
-      String.fromEnvironment('SIMORGH_AI_PROXY_URL');
-  static const String hormouzApiKey =
-      String.fromEnvironment('SIMORGH_HORMOUZ_API_KEY');
+  static const String _proxyEndpoint = String.fromEnvironment(
+    'SIMORGH_AI_PROXY_URL',
+  );
+  static const String hormouzApiKey = String.fromEnvironment(
+    'SIMORGH_HORMOUZ_API_KEY',
+  );
   static const String hormouzModel = String.fromEnvironment(
     'SIMORGH_HORMOUZ_MODEL',
     defaultValue: 'deepseek-chat',
@@ -118,7 +122,8 @@ class AiAdvisorService {
     if (useGeminiApi) return 'gemini-3.8-flash';
 
     final fromBuild = configured.trim();
-    if (useProxyApi) return fromBuild.isNotEmpty ? fromBuild : 'simorgh-educational';
+    if (useProxyApi)
+      return fromBuild.isNotEmpty ? fromBuild : 'simorgh-educational';
     if (fromBuild.isNotEmpty) return fromBuild;
 
     final host = Uri.tryParse(endpoint.trim())?.host.toLowerCase();
@@ -227,7 +232,8 @@ class AiAdvisorService {
     }
 
     if (useProxyApi) {
-      if (uri.path.isEmpty || uri.path == '/' ||
+      if (uri.path.isEmpty ||
+          uri.path == '/' ||
           !uri.path.endsWith('/chat/completions')) {
         throw const AiException(
           AiErrorKind.configuration,

@@ -36,19 +36,22 @@ class AiServiceInfoPage extends StatelessWidget {
                     _InfoRow(
                       icon: Icons.key_off_outlined,
                       title: 'بدون نیاز به کلید شخصی',
-                      detail: 'کلید متعلق به ناشر است؛ برای استفاده از مشاور نیازی به دریافت یا واردکردن کلید نداری.',
+                      detail:
+                          'کلید متعلق به ناشر است؛ برای استفاده از مشاور نیازی به دریافت یا واردکردن کلید نداری.',
                     ),
                     SizedBox(height: 16),
                     _InfoRow(
                       icon: Icons.lock_outline,
                       title: 'ارسال آگاهانه به هرموز',
-                      detail: 'متن پرسش و زمینه لازم برای پاسخ به API هرموز فرستاده می‌شود؛ اطلاعات حساس را وارد نکن.',
+                      detail:
+                          'متن پرسش و زمینه لازم برای پاسخ به API هرموز فرستاده می‌شود؛ اطلاعات حساس را وارد نکن.',
                     ),
                     SizedBox(height: 16),
                     _InfoRow(
                       icon: Icons.offline_bolt_outlined,
                       title: 'امکانات محلی همیشه در دسترس',
-                      detail: 'برنامه‌ریزی، ثبت نمره، آزمون و مرور بدون اتصال هوش مصنوعی نیز کار می‌کنند.',
+                      detail:
+                          'برنامه‌ریزی، ثبت نمره، آزمون و مرور بدون اتصال هوش مصنوعی نیز کار می‌کنند.',
                     ),
                   ],
                 ),
@@ -57,9 +60,9 @@ class AiServiceInfoPage extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'کلید API ناشر داخل فایل نصب برنامه قرار دارد و ممکن است استخراج شود؛ ناشر باید سقف مصرف را در هرموز تنظیم و مصرف را پایش کند. پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. اطلاعات حساس مانند شماره تماس، نشانی و کد شناسایی را وارد نکن.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
