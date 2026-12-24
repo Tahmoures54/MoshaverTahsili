@@ -853,10 +853,22 @@ void main() {
       expect(store.messages.last['content'], contains('یک دوم یعنی چه؟'));
 
       // Only the student's subsequent answer is eligible for evaluation.
-      await tester.enterText(find.byType(TextField).last, 'یک دوم یعنی نصف');
+      final composer = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.hintText == 'با سیمرغ حرف بزن…',
+      );
+      expect(composer, findsOneWidget);
+      await tester.enterText(composer, 'یک دوم یعنی نصف');
+      await pumpUi(tester);
       final answerSendButton = find.ancestor(
         of: find.byTooltip('ارسال پیام به سیمرغ'),
         matching: find.byType(IconButton),
+      );
+      expect(
+        tester.widget<IconButton>(answerSendButton).onPressed,
+        isNotNull,
+        reason: 'The composer must enable send after entering the student answer.',
       );
       tester.widget<IconButton>(answerSendButton).onPressed!.call();
       await tester.pump();
