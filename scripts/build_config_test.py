@@ -37,7 +37,7 @@ class BuildConfigTests(unittest.TestCase):
             "RELEASE_KEY_PASSWORD": "test-key-password",
             "BAZAAR_RSA_PUBLIC_KEY": "test-public-key",
             "EXPECTED_RELEASE_CERT_SHA256": "ab" * 32,
-            "SIMORGH_AI_PROXY_URL": "https://gateway.example.test/v1/chat/completions",
+            "AI_API_KEY": "test-hormouz-key",
             "BAZAAR_CATALOG_CONFIRMED": "true",
         }
 
@@ -56,13 +56,13 @@ class BuildConfigTests(unittest.TestCase):
             config.present_required,
         )
 
-    def test_missing_external_ai_gateway_blocks_production_readiness(self) -> None:
+    def test_missing_hormouz_api_key_blocks_production_readiness(self) -> None:
         environment = dict(self.environment)
-        environment.pop("SIMORGH_AI_PROXY_URL")
+        environment.pop("AI_API_KEY")
         config = self.inspect(environment)
 
         self.assertFalse(config.production_ready)
-        self.assertIn("SIMORGH_AI_PROXY_URL", config.missing_required)
+        self.assertIn("AI_API_KEY", config.missing_required)
 
     def test_missing_certificate_pin_blocks_production_readiness(self) -> None:
         environment = dict(self.environment)
