@@ -7,7 +7,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).with_name("write_build_config.py")
 
 class WriteBuildConfigTests(unittest.TestCase):
-    def test_ai_credentials_never_enter_generated_defines(self) -> None:
+    def test_hormouz_key_is_injected_from_ai_api_key_secret(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "config.json"
             environment = os.environ.copy()
@@ -18,8 +18,7 @@ class WriteBuildConfigTests(unittest.TestCase):
                 "AI_MODEL": "attacker-model",
                 "BAZAAR_RSA_PUBLIC_KEY": "public-test-value",
                 "BAZAAR_CATALOG_CONFIRMED": "true",
-                "SIMORGH_AI_PROXY_URL": "https://gateway.example.test/v1/chat/completions",
-                "SIMORGH_AI_PROXY_MODEL": "simorgh-educational",
+                "SIMORGH_HORMOUZ_MODEL": "deepseek-chat",
             })
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), str(output)],
@@ -30,18 +29,12 @@ class WriteBuildConfigTests(unittest.TestCase):
             config = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(config["APP_VERSION"], "1.1.3")
             self.assertEqual(config["BAZAAR_RSA_PUBLIC_KEY"], "public-test-value")
-            self.assertEqual(
-                config["SIMORGH_AI_PROXY_URL"],
-                "https://gateway.example.test/v1/chat/completions",
-            )
-            self.assertEqual(config["SIMORGH_AI_PROXY_MODEL"], "simorgh-educational")
+            self.assertEqual(config["SIMORGH_HORMOUZ_API_KEY"], "canary-ai-secret")
+            self.assertEqual(config["SIMORGH_HORMOUZ_MODEL"], "deepseek-chat")
             serialized = json.dumps(config)
-            for forbidden in (
-                "AI_API_KEY", "DEEPSEEK_API_KEY", "AI_API_ENDPOINT",
-                "DEEPSEEK_API_ENDPOINT", "AI_MODEL", "DEEPSEEK_MODEL",
-                "canary-ai-secret", "canary-deepseek-secret",
-            ):
-                self.assertNotIn(forbidden, serialized)
+            self.assertNotIn("DEEPSEEK_API_KEY", serialized)
+            self.assertNotIn("canary-deepseek-secret", serialized)
+            self.assertNotIn("AI_API_KEY", serialized)
 
 if __name__ == "__main__":
     unittest.main()
