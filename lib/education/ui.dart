@@ -1106,7 +1106,7 @@ class _SimorghMarkPainter extends CustomPainter {
       final x = 15.0 + i * 5.0;
       final crest = Path()
         ..moveTo(x - 2, -40)
-        ..cubicTo(x - 9, -51 - i * 1.5, x - 1, -57, x + 2, -61 - i)
+        ..cubicTo(x - 9, -51 - i * 1.5, x - 1, -57, x + 2, -61.0 - i)
         ..cubicTo(x + 3, -51, x + 8, -47, x + 4, -40)
         ..close();
       canvas.drawPath(crest, Paint()..color = crestColors[i]);
