@@ -973,8 +973,22 @@ class _SimorghMarkPainter extends CustomPainter {
       final shift = sway * (i.isEven ? 1 : -1);
       final feather = Path()
         ..moveTo(offset * .18, 12)
-        ..cubicTo(offset - 12 + shift, 22, offset - 11 + shift, 39, offset + shift, 43)
-        ..cubicTo(offset + 12 + shift, 35, offset + 9 + shift, 20, offset * .18 + 3, 12)
+        ..cubicTo(
+          offset - 12 + shift,
+          22,
+          offset - 11 + shift,
+          39,
+          offset + shift,
+          43,
+        )
+        ..cubicTo(
+          offset + 12 + shift,
+          35,
+          offset + 9 + shift,
+          20,
+          offset * .18 + 3,
+          12,
+        )
         ..close();
       canvas.drawPath(feather, Paint()..color = feathers[i]);
       canvas.drawLine(
@@ -999,7 +1013,7 @@ class _SimorghMarkPainter extends CustomPainter {
     final scale = math.min(size.width / 100, size.height / 100);
 
     canvas.save();
-    canvas.translate(size.width / 2, size.height / 2 + wave * 1.4);
+    canvas.translate(size.width / 2, size.height / 2 + 8 * scale + wave * 1.4);
     canvas.scale(scale);
 
     canvas.drawCircle(
@@ -1079,7 +1093,11 @@ class _SimorghMarkPainter extends CustomPainter {
       );
     }
 
-    const crestColors = [Color(0xFF236B9A), Color(0xFF079E98), Color(0xFFF2BE58)];
+    const crestColors = [
+      Color(0xFF236B9A),
+      Color(0xFF079E98),
+      Color(0xFFF2BE58),
+    ];
     for (var i = 0; i < crestColors.length; i++) {
       final x = 15.0 + i * 5.0;
       final crest = Path()
