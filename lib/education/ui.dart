@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'ai_advisor_service.dart';
@@ -787,7 +789,11 @@ class LoadingPage extends StatelessWidget {
 }
 
 /// Brand mark for Simorgh: a rising, guiding bird inspired by the Shahnameh.
-class SimorghMark extends StatelessWidget {
+/// Living vector mascot used in the dashboard hero.
+///
+/// Motion is intentionally subtle and pauses when the app is backgrounded,
+/// animations are disabled, or this part of the tree is not active.
+class SimorghMark extends StatefulWidget {
   const SimorghMark({super.key, this.size = 96, this.compact = false})
     : assert(size > 0 && size < double.infinity);
 
@@ -795,192 +801,328 @@ class SimorghMark extends StatelessWidget {
   final bool compact;
 
   @override
+  State<SimorghMark> createState() => _SimorghMarkState();
+}
+
+class _SimorghMarkState extends State<SimorghMark>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final AnimationController _animation;
+  bool _foreground = true;
+  bool _motionEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    _animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    );
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (mounted) setState(_syncAnimation);
+  }
+
+  void _syncAnimation() {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _motionEnabled = _foreground && !reduceMotion && TickerMode.of(context);
+
+    if (_motionEnabled) {
+      if (!_animation.isAnimating) _animation.repeat();
+    } else {
+      _animation.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: 'نشان سیمرغ',
+    label: 'نشان زنده سیمرغ',
     child: ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * .13),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1D4770), Color(0xFF10233F)],
-          ),
-          borderRadius: BorderRadius.circular(size * (compact ? .28 : .31)),
-          border: Border.all(
-            color: simorghGold.withValues(alpha: .55),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: navy.withValues(alpha: .18),
-              blurRadius: 18,
-              offset: const Offset(0, 7),
+      child: RepaintBoundary(
+        child: Container(
+          width: widget.size,
+          height: widget.size,
+          padding: EdgeInsets.all(widget.size * .08),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1D4770), Color(0xFF10233F)],
             ),
-          ],
+            borderRadius: BorderRadius.circular(
+              widget.size * (widget.compact ? .28 : .31),
+            ),
+            border: Border.all(
+              color: simorghGold.withValues(alpha: .55),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: navy.withValues(alpha: .18),
+                blurRadius: 18,
+                offset: const Offset(0, 7),
+              ),
+            ],
+          ),
+          child: CustomPaint(
+            painter: _SimorghMarkPainter(
+              animation: _motionEnabled ? _animation : null,
+            ),
+          ),
         ),
-        child: CustomPaint(painter: _SimorghMarkPainter()),
       ),
     ),
   );
 }
 
 class _SimorghMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
+  _SimorghMarkPainter({this.animation}) : super(repaint: animation);
 
-    final gold = Paint()..color = simorghGold;
-    final tealPaint = Paint()..color = teal;
-    final cream = Paint()..color = const Color(0xFFFFE8B2);
+  final Animation<double>? animation;
 
-    final leftWing = Path()
-      ..moveTo(size.width * .48, size.height * .43)
-      ..cubicTo(
-        size.width * .26,
-        size.height * .04,
-        size.width * .04,
-        size.height * .10,
-        size.width * .08,
-        size.height * .27,
-      )
-      ..cubicTo(
-        size.width * .17,
-        size.height * .23,
-        size.width * .23,
-        size.height * .35,
-        size.width * .28,
-        size.height * .42,
-      )
-      ..cubicTo(
-        size.width * .17,
-        size.height * .34,
-        size.width * .11,
-        size.height * .43,
-        size.width * .15,
-        size.height * .53,
-      )
-      ..cubicTo(
-        size.width * .27,
-        size.height * .48,
-        size.width * .34,
-        size.height * .54,
-        size.width * .45,
-        size.height * .60,
-      )
+  static const _cream = Color(0xFFFFE8B2);
+
+  void _drawWing(
+    Canvas canvas, {
+    required bool mirrored,
+    required double flap,
+    required double lift,
+  }) {
+    canvas.save();
+    if (mirrored) canvas.scale(-1, 1);
+    canvas
+      ..translate(-7, -5)
+      ..rotate(flap)
+      ..translate(7, 5);
+
+    final silhouette = Path()
+      ..moveTo(7, 5)
+      ..cubicTo(12, -10 - lift, 26, -37 - lift, 43, -39 - lift)
+      ..cubicTo(45, -24, 34, -8, 23, 4)
+      ..cubicTo(35, -2, 39, 8, 28, 17)
+      ..cubicTo(19, 13, 12, 11, 7, 5)
       ..close();
-
-    canvas.drawPath(leftWing, gold);
-
-    final rightWing = Path()
-      ..moveTo(size.width * .52, size.height * .43)
-      ..cubicTo(
-        size.width * .74,
-        size.height * .04,
-        size.width * .96,
-        size.height * .10,
-        size.width * .92,
-        size.height * .27,
-      )
-      ..cubicTo(
-        size.width * .83,
-        size.height * .23,
-        size.width * .77,
-        size.height * .35,
-        size.width * .72,
-        size.height * .42,
-      )
-      ..cubicTo(
-        size.width * .83,
-        size.height * .34,
-        size.width * .89,
-        size.height * .43,
-        size.width * .85,
-        size.height * .53,
-      )
-      ..cubicTo(
-        size.width * .73,
-        size.height * .48,
-        size.width * .66,
-        size.height * .54,
-        size.width * .55,
-        size.height * .60,
-      )
-      ..close();
-
-    canvas.drawPath(rightWing, tealPaint);
-
-    final body = Path()
-      ..moveTo(size.width * .48, size.height * .35)
-      ..cubicTo(
-        size.width * .40,
-        size.height * .50,
-        size.width * .43,
-        size.height * .70,
-        size.width * .57,
-        size.height * .82,
-      )
-      ..cubicTo(
-        size.width * .57,
-        size.height * .68,
-        size.width * .67,
-        size.height * .57,
-        size.width * .64,
-        size.height * .45,
-      )
-      ..cubicTo(
-        size.width * .61,
-        size.height * .35,
-        size.width * .54,
-        size.height * .30,
-        size.width * .48,
-        size.height * .35,
-      )
-      ..close();
-
-    canvas.drawPath(body, cream);
-
-    final head = Path()
-      ..moveTo(size.width * .48, size.height * .37)
-      ..cubicTo(
-        size.width * .42,
-        size.height * .25,
-        size.width * .47,
-        size.height * .15,
-        size.width * .58,
-        size.height * .17,
-      )
-      ..cubicTo(
-        size.width * .68,
-        size.height * .19,
-        size.width * .68,
-        size.height * .29,
-        size.width * .60,
-        size.height * .35,
-      )
-      ..lineTo(size.width * .55, size.height * .43)
-      ..close();
-
-    canvas.drawPath(head, gold);
-
-    final beak = Path()
-      ..moveTo(size.width * .65, size.height * .22)
-      ..lineTo(size.width * .79, size.height * .26)
-      ..lineTo(size.width * .65, size.height * .30)
-      ..close();
-
-    canvas.drawPath(beak, tealPaint);
-
-    canvas.drawCircle(
-      Offset(size.width * .60, size.height * .23),
-      size.width * .018,
-      Paint()..color = navy,
+    canvas.drawShadow(silhouette, navy.withValues(alpha: .24), 3, false);
+    canvas.drawPath(
+      silhouette,
+      Paint()..color = mirrored ? simorghAccentTeal : primaryTeal,
     );
+
+    for (var i = 0; i < 6; i++) {
+      final feather = Path()
+        ..moveTo(11 + i * 1.4, 5 + i * 1.3)
+        ..cubicTo(
+          24 + i * 2.5,
+          -9 - lift,
+          34 + i * 1.2,
+          -27 - lift,
+          41 - i * 2.4,
+          -36 + i * 1.4,
+        )
+        ..cubicTo(
+          35 - i * 1.8,
+          -17,
+          24 - i * 1.2,
+          -3,
+          11 + i * 1.4,
+          5 + i * 1.3,
+        )
+        ..close();
+      canvas.drawPath(
+        feather,
+        Paint()
+          ..color = i.isEven
+              ? simorghGold.withValues(alpha: .92)
+              : _cream.withValues(alpha: .72),
+      );
+    }
+    canvas.restore();
+  }
+
+  void _drawTail(Canvas canvas, double sway) {
+    const feathers = [
+      Color(0xFF079E98),
+      Color(0xFFF2BE58),
+      Color(0xFF087F79),
+      Color(0xFFFFE8B2),
+      Color(0xFF236B9A),
+    ];
+
+    for (var i = 0; i < feathers.length; i++) {
+      final offset = (i - 2) * 7.0;
+      final shift = sway * (i.isEven ? 1 : -1);
+      final feather = Path()
+        ..moveTo(offset * .18, 12)
+        ..cubicTo(offset - 12 + shift, 22, offset - 11 + shift, 39, offset + shift, 43)
+        ..cubicTo(offset + 12 + shift, 35, offset + 9 + shift, 20, offset * .18 + 3, 12)
+        ..close();
+      canvas.drawPath(feather, Paint()..color = feathers[i]);
+      canvas.drawLine(
+        Offset(offset * .18 + 1, 15),
+        Offset(offset + shift, 39),
+        Paint()
+          ..color = _cream.withValues(alpha: .58)
+          ..strokeWidth = 1
+          ..strokeCap = StrokeCap.round,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _SimorghMarkPainter oldDelegate) => false;
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) return;
+
+    final phase = animation?.value ?? .18;
+    final angle = phase * math.pi * 2;
+    final wave = math.sin(angle);
+    final blink = (1 - (phase - .73).abs() / .025).clamp(0.0, 1.0);
+    final scale = math.min(size.width / 100, size.height / 100);
+
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2 + wave * 1.4);
+    canvas.scale(scale);
+
+    canvas.drawCircle(
+      Offset.zero,
+      47,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            simorghGold.withValues(alpha: .20),
+            simorghAccentTeal.withValues(alpha: .12),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 47)),
+    );
+
+    _drawTail(canvas, wave * 1.8);
+
+    final flap = wave * .075;
+    final lift = wave * 2.0;
+    _drawWing(canvas, mirrored: true, flap: -flap, lift: lift);
+    _drawWing(canvas, mirrored: false, flap: flap, lift: lift);
+
+    final body = Path()
+      ..moveTo(-13, -13)
+      ..cubicTo(-19, 2, -13, 23, 0, 29)
+      ..cubicTo(13, 23, 19, 2, 13, -13)
+      ..cubicTo(8, -24, -8, -24, -13, -13)
+      ..close();
+    canvas.drawShadow(body, navy.withValues(alpha: .3), 4, false);
+    canvas.drawPath(body, Paint()..color = simorghGold);
+    canvas.drawPath(
+      Path()
+        ..moveTo(-6, -13)
+        ..cubicTo(-11, 2, -5, 19, 1, 23)
+        ..cubicTo(8, 11, 7, -5, 2, -14)
+        ..close(),
+      Paint()..color = _cream,
+    );
+
+    final neck = Path()
+      ..moveTo(1, -15)
+      ..cubicTo(7, -28, 5, -36, 13, -39)
+      ..cubicTo(22, -42, 28, -35, 25, -28)
+      ..cubicTo(17, -32, 14, -26, 16, -18)
+      ..cubicTo(14, -12, 8, -8, 4, -7)
+      ..close();
+    canvas.drawPath(neck, Paint()..color = simorghGold);
+
+    canvas.drawCircle(const Offset(20, -34), 9, Paint()..color = _cream);
+    canvas.drawCircle(
+      const Offset(18.5, -34),
+      7.4,
+      Paint()..color = simorghGold,
+    );
+
+    final beak = Path()
+      ..moveTo(27, -36)
+      ..cubicTo(39, -38, 39, -31, 28, -29)
+      ..close();
+    canvas.drawPath(beak, Paint()..color = simorghAccentTeal);
+
+    if (blink > .72) {
+      canvas.drawLine(
+        const Offset(21, -35),
+        const Offset(25, -35),
+        Paint()
+          ..color = navy
+          ..strokeWidth = 1.5
+          ..strokeCap = StrokeCap.round,
+      );
+    } else {
+      canvas.drawCircle(const Offset(23, -35), 1.8, Paint()..color = navy);
+      canvas.drawCircle(
+        const Offset(23.5, -35.5),
+        .55,
+        Paint()..color = Colors.white,
+      );
+    }
+
+    const crestColors = [Color(0xFF236B9A), Color(0xFF079E98), Color(0xFFF2BE58)];
+    for (var i = 0; i < crestColors.length; i++) {
+      final x = 15.0 + i * 5.0;
+      final crest = Path()
+        ..moveTo(x - 2, -40)
+        ..cubicTo(x - 9, -51 - i * 1.5, x - 1, -57, x + 2, -61 - i)
+        ..cubicTo(x + 3, -51, x + 8, -47, x + 4, -40)
+        ..close();
+      canvas.drawPath(crest, Paint()..color = crestColors[i]);
+      canvas.drawPath(
+        crest,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .7
+          ..color = _cream.withValues(alpha: .7),
+      );
+    }
+
+    final feet = Paint()
+      ..color = navy
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    for (final x in const [-5.0, 5.0]) {
+      canvas.drawLine(Offset(x, 25), Offset(x, 31), feet);
+      canvas.drawLine(Offset(x, 31), Offset(x - 3, 33), feet);
+      canvas.drawLine(Offset(x, 31), Offset(x + 3, 33), feet);
+    }
+
+    canvas.drawCircle(
+      const Offset(-35, -23),
+      2,
+      Paint()..color = simorghGold.withValues(alpha: .9),
+    );
+    canvas.drawCircle(
+      const Offset(37, -17),
+      1.6,
+      Paint()..color = simorghAccentTeal.withValues(alpha: .9),
+    );
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SimorghMarkPainter oldDelegate) =>
+      oldDelegate.animation != animation;
 }
