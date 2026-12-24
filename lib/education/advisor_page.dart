@@ -1479,19 +1479,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
             ],
           ),
           const SizedBox(height: 8),
-          Card(
-            margin: EdgeInsets.zero,
-            color: colors.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: SimorghChatAvatar(
-                state: resolveSimorghChatState(
-                  busy: _busy,
-                  messages: _messages,
-                ),
-              ),
-            ),
-          ),
           if (session != null) ...[
             const SizedBox(height: 6),
             Card(
@@ -1530,6 +1517,19 @@ class _AdvisorPageState extends State<AdvisorPage> {
               ),
             ),
           ],
+          Card(
+            margin: EdgeInsets.zero,
+            color: colors.surfaceContainerLow,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: SimorghChatAvatar(
+                state: resolveSimorghChatState(
+                  busy: _busy,
+                  messages: _messages,
+                ),
+              ),
+            ),
+          ),
           CreditSummary(
             store: widget.store,
             onShop: _canOperate ? _openShop : null,
