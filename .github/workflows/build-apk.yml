@@ -335,6 +335,8 @@ jobs:
         env:
           VERSION: ${{ steps.config.outputs.version }}
           PRODUCTION_READY: ${{ steps.config.outputs.production_ready }}
+          SIMORGH_AI_PROXY_URL: ${{ vars.SIMORGH_AI_PROXY_URL }}
+          SIMORGH_AI_PROXY_MODEL: ${{ vars.SIMORGH_AI_PROXY_MODEL }}
         run: |
           set -euo pipefail
           umask 077
