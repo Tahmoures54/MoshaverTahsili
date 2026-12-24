@@ -69,8 +69,7 @@ class AiAdvisorService {
        client = client ?? http.Client(),
        apiKey = (apiKey ?? '').trim(),
        endpoint =
-           (endpoint ??
-                   (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint))
+           (endpoint ?? (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint))
                .trim(),
        model = _resolveModel(
          requested: model,
