@@ -37,7 +37,10 @@ void main() {
       expect(theme.colorScheme.secondary, const Color(0xFF079E98));
       expect(theme.colorScheme.onPrimary, Colors.white);
       expect(
-        _contrastRatio(theme.colorScheme.onPrimary, theme.colorScheme.primary),
+        _contrastRatio(
+          theme.colorScheme.onPrimary,
+          theme.colorScheme.primary,
+        ),
         greaterThanOrEqualTo(4.5),
       );
       expect(theme.textTheme.bodyLarge?.fontSize, 17);
