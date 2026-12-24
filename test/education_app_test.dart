@@ -188,7 +188,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('درود، سارا!'), findsOneWidget);
-    expect(find.text('پیشنهاد امروز سیمرغ'), findsOneWidget);
+    expect(find.text('قدم بعدی امروز'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('خلاصه مسیر یادگیری'),
@@ -459,12 +459,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('درود بر جوینده دانایی!'), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.text('پیشنهاد امروز سیمرغ'),
+          find.text('قدم بعدی امروز'),
           180,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        expect(find.text('پیشنهاد امروز سیمرغ'), findsOneWidget);
+        expect(find.text('قدم بعدی امروز'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('خلاصه مسیر یادگیری'),
           180,
@@ -821,6 +821,7 @@ void main() {
         frame(AdvisorPage(store: store, service: service)),
       );
       expect(store.hasActiveAiRequests, isFalse);
+      await tester.pumpAndSettle();
       final startTeachingButton = tester.widget<OutlinedButton>(
         find.byKey(const ValueKey('simorgh-start-teaching')),
       );
@@ -1117,6 +1118,12 @@ void main() {
       });
 
       await tester.pumpWidget(const MaterialApp(home: StudyTipsPage()));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('یادآوری فعال؛ مهم‌ترین تمرین حافظه'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('study_share_0')));
       await tester.pumpAndSettle();
