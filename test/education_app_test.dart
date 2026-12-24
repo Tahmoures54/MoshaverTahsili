@@ -193,9 +193,8 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('خلاصه مسیر یادگیری'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('خلاصه مسیر یادگیری'), findsOneWidget);
@@ -203,18 +202,16 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('دسترسی سریع'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('دسترسی سریع'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('مربی یادگیری من'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('مربی یادگیری من'), findsOneWidget);
@@ -240,27 +237,24 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('برنامه مطالعه'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('برنامه مطالعه'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('روش‌های مؤثر مطالعه'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('معرفی سیمرغ به دوستان'),
       250,
-      scrollable: find.descendant(
-        of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
-        matching: find.byType(Scrollable),
+      scrollable: find.byKey(
+        const PageStorageKey<String>('education-home-scroll'),
       ),
     );
     expect(find.text('معرفی سیمرغ به دوستان'), findsOneWidget);
@@ -479,11 +473,8 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('قدم بعدی امروز'),
           180,
-          scrollable: find.descendant(
-            of: find.byKey(
-              const PageStorageKey<String>('education-home-scroll'),
-            ),
-            matching: find.byType(Scrollable),
+          scrollable: find.byKey(
+            const PageStorageKey<String>('education-home-scroll'),
           ),
         );
         await tester.pumpAndSettle();
@@ -491,11 +482,8 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('خلاصه مسیر یادگیری'),
           180,
-          scrollable: find.descendant(
-            of: find.byKey(
-              const PageStorageKey<String>('education-home-scroll'),
-            ),
-            matching: find.byType(Scrollable),
+          scrollable: find.byKey(
+            const PageStorageKey<String>('education-home-scroll'),
           ),
         );
         await tester.pumpAndSettle();
@@ -867,7 +855,10 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'شروع ارزیابی'));
       await tester.pumpAndSettle();
       expect(store.teachingSessions.single['stage'], 'diagnostic');
-      expect(find.textContaining('روش تدریس سیمرغ'), findsOneWidget);
+      final teachingStatus = find.textContaining('روش تدریس سیمرغ');
+      await tester.ensureVisible(teachingStatus);
+      await tester.pumpAndSettle();
+      expect(teachingStatus, findsOneWidget);
       await tester.enterText(find.byType(TextField).last, 'یک دوم');
       final sendButton = find.ancestor(
         of: find.byTooltip('ارسال پیام به سیمرغ'),
