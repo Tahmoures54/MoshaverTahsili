@@ -1834,103 +1834,103 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              ..._dataNotices(store),
-              SimorghHomeHero(
-                nickname: nickname,
-                gradeLine: _profileGradeLine(profile),
-                onChat: () => widget.go(4),
-              ),
-              const SimorghSectionTitle(
-                title: 'قدم بعدی امروز',
-                subtitle:
-                    'حداکثر سه پیشنهاد بر پایه برنامه‌ها و مرورهای ثبت‌شده.',
-              ),
-              _DailySuggestions(snapshot: snapshot, go: widget.go),
-              if (goal.isNotEmpty)
-                NoticeCard(text: 'هدف تو: $goal', icon: Icons.flag_outlined),
-              const SimorghSectionTitle(
-                title: 'روند یادگیری',
-                subtitle: 'هفت روز اخیر؛ فعالیت ثبت‌شده، نه سنجش قطعی تسلط.',
-              ),
-              _StatsGrid(snapshot: snapshot),
-              _DailyGoalCard(snapshot: snapshot),
-              const SizedBox(height: 12),
-              CreditSummary(
-                store: store,
-                onShop: () => _open(CreditShopPage(store: store)),
-              ),
-              const NoticeCard(
-                text:
-                    'دقیقه‌ها و روزهای فعال از تاریخ تکمیل کارهای ثبت‌شده '
-                    'محاسبه می‌شوند؛ این شاخص‌ها اندازه‌گیری خودکار زمان '
-                    'مطالعه یا اثبات کیفیت یادگیری نیستند.',
-                icon: Icons.timer_outlined,
-              ),
-              const SimorghSectionTitle(title: 'دسترسی سریع'),
-              _QuickAction(
-                key: const Key('open_learning_coach'),
-                icon: Icons.auto_awesome_outlined,
-                title: 'مربی یادگیری من',
-                subtitle:
-                    'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
-                onTap: () => _open(LearningCoachPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.calendar_month_outlined,
-                title: 'برنامه مطالعه',
-                subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
-                onTap: () => widget.go(1),
-              ),
-              _QuickAction(
-                icon: Icons.assessment_outlined,
-                title: 'ثبت و بررسی نمره‌ها',
-                subtitle: 'نتیجه‌ها را ثبت کن و تغییرها را دنبال کن',
-                onTap: () => widget.go(2),
-              ),
-              _QuickAction(
-                icon: Icons.style_outlined,
-                title: 'مرور فلش‌کارت‌ها',
-                subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
-                onTap: () => widget.go(3),
-              ),
-              _QuickAction(
-                icon: Icons.insights_outlined,
-                title: 'گزارش محلی پیشرفت',
-                subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
-                onTap: () => _open(_LocalProgressPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.menu_book_outlined,
-                title: 'روش‌های مؤثر مطالعه',
-                subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
-                onTap: () => _open(const StudyTipsPage()),
-              ),
-              _QuickAction(
-                icon: Icons.share_outlined,
-                title: 'معرفی سیمرغ به دوستان',
-                subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
-                onTap: () => _open(const ReferralPage()),
-              ),
-              _QuickAction(
-                icon: Icons.history_edu_outlined,
-                title: 'تاریخچه مشاوره‌ها',
-                subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
-                onTap: () => _open(ReportsPage(store: store)),
-              ),
-              _QuickAction(
-                icon: Icons.backup_outlined,
-                title: 'پشتیبان‌گیری',
-                subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
-                onTap: () => _open(BackupPage(store: store)),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                faNumber(appVersionLabel),
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
-              ),
+                ..._dataNotices(store),
+                SimorghHomeHero(
+                  nickname: nickname,
+                  gradeLine: _profileGradeLine(profile),
+                  onChat: () => widget.go(4),
+                ),
+                const SimorghSectionTitle(
+                  title: 'قدم بعدی امروز',
+                  subtitle:
+                      'حداکثر سه پیشنهاد بر پایه برنامه‌ها و مرورهای ثبت‌شده.',
+                ),
+                _DailySuggestions(snapshot: snapshot, go: widget.go),
+                if (goal.isNotEmpty)
+                  NoticeCard(text: 'هدف تو: $goal', icon: Icons.flag_outlined),
+                const SimorghSectionTitle(
+                  title: 'روند یادگیری',
+                  subtitle: 'هفت روز اخیر؛ فعالیت ثبت‌شده، نه سنجش قطعی تسلط.',
+                ),
+                _StatsGrid(snapshot: snapshot),
+                _DailyGoalCard(snapshot: snapshot),
+                const SizedBox(height: 12),
+                CreditSummary(
+                  store: store,
+                  onShop: () => _open(CreditShopPage(store: store)),
+                ),
+                const NoticeCard(
+                  text:
+                      'دقیقه‌ها و روزهای فعال از تاریخ تکمیل کارهای ثبت‌شده '
+                      'محاسبه می‌شوند؛ این شاخص‌ها اندازه‌گیری خودکار زمان '
+                      'مطالعه یا اثبات کیفیت یادگیری نیستند.',
+                  icon: Icons.timer_outlined,
+                ),
+                const SimorghSectionTitle(title: 'دسترسی سریع'),
+                _QuickAction(
+                  key: const Key('open_learning_coach'),
+                  icon: Icons.auto_awesome_outlined,
+                  title: 'مربی یادگیری من',
+                  subtitle:
+                      'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
+                  onTap: () => _open(LearningCoachPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.calendar_month_outlined,
+                  title: 'برنامه مطالعه',
+                  subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
+                  onTap: () => widget.go(1),
+                ),
+                _QuickAction(
+                  icon: Icons.assessment_outlined,
+                  title: 'ثبت و بررسی نمره‌ها',
+                  subtitle: 'نتیجه‌ها را ثبت کن و تغییرها را دنبال کن',
+                  onTap: () => widget.go(2),
+                ),
+                _QuickAction(
+                  icon: Icons.style_outlined,
+                  title: 'مرور فلش‌کارت‌ها',
+                  subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
+                  onTap: () => widget.go(3),
+                ),
+                _QuickAction(
+                  icon: Icons.insights_outlined,
+                  title: 'گزارش محلی پیشرفت',
+                  subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
+                  onTap: () => _open(_LocalProgressPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.menu_book_outlined,
+                  title: 'روش‌های مؤثر مطالعه',
+                  subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
+                  onTap: () => _open(const StudyTipsPage()),
+                ),
+                _QuickAction(
+                  icon: Icons.share_outlined,
+                  title: 'معرفی سیمرغ به دوستان',
+                  subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
+                  onTap: () => _open(const ReferralPage()),
+                ),
+                _QuickAction(
+                  icon: Icons.history_edu_outlined,
+                  title: 'تاریخچه مشاوره‌ها',
+                  subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
+                  onTap: () => _open(ReportsPage(store: store)),
+                ),
+                _QuickAction(
+                  icon: Icons.backup_outlined,
+                  title: 'پشتیبان‌گیری',
+                  subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
+                  onTap: () => _open(BackupPage(store: store)),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  faNumber(appVersionLabel),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
+                ),
               ],
             ),
           ),
