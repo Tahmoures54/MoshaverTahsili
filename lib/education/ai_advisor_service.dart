@@ -59,7 +59,6 @@ class AiAdvisorService {
     String? model,
     this.credentialProvider,
     this.useGeminiApi = false,
-    this.useProxyApi = false,
     this.store,
     this.timeout = const Duration(seconds: 45),
     this.temperature = 0.55,
@@ -71,40 +70,26 @@ class AiAdvisorService {
        apiKey = (apiKey ?? '').trim(),
        endpoint =
            (endpoint ??
-                   (useProxyApi
-                       ? _proxyEndpoint
-                       : (useGeminiApi
-                             ? _geminiBaseEndpoint
-                             : _defaultEndpoint)))
+                   (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint))
                .trim(),
        model = _resolveModel(
          requested: model,
-         configured: useProxyApi ? _proxyModel : '',
+         configured: '',
          endpoint:
              endpoint ??
-             (useProxyApi
-                 ? _proxyEndpoint
-                 : (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint)),
+             (useGeminiApi ? _geminiBaseEndpoint : _defaultEndpoint),
          useGeminiApi: useGeminiApi,
-         useProxyApi: useProxyApi,
        );
 
   static const String _defaultEndpoint = 'https://api.hormouz.net/v1';
   static const String _geminiBaseEndpoint =
       'https://generativelanguage.googleapis.com';
-  static const String _proxyEndpoint = String.fromEnvironment(
-    'SIMORGH_AI_PROXY_URL',
-  );
   static const String hormouzApiKey = String.fromEnvironment(
     'SIMORGH_HORMOUZ_API_KEY',
   );
   static const String hormouzModel = String.fromEnvironment(
     'SIMORGH_HORMOUZ_MODEL',
     defaultValue: 'deepseek-chat',
-  );
-  static const String _proxyModel = String.fromEnvironment(
-    'SIMORGH_AI_PROXY_MODEL',
-    defaultValue: 'simorgh-educational',
   );
 
   /// Keep the existing DeepSeek default while making an OpenAI endpoint
@@ -114,7 +99,6 @@ class AiAdvisorService {
     required String configured,
     required String endpoint,
     bool useGeminiApi = false,
-    bool useProxyApi = false,
   }) {
     final explicit = requested?.trim() ?? '';
     if (explicit.isNotEmpty) return explicit;
@@ -122,8 +106,6 @@ class AiAdvisorService {
     if (useGeminiApi) return 'gemini-3.8-flash';
 
     final fromBuild = configured.trim();
-    if (useProxyApi)
-      return fromBuild.isNotEmpty ? fromBuild : 'simorgh-educational';
     if (fromBuild.isNotEmpty) return fromBuild;
 
     final host = Uri.tryParse(endpoint.trim())?.host.toLowerCase();
@@ -132,7 +114,6 @@ class AiAdvisorService {
 
   final Future<String?> Function()? credentialProvider;
   final bool useGeminiApi;
-  final bool useProxyApi;
 
   final EducationStore? store;
 
@@ -192,7 +173,7 @@ class AiAdvisorService {
   }
 
   void _validateConfiguration() {
-    if ((!useProxyApi && apiKey.isEmpty && credentialProvider == null) ||
+    if ((apiKey.isEmpty && credentialProvider == null) ||
         apiKey.contains('\r') ||
         apiKey.contains('\n') ||
         model.isEmpty ||
@@ -229,18 +210,6 @@ class AiAdvisorService {
         AiErrorKind.configuration,
         'نشانی سرویس پاسخ‌گویی در این نسخه معتبر نیست.',
       );
-    }
-
-    if (useProxyApi) {
-      if (uri.path.isEmpty ||
-          uri.path == '/' ||
-          !uri.path.endsWith('/chat/completions')) {
-        throw const AiException(
-          AiErrorKind.configuration,
-          'نشانی سرویس امن سیمرغ باید مسیر کامل chat/completions داشته باشد.',
-        );
-      }
-      return _cachedEndpoint = uri;
     }
 
     if (useGeminiApi) {
@@ -525,16 +494,12 @@ class AiAdvisorService {
         );
       }
 
-      final credential = useProxyApi
-          ? null
-          : (credentialProvider == null
-                ? apiKey
-                : (await credentialProvider!())?.trim() ?? '');
-      if (!useProxyApi &&
-          (credential == null ||
-              credential.isEmpty ||
-              credential.contains('\r') ||
-              credential.contains('\n'))) {
+      final credential = credentialProvider == null
+          ? apiKey
+          : (await credentialProvider!())?.trim() ?? '';
+      if (credential.isEmpty ||
+          credential.contains('\r') ||
+          credential.contains('\n')) {
         throw const AiException(
           AiErrorKind.configuration,
           'برای گفت‌وگوی آنلاین، کلید شخصی Gemini را در تنظیمات ثبت کن.',
@@ -843,7 +808,7 @@ class AiAdvisorService {
               ..headers.addAll({
                 if (useGeminiApi && credential != null)
                   'x-goog-api-key': credential,
-                if (!useGeminiApi && !useProxyApi && credential != null)
+                if (!useGeminiApi && credential != null)
                   'Authorization': 'Bearer $credential',
                 'Content-Type': 'application/json; charset=utf-8',
                 'Accept': 'application/json',
