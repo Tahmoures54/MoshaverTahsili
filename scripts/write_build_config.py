@@ -351,6 +351,19 @@ def build_configuration(root: Path) -> dict[str, object]:
 
     version, build_number = read_app_version(root)
 
+    proxy_url = environment_value("SIMORGH_AI_PROXY_URL")
+    if proxy_url:
+        validate_endpoint(proxy_url)
+        parsed_proxy_url = urlsplit(proxy_url)
+        if not parsed_proxy_url.path.endswith("/chat/completions"):
+            raise ConfigurationError(
+                "SIMORGH_AI_PROXY_URL must end with /chat/completions."
+            )
+
+    proxy_model = environment_value("SIMORGH_AI_PROXY_MODEL") or "simorgh-educational"
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", proxy_model):
+        raise ConfigurationError("SIMORGH_AI_PROXY_MODEL is invalid.")
+
     return {
         "APP_VERSION": version,
         "APP_BUILD_NUMBER": build_number,
@@ -360,6 +373,8 @@ def build_configuration(root: Path) -> dict[str, object]:
         "BAZAAR_CATALOG_CONFIRMED": parse_boolean(
             "BAZAAR_CATALOG_CONFIRMED",
         ),
+        "SIMORGH_AI_PROXY_URL": proxy_url,
+        "SIMORGH_AI_PROXY_MODEL": proxy_model,
     }
 
 
