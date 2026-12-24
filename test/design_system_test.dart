@@ -49,9 +49,7 @@ void main() {
     },
   );
 
-  testWidgets('Simorgh mascot is accessible and animates without assets', (
-    tester,
-  ) async {
+  testWidgets('Simorgh mascot is accessible', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: SimorghMark(size: 72)),
