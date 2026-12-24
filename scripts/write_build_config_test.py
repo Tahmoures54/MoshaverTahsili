@@ -18,6 +18,8 @@ class WriteBuildConfigTests(unittest.TestCase):
                 "AI_MODEL": "attacker-model",
                 "BAZAAR_RSA_PUBLIC_KEY": "public-test-value",
                 "BAZAAR_CATALOG_CONFIRMED": "true",
+                "SIMORGH_AI_PROXY_URL": "https://gateway.example.test/v1/chat/completions",
+                "SIMORGH_AI_PROXY_MODEL": "simorgh-educational",
             })
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), str(output)],
@@ -28,6 +30,11 @@ class WriteBuildConfigTests(unittest.TestCase):
             config = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(config["APP_VERSION"], "1.1.3")
             self.assertEqual(config["BAZAAR_RSA_PUBLIC_KEY"], "public-test-value")
+            self.assertEqual(
+                config["SIMORGH_AI_PROXY_URL"],
+                "https://gateway.example.test/v1/chat/completions",
+            )
+            self.assertEqual(config["SIMORGH_AI_PROXY_MODEL"], "simorgh-educational")
             serialized = json.dumps(config)
             for forbidden in (
                 "AI_API_KEY", "DEEPSEEK_API_KEY", "AI_API_ENDPOINT",
