@@ -449,7 +449,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('روند یادگیری'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+        await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
         await tester.pumpAndSettle();
         expect(find.text('افزودن برنامه'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.assessment_outlined).last);
