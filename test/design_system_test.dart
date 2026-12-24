@@ -51,7 +51,9 @@ void main() {
 
   testWidgets('Simorgh mascot is accessible', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: SimorghMark(size: 72))),
+      const MaterialApp(
+        home: Scaffold(body: SimorghMark(size: 72)),
+      ),
     );
 
     expect(find.bySemanticsLabel('نشان زنده سیمرغ'), findsOneWidget);
