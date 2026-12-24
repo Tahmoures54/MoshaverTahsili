@@ -1004,7 +1004,11 @@ class _SimorghMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) return;
+    if (size.isEmpty ||
+        !size.width.isFinite ||
+        !size.height.isFinite) {
+      return;
+    }
 
     final phase = animation?.value ?? .18;
     final angle = phase * math.pi * 2;
@@ -1013,7 +1017,10 @@ class _SimorghMarkPainter extends CustomPainter {
     final scale = math.min(size.width / 100, size.height / 100);
 
     canvas.save();
-    canvas.translate(size.width / 2, size.height / 2 + 8 * scale + wave * 1.4);
+    canvas.translate(
+      size.width / 2,
+      size.height / 2 + 8 * scale + wave * 1.4,
+    );
     canvas.scale(scale);
 
     canvas.drawCircle(
