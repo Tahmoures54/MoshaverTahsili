@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ai_advisor_service.dart';
-import 'ai_credential_store.dart';
 import 'ai_safety_policy.dart';
 import 'credit_shop_page.dart';
 import 'education_store.dart';
@@ -65,7 +64,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
 
   late AiAdvisorService _service;
   late bool _ownsService;
-  late final AiCredentialStore _credentialStore;
 
   final Set<AiAdvisorService> _runningServices = {};
   final Set<AiAdvisorService> _retiredServices = {};
@@ -102,7 +100,6 @@ class _AdvisorPageState extends State<AdvisorPage> {
   void initState() {
     super.initState();
 
-    _credentialStore = AiCredentialStore();
     _configureService();
     _loadLocalState();
 
@@ -119,8 +116,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
         widget.service ??
         AiAdvisorService(
           store: widget.store,
-          useGeminiApi: true,
-          credentialProvider: _credentialStore.read,
+          useProxyApi: true,
         );
   }
 
