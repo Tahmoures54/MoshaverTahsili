@@ -868,7 +868,8 @@ void main() {
       expect(
         tester.widget<IconButton>(answerSendButton).onPressed,
         isNotNull,
-        reason: 'The composer must enable send after entering the student answer.',
+        reason:
+            'The composer must enable send after entering the student answer.',
       );
       tester.widget<IconButton>(answerSendButton).onPressed!.call();
       await tester.pump();
