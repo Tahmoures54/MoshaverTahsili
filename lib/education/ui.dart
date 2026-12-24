@@ -8,8 +8,10 @@ import 'education_store.dart';
 
 const navy = Color(0xFF142D4E);
 const blue = Color(0xFF236B9A);
+
 /// Accessible deep teal for primary actions and text on white surfaces.
 const primaryTeal = Color(0xFF087F79);
+
 /// Brighter brand teal for accents, selected states, and visual highlights.
 const simorghAccentTeal = Color(0xFF079E98);
 const teal = Color(0xFF20B8AE);
@@ -194,10 +196,7 @@ ThemeData buildAppTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: Color(0xFFD8E2ED)),
@@ -237,9 +236,7 @@ ThemeData buildAppTheme() {
           fontFamily: 'Vazirmatn',
           fontWeight: FontWeight.w700,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -252,9 +249,7 @@ ThemeData buildAppTheme() {
           fontWeight: FontWeight.w700,
         ),
         side: const BorderSide(color: Color(0xFFD5E0EA)),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -284,9 +279,7 @@ ThemeData buildAppTheme() {
       space: 1,
     ),
     chipTheme: base.chipTheme.copyWith(
-      labelStyle: textTheme.labelMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+      labelStyle: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -369,11 +362,7 @@ class SimorghHomeHero extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [
-                Color(0xFF1D4770),
-                Color(0xFF142D4E),
-                Color(0xFF10233F),
-              ],
+              colors: [Color(0xFF1D4770), Color(0xFF142D4E), Color(0xFF10233F)],
             ),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: simorghGold.withValues(alpha: .42)),
@@ -539,11 +528,7 @@ class NoticeCard extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(
-                  color: foreground,
-                  height: 1.8,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: foreground, height: 1.8, fontSize: 14),
               ),
             ),
           ],
@@ -659,8 +644,7 @@ class CreditSummary extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final textScale =
-                  MediaQuery.textScalerOf(context).scale(14) / 14;
+              final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
 
               final stacked = constraints.maxWidth < 280 || textScale > 1.4;
 
@@ -726,10 +710,7 @@ class CreditSummary extends StatelessWidget {
                               'رایگان باقی مانده است.'
                         : 'هر پرسش جدید: یک پر · '
                               'پاسخ ناموفق: بدون هزینه',
-                    style: const TextStyle(
-                      color: Colors.blueGrey,
-                      height: 1.6,
-                    ),
+                    style: const TextStyle(color: Colors.blueGrey, height: 1.6),
                   ),
                 ],
               );
@@ -1036,10 +1017,7 @@ class _SimorghMarkPainter extends CustomPainter {
     final scale = math.min(size.width / 100, size.height / 100);
 
     canvas.save();
-    canvas.translate(
-      size.width / 2,
-      size.height / 2 + 8 * scale + wave * 1.4,
-    );
+    canvas.translate(size.width / 2, size.height / 2 + 8 * scale + wave * 1.4);
     canvas.scale(scale);
 
     canvas.drawCircle(

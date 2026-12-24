@@ -19,10 +19,7 @@ double _contrastRatio(Color foreground, Color background) {
         0.0722 * linearize(blue);
   }
 
-  final values = [
-    luminance(foreground),
-    luminance(background),
-  ]..sort();
+  final values = [luminance(foreground), luminance(background)]..sort();
   return (values[1] + 0.05) / (values[0] + 0.05);
 }
 
@@ -37,10 +34,7 @@ void main() {
       expect(theme.colorScheme.secondary, const Color(0xFF079E98));
       expect(theme.colorScheme.onPrimary, Colors.white);
       expect(
-        _contrastRatio(
-          theme.colorScheme.onPrimary,
-          theme.colorScheme.primary,
-        ),
+        _contrastRatio(theme.colorScheme.onPrimary, theme.colorScheme.primary),
         greaterThanOrEqualTo(4.5),
       );
       expect(theme.textTheme.bodyLarge?.fontSize, 17);
