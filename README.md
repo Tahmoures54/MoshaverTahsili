@@ -227,6 +227,10 @@ Workflow اصلی: [`.github/workflows/build-apk.yml`](.github/workflows/build-a
 
 - `EXPECTED_RELEASE_CERT_SHA256`: اثرانگشت SHA-256 گواهی عمومیِ همان keystore انتشار؛ مقدار را به‌صورت GitHub Actions Variable ثبت کنید. این اثرانگشت محرمانه نیست، اما باید دقیقاً با گواهی کلید موجود تطبیق داشته باشد.
 - `BAZAAR_CATALOG_CONFIRMED=true` را فقط پس از ایجاد و تطبیق واقعی سه محصول در پنل بازار قرار دهید؛ صرفاً برای سبزکردن CI آن را فعال نکنید.
+- `SIMORGH_AI_PROXY_URL`: نشانی عمومی HTTPS درگاه ارائه‌دهنده، با مسیر کامل `/v1/chat/completions`؛ این مقدار secret نیست و در GitHub Actions Variables نگهداری می‌شود.
+- `SIMORGH_AI_PROXY_MODEL`: شناسه عمومی مدل مورد انتظار gateway؛ مقدار پیش‌فرض `simorgh-educational` است.
+
+کلید واقعی provider فقط در Secret Manager سرویس‌دهنده بیرونی قرار می‌گیرد. نبود `SIMORGH_AI_PROXY_URL` مانع `production_ready` و انتشار پایدار خواهد بود.
 
 ### پشتیبان کلید امضای Android
 
