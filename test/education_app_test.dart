@@ -787,18 +787,24 @@ void main() {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           final messages = body['messages'] as List;
           teachingPrompt = messages.first['content']?.toString();
+          final evaluation = teachingProviderCalls == 1
+              ? {
+                  'feedback': 'برای شروع، این پرسش را بررسی کن.',
+                  'outcome': 'unclear',
+                  'error': 'unknown',
+                  'nextQuestion': 'یک دوم یعنی چه؟',
+                }
+              : {
+                  'feedback': 'آفرین؛ پاسخ تو درست بود.',
+                  'outcome': 'correct',
+                  'error': 'unknown',
+                  'nextQuestion': 'یک مثال دیگر حل کن.',
+                };
           return http.Response(
             jsonEncode({
               'choices': [
                 {
-                  'message': {
-                    'content': jsonEncode({
-                      'feedback': 'آفرین؛ پاسخ تو درست بود.',
-                      'outcome': 'correct',
-                      'error': 'unknown',
-                      'nextQuestion': 'یک مثال دیگر حل کن.',
-                    }),
-                  },
+                  'message': {'content': jsonEncode(evaluation)},
                 },
               ],
             }),
@@ -830,11 +836,12 @@ void main() {
       await pumpUi(tester);
       expect(store.teachingSessions.single['stage'], 'diagnostic');
       expect(find.textContaining('روش تدریس سیمرغ'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'یک دوم');
       final sendButton = find.ancestor(
         of: find.byTooltip('ارسال پیام به سیمرغ'),
         matching: find.byType(IconButton),
       );
+
+      // First send the prepared prompt to receive the diagnostic question.
       tester.widget<IconButton>(sendButton).onPressed!.call();
       await tester.pump();
       await tester.runAsync(
@@ -842,6 +849,22 @@ void main() {
       );
       await pumpUi(tester);
       expect(teachingProviderCalls, 1);
+      expect(store.teachingSessions.single['diagnosticCount'], 0);
+      expect(store.messages.last['content'], contains('یک دوم یعنی چه؟'));
+
+      // Only the student's subsequent answer is eligible for evaluation.
+      await tester.enterText(find.byType(TextField).last, 'یک دوم یعنی نصف');
+      final answerSendButton = find.ancestor(
+        of: find.byTooltip('ارسال پیام به سیمرغ'),
+        matching: find.byType(IconButton),
+      );
+      tester.widget<IconButton>(answerSendButton).onPressed!.call();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await pumpUi(tester);
+      expect(teachingProviderCalls, 2);
       expect(teachingPrompt, contains('ساختار دقیق'));
       expect(teachingPrompt, contains('پرسش شماره 1 از 3'));
       expect(teachingPrompt, contains('پایه تحصیلی مشخص نشده'));
