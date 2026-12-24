@@ -39,6 +39,8 @@ Future<void> pumpUi(WidgetTester tester) async {
   // SimorghMark intentionally animates continuously; settle only the finite
   // route/scroll transition instead of waiting for every ticker to stop.
   await tester.pump(const Duration(milliseconds: 350));
+  // Flush route-removal and post-frame callbacks after finite transitions.
+  await tester.pump();
 }
 
 void main() {
@@ -66,7 +68,10 @@ void main() {
       expect(find.text('فلش‌کارت و مرور'), findsOneWidget);
       expect(find.text('سخنی با اولیا و دانش‌آموزان گرامی'), findsOneWidget);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
-      await tester.tap(find.text('جزئیات حریم خصوصی و نکات مهم'));
+      final privacyDetails = find.text('جزئیات حریم خصوصی و نکات مهم');
+      await tester.ensureVisible(privacyDetails);
+      await pumpUi(tester);
+      await tester.tap(privacyDetails);
       await pumpUi(tester);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
       await tester.ensureVisible(find.text('بزن بریم'));
@@ -320,7 +325,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('ویرایش پروفایل'));
+    final editProfileButton = find.text('ویرایش پروفایل');
+    await tester.ensureVisible(editProfileButton);
+    await pumpUi(tester);
+    await tester.tap(editProfileButton);
     await pumpUi(tester);
     final consentLabel = find.text('اجازه استفاده سیمرغ از زمینه تحصیلی');
     await tester.ensureVisible(consentLabel);
@@ -844,7 +852,14 @@ void main() {
         store.messages.last['content'],
         contains('آفرین؛ پاسخ تو درست بود.'),
       );
-      expect(store.teachingSessions.single['diagnosticCount'], 1);
+      expect(
+      store.teachingSessions.single['diagnosticCount'],
+      1,
+      reason:
+          'Teaching answer did not advance the active session. '
+          'Session: ${store.teachingSessions.single}; '
+          'last message: ${store.messages.last}.',
+    );
       expect(store.teachingSessions.single['diagnosticCorrect'], 1);
       expect(find.textContaining('آفرین؛ پاسخ تو درست بود.'), findsOneWidget);
       expect(tester.takeException(), isNull);
