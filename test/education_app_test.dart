@@ -193,7 +193,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('خلاصه مسیر یادگیری'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -203,7 +203,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('دسترسی سریع'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -212,7 +212,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('مربی یادگیری من'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -240,7 +240,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('برنامه مطالعه'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -249,7 +249,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('روش‌های مؤثر مطالعه'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -258,7 +258,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('معرفی سیمرغ به دوستان'),
       250,
-      scrollable: find.descendant(
+      scrollable: find.ancestor(
         of: find.byKey(const PageStorageKey<String>('education-home-scroll')),
         matching: find.byType(Scrollable),
       ),
@@ -479,7 +479,7 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('قدم بعدی امروز'),
           180,
-          scrollable: find.descendant(
+          scrollable: find.ancestor(
             of: find.byKey(
               const PageStorageKey<String>('education-home-scroll'),
             ),
@@ -491,7 +491,7 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('خلاصه مسیر یادگیری'),
           180,
-          scrollable: find.descendant(
+          scrollable: find.ancestor(
             of: find.byKey(
               const PageStorageKey<String>('education-home-scroll'),
             ),
