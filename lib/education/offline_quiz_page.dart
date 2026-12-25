@@ -127,7 +127,7 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
   Future<void> _submit() async {
     final questions = _quiz;
     if (questions == null || _result != null || _saving) return;
-     final confirmed = await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ثبت نهایی آزمون؟'),
@@ -314,8 +314,10 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                                   child: Text(subject),
                                 ),
                             ],
-                            onChanged: (value) =>
-                                setState(() => _subject = value ?? ''),
+                            onChanged: (value) => setState(() {
+                              _subject = value ?? '';
+                              if (!_topics.contains(_topic)) _topic = '';
+                            }),
                           ),
                           const SizedBox(height: 10),
                           DropdownButtonFormField<String>(
@@ -326,11 +328,18 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                               border: OutlineInputBorder(),
                             ),
                             items: [
-                              const DropdownMenuItem(value: '', child: Text('همه مباحث')),
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('همه مباحث'),
+                              ),
                               for (final topic in _topics)
-                                DropdownMenuItem(value: topic, child: Text(topic)),
+                                DropdownMenuItem(
+                                  value: topic,
+                                  child: Text(topic),
+                                ),
                             ],
-                            onChanged: (value) => setState(() => _topic = value ?? ''),
+                            onChanged: (value) =>
+                                setState(() => _topic = value ?? ''),
                           ),
                           const SizedBox(height: 10),
                           DropdownButtonFormField<String>(
@@ -341,12 +350,26 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                               border: OutlineInputBorder(),
                             ),
                             items: const [
-                              DropdownMenuItem(value: 'همه سطح‌ها', child: Text('ترکیبی')),
-                              DropdownMenuItem(value: 'آسان', child: Text('آسان')),
-                              DropdownMenuItem(value: 'متوسط', child: Text('متوسط')),
-                              DropdownMenuItem(value: 'دشوار', child: Text('دشوار')),
+                              DropdownMenuItem(
+                                value: 'همه سطح‌ها',
+                                child: Text('ترکیبی'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'آسان',
+                                child: Text('آسان'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'متوسط',
+                                child: Text('متوسط'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'دشوار',
+                                child: Text('دشوار'),
+                              ),
                             ],
-                            onChanged: (value) => setState(() => _difficulty = value ?? 'همه سطح‌ها'),
+                            onChanged: (value) => setState(
+                              () => _difficulty = value ?? 'همه سطح‌ها',
+                            ),
                           ),
                           const SizedBox(height: 10),
                           DropdownButtonFormField<int>(
@@ -356,11 +379,16 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                               labelText: 'تعداد سؤال',
                               border: OutlineInputBorder(),
                             ),
-                            items: [5, 10, 15, 20].map((count) => DropdownMenuItem(
-                              value: count,
-                              child: Text(faNumber(count) + ' سؤال'),
-                            )).toList(),
-                            onChanged: (value) => setState(() => _questionCount = value ?? 10),
+                            items: [
+                              for (final count in [5, 10, 15, 20])
+                                DropdownMenuItem(
+                                  value: count,
+                                  child: Text(faNumber(count) + ' سؤال'),
+                                ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _questionCount = value ?? 10,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           FilledButton.icon(
@@ -524,12 +552,15 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
                       key: Key('quiz_question_jump_$i'),
                       label: Text(faNumber(i + 1)),
                       selected: _index == i,
-                      avatar: _flaggedQuestionIds.contains(widget.questions[i].id)
+                      avatar:
+                          _flaggedQuestionIds.contains(widget.questions[i].id)
                           ? const Icon(Icons.flag, size: 16)
                           : widget.answers.containsKey(widget.questions[i].id)
                           ? const Icon(Icons.check, size: 16)
                           : null,
-                      onSelected: widget.saving ? null : (_) => setState(() => _index = i),
+                      onSelected: widget.saving
+                          ? null
+                          : (_) => setState(() => _index = i),
                     ),
                 ],
               ),
@@ -669,19 +700,16 @@ class _QuizResultView extends StatelessWidget {
                           : faNumber(percentage.toStringAsFixed(1)) + '٪',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                    Text(
-                      'دقت پاسخ‌ها: ' +
-                          (percentage == null
-                              ? '—'
-                              : faNumber(percentage.toStringAsFixed(1)) + '٪'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    const Text('دقت پاسخ‌ها'),
                     const SizedBox(height: 6),
                     Text(
                       'پوشش آزمون: ' +
                           (result.coveragePercentage == null
                               ? '—'
-                              : faNumber(result.coveragePercentage!.toStringAsFixed(1)) + '٪'),
+                              : faNumber(
+                                  result.coveragePercentage!.toStringAsFixed(1),
+                                ) +
+                                    '٪'),
                     ),
                     Text(
                       faNumber(result.correctCount) +
