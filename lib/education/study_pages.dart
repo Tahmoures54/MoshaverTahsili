@@ -477,7 +477,9 @@ class _PlannerPageState extends State<PlannerPage> {
   }
 
   DateTime taskSortDate(Map<String, dynamic> task) =>
-      _parseDate(task['dueDate']) ?? DateTime.now();
+      _parseDate(task['dueDate']) ??
+      _parseDate(task['completedAt']) ??
+      DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -496,8 +498,16 @@ class _PlannerPageState extends State<PlannerPage> {
     final now = DateTime.now();
     final todayKey = isoDay(now);
     String taskDay(Map<String, dynamic> task) {
-      final date = _parseDate(task['dueDate']);
-      return date == null ? todayKey : isoDay(date);
+      final dueDate = _parseDate(task['dueDate']);
+      if (dueDate != null) return isoDay(dueDate);
+
+      if (task['done'] == true) {
+        final completedAt = _parseDate(task['completedAt']);
+        if (completedAt != null) return isoDay(completedAt);
+        return '0000-00-00';
+      }
+
+      return todayKey;
     }
 
     final overdueTasks = tasks
