@@ -46,11 +46,16 @@ class AdvisorAnswerText extends StatelessWidget {
         .replaceAll('\r\n', '\n')
         .replaceAll('\r', '\n')
         .split('\n');
+    while (lines.isNotEmpty && lines.last.isEmpty) {
+      lines.removeLast();
+    }
 
-    for (final raw in lines) {
+    for (var index = 0; index < lines.length; index++) {
+      final raw = lines[index];
       final line = raw.trim();
+      final lineBreak = index < lines.length - 1 ? '\n' : '';
       if (line.isEmpty) {
-        spans.add(const TextSpan(text: '\n'));
+        spans.add(TextSpan(text: lineBreak));
         continue;
       }
 
@@ -59,7 +64,7 @@ class AdvisorAnswerText extends StatelessWidget {
         final title = line.substring(heading.end);
         spans.add(
           TextSpan(
-            text: title + '\n',
+            text: title + lineBreak,
             style: style.copyWith(
               fontSize:
                   (style.fontSize ?? 15) + (line.startsWith('###') ? 1 : 3),
@@ -75,7 +80,7 @@ class AdvisorAnswerText extends StatelessWidget {
       if (line == '---' || line == '***' || line == '___') {
         spans.add(
           TextSpan(
-            text: '━━━━━━━━━━━━━━━━\n',
+            text: '━━━━━━━━━━━━━━━━' + lineBreak,
             style: style.copyWith(color: muted.withValues(alpha: .6)),
           ),
         );
@@ -98,7 +103,7 @@ class AdvisorAnswerText extends StatelessWidget {
                 ),
               ),
               ..._inline(line.substring(marker.end)),
-              const TextSpan(text: '\n'),
+              TextSpan(text: lineBreak),
             ],
           ),
         );
@@ -115,9 +120,6 @@ class AdvisorAnswerText extends StatelessWidget {
       );
     }
 
-    while (spans.isNotEmpty && spans.last.text == '\n') {
-      spans.removeLast();
-    }
     return spans;
   }
 
