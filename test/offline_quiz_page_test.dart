@@ -117,7 +117,7 @@ void main() {
   );
 
   testWidgets(
-    'records an unanswered attempt with zero coverage and no accuracy',
+    'allows submitting unanswered questions with zero coverage',
     (tester) async {
       store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
