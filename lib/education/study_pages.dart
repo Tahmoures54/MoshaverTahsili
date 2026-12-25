@@ -1087,8 +1087,8 @@ class _CardsPageState extends State<CardsPage> {
     final topic = result['topic']?.trim() ?? '';
     final subject = result['subject']?.trim() ?? '';
 
-    if (question.isEmpty || answer.isEmpty) {
-      showMessage(context, 'پرسش و پاسخ فلش‌کارت نباید خالی باشند.');
+    if (question.isEmpty || answer.isEmpty || subject.isEmpty) {
+      showMessage(context, 'پرسش، پاسخ و نام درس را کامل کن.');
       return;
     }
 
@@ -1098,7 +1098,7 @@ class _CardsPageState extends State<CardsPage> {
         'q': question,
         'a': answer,
         'topic': topic,
-        if (subject.isNotEmpty) 'subject': subject,
+        'subject': subject,
         'interval': 0,
         'ease': 2.5,
         'reps': 0,
@@ -1106,6 +1106,33 @@ class _CardsPageState extends State<CardsPage> {
         'dueAt': DateTime.now().toIso8601String(),
       }),
     );
+  }
+
+  Future<void> editCard(Map<String, dynamic> card) async {
+    if (saving) return;
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (_) => _CardDialog(card: card),
+    );
+    if (result == null || !mounted) return;
+    final id = _recordId(card);
+    final question = result['q']?.trim() ?? '';
+    final answer = result['a']?.trim() ?? '';
+    final subject = result['subject']?.trim() ?? '';
+    if (id.isEmpty || question.isEmpty || answer.isEmpty || subject.isEmpty) {
+      showMessage(context, 'پرسش، پاسخ و نام درس باید معتبر باشند.');
+      return;
+    }
+    // Keep the existing review schedule and complete SM-2 history intact.
+    final updated = <String, dynamic>{
+      ...card,
+      'q': question,
+      'a': answer,
+      'subject': subject,
+      'topic': result['topic']?.trim() ?? '',
+    };
+    final success = await mutate(() => widget.store.updateCard(updated));
+    if (mounted && success && revealed == id) setState(() => revealed = null);
   }
 
   /// SM-2 quality scale: 1 = forgot, 3 = hard, 4 = good, 5 = easy.
@@ -1276,6 +1303,7 @@ class _CardsPageState extends State<CardsPage> {
               onReveal: () => revealCard(card),
               onReview: (quality) => review(card, quality),
               onDelete: () => deleteCard(card),
+              onEdit: () => editCard(card),
               onShare: () => shareCard(card),
               onCopy: () => copyCard(card),
             ),
@@ -1294,6 +1322,7 @@ class _FlashcardTile extends StatelessWidget {
     required this.onReveal,
     required this.onReview,
     required this.onDelete,
+    required this.onEdit,
     required this.onShare,
     required this.onCopy,
   });
@@ -1304,6 +1333,7 @@ class _FlashcardTile extends StatelessWidget {
   final VoidCallback onReveal;
   final ValueChanged<int> onReview;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
   final VoidCallback onShare;
   final VoidCallback onCopy;
 
@@ -1447,11 +1477,18 @@ class _FlashcardTile extends StatelessWidget {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: IconButton(
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: 'ویرایش فلش‌کارت',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: saving ? null : onEdit,
+                ),
+                IconButton(
                 tooltip: 'حذف فلش‌کارت',
                 icon: const Icon(Icons.delete_outline),
                 onPressed: saving ? null : onDelete,
-              ),
+                ),
+              ]),
             ),
           ],
         ),
@@ -2092,7 +2129,8 @@ class _ExamDialogState extends State<_ExamDialog> {
 }
 
 class _CardDialog extends StatefulWidget {
-  const _CardDialog();
+  const _CardDialog({this.card});
+  final Map<String, dynamic>? card;
 
   @override
   State<_CardDialog> createState() => _CardDialogState();
@@ -2100,10 +2138,10 @@ class _CardDialog extends StatefulWidget {
 
 class _CardDialogState extends State<_CardDialog> {
   final form = GlobalKey<FormState>();
-  final q = TextEditingController();
-  final a = TextEditingController();
-  final topic = TextEditingController();
-  final subject = TextEditingController();
+  late final q = TextEditingController(text: widget.card?['q']?.toString() ?? '');
+  late final a = TextEditingController(text: widget.card?['a']?.toString() ?? '');
+  late final topic = TextEditingController(text: widget.card?['topic']?.toString() ?? '');
+  late final subject = TextEditingController(text: widget.card?['subject']?.toString() ?? '');
 
   @override
   void dispose() {
@@ -2116,7 +2154,7 @@ class _CardDialogState extends State<_CardDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('فلش‌کارت جدید'),
+    title: Text(widget.card == null ? 'فلش‌کارت جدید' : 'ویرایش فلش‌کارت'),
     content: SizedBox(
       width: 420,
       child: SingleChildScrollView(
@@ -2147,8 +2185,12 @@ class _CardDialogState extends State<_CardDialog> {
                 controller: subject,
                 maxLength: 80,
                 decoration: const InputDecoration(
-                  labelText: 'نام درس (اختیاری؛ برای برنامه‌ریزی هوشمند)',
+                  labelText: 'نام درس',
+                  hintText: 'مثلاً ریاضی یا زیست‌شناسی',
                 ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'نام درس را بنویس.'
+                    : null,
               ),
               TextFormField(
                 controller: topic,
