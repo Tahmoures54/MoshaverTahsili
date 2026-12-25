@@ -114,7 +114,9 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
     if (available.isEmpty) return;
     final randomized = List<AssessmentQuestion>.of(available)
       ..shuffle(Random.secure());
-    final count = _questionCount.clamp(1, available.length);
+    final count = _questionCount < available.length
+        ? _questionCount
+        : available.length;
     setState(() {
       _quiz = randomized.take(count).toList(growable: false);
       _answers.clear();
@@ -662,17 +664,6 @@ class _QuizResultView extends StatelessWidget {
                           ? 'نتیجه قابل محاسبه نیست'
                           : faNumber(percentage.toStringAsFixed(1)) + '٪',
                       style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    Text(
-                      'دقت پاسخ‌ها: ' +
-                          (percentage == null ? '—' : faNumber(percentage.toStringAsFixed(1)) + '٪'),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'پوشش آزمون: ' +
-                          (result.coveragePercentage == null
-                              ? '—'
-                              : faNumber(result.coveragePercentage!.toStringAsFixed(1)) + '٪'),
                     ),
                     Text(
                       'دقت پاسخ‌ها: ' +
