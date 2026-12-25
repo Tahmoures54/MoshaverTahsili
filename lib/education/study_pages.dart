@@ -403,7 +403,9 @@ class _PlannerPageState extends State<PlannerPage> {
     IconData icon,
   ) {
     if (items.isEmpty) return const [];
-    items.sort((a, b) => taskSortDate(a).compareTo(taskSortDate(b)));
+    items.sort(
+      (a, b) => taskSortDate(a).compareTo(taskSortDate(b)),
+    );
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -411,8 +413,16 @@ class _PlannerPageState extends State<PlannerPage> {
           children: [
             Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 8),
-            Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold))),
-            Text(faNumber(items.length), style: Theme.of(context).textTheme.bodySmall),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            Text(
+              faNumber(items.length),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
         ),
       ),
@@ -424,7 +434,9 @@ class _PlannerPageState extends State<PlannerPage> {
                 value: task['done'] == true,
                 onChanged: saving || _recordId(task).isEmpty
                     ? null
-                    : (_) => mutate(() => widget.store.toggleTask(_recordId(task))),
+                    : (_) => mutate(
+                        () => widget.store.toggleTask(_recordId(task)),
+                      ),
               ),
               Expanded(
                 child: ListTile(
@@ -433,7 +445,9 @@ class _PlannerPageState extends State<PlannerPage> {
                     _safeLabel(task['title']),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      decoration: task['done'] == true ? TextDecoration.lineThrough : null,
+                      decoration: task['done'] == true
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
                   ),
                   subtitle: Text(
@@ -486,17 +500,30 @@ class _PlannerPageState extends State<PlannerPage> {
       return date == null ? todayKey : isoDay(date);
     }
 
-    final overdueTasks = tasks.where((task) =>
-        task['done'] != true && taskDay(task).compareTo(todayKey) < 0).toList();
-    final todayTasks = tasks.where((task) => taskDay(task) == todayKey).toList();
-    final upcomingTasks = tasks.where((task) =>
-        task['done'] != true && taskDay(task).compareTo(todayKey) > 0).toList();
-    final completedTasks = tasks.where((task) =>
-        task['done'] == true && taskDay(task) != todayKey).toList();
+    final overdueTasks = tasks
+        .where(
+          (task) =>
+              task['done'] != true && taskDay(task).compareTo(todayKey) < 0,
+        )
+        .toList();
+    final todayTasks = tasks
+        .where((task) => taskDay(task) == todayKey)
+        .toList();
+    final upcomingTasks = tasks
+        .where(
+          (task) =>
+              task['done'] != true && taskDay(task).compareTo(todayKey) > 0,
+        )
+        .toList();
+    final completedTasks = tasks
+        .where((task) => task['done'] == true && taskDay(task) != todayKey)
+        .toList();
 
     int taskMinutes(List<Map<String, dynamic>> items) =>
         items.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
-    final todayCompleted = todayTasks.where((task) => task['done'] == true).length;
+    final todayCompleted = todayTasks
+        .where((task) => task['done'] == true)
+        .length;
     final todayPlannedMinutes = taskMinutes(todayTasks);
     final topicEvidence = estimateTopicMastery(widget.store.cards, now: now);
 
@@ -521,14 +548,25 @@ class _PlannerPageState extends State<PlannerPage> {
                   Row(
                     children: [
                       const Expanded(
-                        child: Text('نمای امروز', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        child: Text(
+                          'نمای امروز',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
-                      Text('${faNumber(todayCompleted)} از ${faNumber(todayTasks.length)} انجام‌شده'),
+                      Text(
+                    '${faNumber(todayCompleted)} از '
+                    '${faNumber(todayTasks.length)} انجام‌شده',
+                  ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
-                    value: todayTasks.isEmpty ? 0 : todayCompleted / todayTasks.length,
+                    value: todayTasks.isEmpty
+                        ? 0.0
+                        : todayCompleted / todayTasks.length,
                     minHeight: 8,
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -537,13 +575,14 @@ class _PlannerPageState extends State<PlannerPage> {
                     todayTasks.isEmpty
                         ? 'برای امروز برنامه‌ای ثبت نشده است.'
                         : '${faNumber(todayPlannedMinutes)} دقیقه برنامه برای امروز · '
-                            '${faNumber(overdueTasks.length)} کار عقب‌افتاده',
+                  '${faNumber(overdueTasks.length)} کار عقب‌افتاده',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${faNumber(minutes)} دقیقه در کل برنامه‌ها · '
-                    '${faNumber(completed)} کار تکمیل‌شده · ${faNumber(pending)} کار باقی‌مانده',
+                    '${faNumber(completed)} کار تکمیل‌شده · '
+                    '${faNumber(pending)} کار باقی‌مانده',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -692,10 +731,22 @@ class _PlannerPageState extends State<PlannerPage> {
               subtitle: 'اولین کار درسی‌ات را اضافه کن و پس از انجام، تیک بزن.',
               icon: Icons.event_note,
             ),
-          ..._taskSection('عقب‌افتاده‌ها', overdueTasks, Icons.warning_amber_outlined),
+          ..._taskSection(
+            'عقب‌افتاده‌ها',
+            overdueTasks,
+            Icons.warning_amber_outlined,
+          ),
           ..._taskSection('برنامه امروز', todayTasks, Icons.today_outlined),
-          ..._taskSection('روزهای آینده', upcomingTasks, Icons.calendar_month_outlined),
-          ..._taskSection('انجام‌شده‌ها', completedTasks, Icons.check_circle_outline),
+          ..._taskSection(
+            'روزهای آینده',
+            upcomingTasks,
+            Icons.calendar_month_outlined,
+          ),
+          ..._taskSection(
+            'انجام‌شده‌ها',
+            completedTasks,
+            Icons.check_circle_outline,
+          ),
         ],
       ),
     );
