@@ -110,8 +110,8 @@ void main() {
       // ۹. بررسی تب مشاور هوشمند
       await tester.tap(find.byKey(TestKeys.aiTab));
       await _settleSafely(tester);
-      expect(find.text('تهیه پر'), findsOneWidget);
-      await tester.tap(find.text('تهیه پر'));
+      expect(find.byTooltip('کیف پرهای سیمرغ'), findsOneWidget);
+      await tester.tap(find.byTooltip('کیف پرهای سیمرغ'));
       await _settleSafely(tester);
       expect(find.text('کیسه پرهای سیمرغ'), findsOneWidget);
       expect(find.text('بسته‌های پر سیمرغ'), findsOneWidget);
