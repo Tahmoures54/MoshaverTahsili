@@ -131,8 +131,11 @@ void main() {
 
       await startQuiz(tester, 'علوم');
 
+      final submitButtonFinder = find.byKey(
+        const Key('submit_quiz_button'),
+      );
       final submitButton = tester.widget<OutlinedButton>(
-        find.byKey(const Key('submit_quiz_button')),
+        submitButtonFinder,
       );
       expect(submitButton.onPressed, isNotNull);
       expect(
@@ -142,7 +145,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(submitButton);
+      await tester.tap(submitButtonFinder);
       await pumpQuizUi(tester);
       await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
       await tester.pumpAndSettle(
