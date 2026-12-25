@@ -472,6 +472,7 @@ class _QuizRunnerView extends StatefulWidget {
 
 class _QuizRunnerViewState extends State<_QuizRunnerView> {
   int _index = 0;
+  final Set<String> _flaggedQuestionIds = <String>{};
 
   @override
   Widget build(BuildContext context) {
@@ -517,7 +518,9 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
                       key: Key('quiz_question_jump_$i'),
                       label: Text(faNumber(i + 1)),
                       selected: _index == i,
-                      avatar: widget.answers.containsKey(widget.questions[i].id)
+                      avatar: _flaggedQuestionIds.contains(widget.questions[i].id)
+                          ? const Icon(Icons.flag, size: 16)
+                          : widget.answers.containsKey(widget.questions[i].id)
                           ? const Icon(Icons.check, size: 16)
                           : null,
                       onSelected: widget.saving ? null : (_) => setState(() => _index = i),
@@ -535,9 +538,34 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
                         q.subject + (q.topic.isEmpty ? '' : ' · ' + q.topic),
                       ),
                       const SizedBox(height: 12),
-                      Text(
-                        q.prompt,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              q.prompt,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                          IconButton(
+                            key: Key('flag_question_' + q.id),
+                            tooltip: _flaggedQuestionIds.contains(q.id)
+                                ? 'حذف علامت بازبینی'
+                                : 'علامت‌گذاری برای بازبینی',
+                            onPressed: widget.saving
+                                ? null
+                                : () => setState(() {
+                                    if (!_flaggedQuestionIds.add(q.id)) {
+                                      _flaggedQuestionIds.remove(q.id);
+                                    }
+                                  }),
+                            icon: Icon(
+                              _flaggedQuestionIds.contains(q.id)
+                                  ? Icons.flag
+                                  : Icons.outlined_flag,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       for (var i = 0; i < q.options.length; i++)
