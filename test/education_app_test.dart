@@ -497,9 +497,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(actions);
-    await pumpUi(tester);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش'));
-    await pumpUi(tester);
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.byKey(const Key('task_title_field')),
