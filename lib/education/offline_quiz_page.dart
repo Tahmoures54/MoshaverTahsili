@@ -111,10 +111,6 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
   void _start() {
     if (_saving || _quiz != null) return;
     final available = _filtered;
-    if (_subject.isEmpty) {
-      showMessage(context, 'ابتدا درس موردنظر را انتخاب کن.');
-      return;
-    }
     if (available.isEmpty) return;
     final randomized = List<AssessmentQuestion>.of(available)
       ..shuffle(Random.secure());
@@ -168,8 +164,12 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
       await widget.store.saveAssessmentAttempt({
         'id': _quizId('assessment'),
         'createdAt': DateTime.now().toUtc().toIso8601String(),
-        'grade': questions.first.grade,
-        'subject': questions.first.subject,
+        'grade': questions.map((q) => q.grade).toSet().length == 1
+            ? questions.first.grade
+            : 'چند پایه',
+        'subject': questions.map((q) => q.subject).toSet().length == 1
+            ? questions.first.subject
+            : 'چند درس',
         'questionIds': questions.map((q) => q.id).toList(),
         // Keep an immutable content snapshot so later bank edits or deletion
         // cannot rewrite the learner's historical attempt evidence.
@@ -360,16 +360,14 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                           FilledButton.icon(
                             key: const Key('start_quiz_button'),
                             onPressed:
-                                questions.isEmpty || _saving || _subject.isEmpty
-                                ? null
-                                : _start,
+                                questions.isEmpty || _saving ? null : _start,
                             icon: const Icon(Icons.play_arrow),
                             label: Text(
                               'شروع آزمون (' +
                                   faNumber(
-                                    questions.length < 10
+                                    questions.length < _questionCount
                                         ? questions.length
-                                        : 10,
+                                        : _questionCount,
                                   ) +
                                   ' سؤال)',
                             ),
@@ -642,6 +640,20 @@ class _QuizResultView extends StatelessWidget {
                           (percentage == null ? '—' : faNumber(percentage.toStringAsFixed(1)) + '٪'),
                     ),
                     const SizedBox(height: 8),
+                    Text(
+                      'پوشش آزمون: ' +
+                          (result.coveragePercentage == null
+                              ? '—'
+                              : faNumber(result.coveragePercentage!.toStringAsFixed(1)) + '٪'),
+                    ),
+                    Text(
+                      'دقت پاسخ‌ها: ' +
+                          (percentage == null
+                              ? '—'
+                              : faNumber(percentage.toStringAsFixed(1)) + '٪'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
                     Text(
                       'پوشش آزمون: ' +
                           (result.coveragePercentage == null
