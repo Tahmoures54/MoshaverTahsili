@@ -24,15 +24,20 @@ void main() {
     return opened;
   }
 
-  AssessmentQuestion question({required String id, required String subject}) {
+  AssessmentQuestion question({
+    required String id,
+    required String subject,
+    String difficulty = 'آسان',
+    String prompt = 'حاصل ۲ + ۲ چیست؟',
+  }) {
     return AssessmentQuestion.fromMap({
       'id': id,
       'grade': 'هفتم',
       'subject': subject,
       'chapter': 'مواد',
       'topic': 'ویژگی‌ها',
-      'difficulty': 'آسان',
-      'prompt': 'حاصل ۲ + ۲ چیست؟',
+      'difficulty': difficulty,
+      'prompt': prompt,
       'options': ['۳', '۴', '۵', '۶'],
       'correctIndex': 1,
       'explanation': 'چهار پاسخ درست است.',
@@ -112,7 +117,7 @@ void main() {
   );
 
   testWidgets(
-    'does not save or score an empty attempt',
+    'records an unanswered attempt with zero coverage and no accuracy',
     (tester) async {
       store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
@@ -129,13 +134,74 @@ void main() {
       final submitButton = tester.widget<OutlinedButton>(
         find.byKey(const Key('submit_quiz_button')),
       );
-      expect(submitButton.onPressed, isNull);
+      expect(submitButton.onPressed, isNotNull);
       expect(
-        find.text('برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.'),
+        find.text(
+          'می‌توانی سؤال‌ها را بی‌پاسخ بگذاری؛ پوشش آزمون در نتیجه نمایش داده می‌شود.',
+        ),
         findsOneWidget,
       );
-      expect(store.assessmentAttempts, isEmpty);
-      expect(find.byKey(const Key('confirm_submit_quiz')), findsNothing);
+
+      await tester.tap(submitButton);
+      await pumpQuizUi(tester);
+      await tester.tap(find.byKey(const Key('confirm_submit_quiz')));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 50),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 3),
+      );
+
+      expect(find.text('نتیجه قابل محاسبه نیست'), findsOneWidget);
+      expect(find.text('پوشش آزمون: ۰٪'), findsOneWidget);
+      expect(store.assessmentAttempts, hasLength(1));
+      expect(store.assessmentAttempts.single['percentage'], isNull);
+      expect(store.assessmentAttempts.single['coveragePercentage'], 0);
+    },
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
+
+  testWidgets(
+    'filters by difficulty and exposes numbered question navigation',
+    (tester) async {
+      store = await openStore(tester);
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await store.saveAssessmentQuestion(
+        question(
+          id: 'q-easy',
+          subject: 'ریاضی',
+          difficulty: 'آسان',
+          prompt: 'سؤال آسان',
+        ),
+      );
+      await store.saveAssessmentQuestion(
+        question(
+          id: 'q-hard',
+          subject: 'ریاضی',
+          difficulty: 'دشوار',
+          prompt: 'سؤال دشوار',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(home: OfflineQuizPage(store: store)),
+      );
+      await tester.tap(find.byKey(const Key('quiz_difficulty_filter')));
+      await pumpQuizUi(tester);
+      await tester.tap(find.text('دشوار').last);
+      await pumpQuizUi(tester);
+
+      expect(find.text('۱ سؤال در فیلتر فعلی'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('start_quiz_button')));
+      await pumpQuizUi(tester);
+
+      expect(find.text('سؤال دشوار'), findsOneWidget);
+      expect(find.text('سؤال آسان'), findsNothing);
+      expect(find.byKey(const Key('quiz_question_jump_0')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
     timeout: const Timeout(Duration(seconds: 90)),
   );
