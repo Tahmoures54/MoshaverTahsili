@@ -20,7 +20,12 @@ void main() {
         ),
       );
 
-      final answer = tester.widget<SelectableText>(find.byType(SelectableText));
+      expect(find.byType(SelectionArea), findsOneWidget);
+      final answer = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.textSpan != null,
+        ),
+      );
       final rendered = answer.textSpan!.toPlainText();
 
       expect(rendered, contains('نکته اصلی'));
