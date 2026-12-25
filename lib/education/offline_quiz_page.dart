@@ -127,11 +127,7 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
   Future<void> _submit() async {
     final questions = _quiz;
     if (questions == null || _result != null || _saving) return;
-    if (_answers.isEmpty) {
-      showMessage(context, 'هنوز به هیچ سؤالی پاسخ نداده‌ای.');
-      return;
-    }
-    final confirmed = await showDialog<bool>(
+     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ثبت نهایی آزمون؟'),
@@ -213,6 +209,14 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
           questions: quiz,
           answers: _answers,
           result: result,
+          onRetryMissed: result.missedQuestionIds.isEmpty
+              ? null
+              : () => setState(() {
+                  final missed = result.missedQuestionIds.toSet();
+                  _quiz = quiz.where((q) => missed.contains(q.id)).toList(growable: false);
+                  _answers.clear();
+                  _result = null;
+                }),
           onDone: _exit,
         );
       }
@@ -611,16 +615,14 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
               const SizedBox(height: 12),
               OutlinedButton(
                 key: const Key('submit_quiz_button'),
-                onPressed: widget.saving || widget.answers.isEmpty
-                    ? null
-                    : widget.onSubmit,
+                onPressed: widget.saving ? null : widget.onSubmit,
                 child: const Text('بازبینی و ثبت نهایی'),
               ),
               if (widget.answers.isEmpty)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
-                    'برای ثبت آزمون، ابتدا به حداقل یک سؤال پاسخ بده.',
+                    'می‌توانی سؤال‌ها را بی‌پاسخ بگذاری؛ پوشش آزمون در نتیجه نمایش داده می‌شود.',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -637,11 +639,13 @@ class _QuizResultView extends StatelessWidget {
     required this.questions,
     required this.answers,
     required this.result,
+    required this.onRetryMissed,
     required this.onDone,
   });
   final List<AssessmentQuestion> questions;
   final Map<String, int> answers;
   final QuizResult result;
+  final VoidCallback? onRetryMissed;
   final VoidCallback onDone;
 
   @override
@@ -716,6 +720,19 @@ class _QuizResultView extends StatelessWidget {
                 question: questions[i],
                 selectedIndex: answers[questions[i].id],
               ),
+            if (onRetryMissed != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('retry_missed_quiz_button'),
+                onPressed: onRetryMissed,
+                icon: const Icon(Icons.refresh),
+                label: Text(
+                  'آزمون مجدد از ' +
+                      faNumber(result.missedQuestionIds.length) +
+                      ' سؤال غلط',
+                ),
+              ),
+            ],
             FilledButton(
               key: const Key('finish_quiz_button'),
               onPressed: onDone,
