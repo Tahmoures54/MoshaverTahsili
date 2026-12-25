@@ -125,10 +125,12 @@ class AdvisorAnswerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SelectableText.rich(
-      TextSpan(children: _formatted()),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.start,
+    return SelectionArea(
+      child: Text.rich(
+        TextSpan(children: _formatted()),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.start,
+      ),
     );
   }
 }
