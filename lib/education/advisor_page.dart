@@ -1551,7 +1551,11 @@ class _AdvisorPageState extends State<AdvisorPage> {
                       : Icons.menu_book_rounded,
                   size: 17,
                 ),
-                label: Text(session == null ? 'تدریس' : 'جلسه'),
+                label: Text(
+                  session == null ? 'تدریس' : 'جلسه: ${session.topic}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   minimumSize: const Size(0, 36),
@@ -1583,10 +1587,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'روش تدریس سیمرغ · ' +
-                          session.topic +
-                          ' · ' +
-                          _teachingStageLabel(session.stage),
+                      'روش تدریس سیمرغ · ' + _teachingStageLabel(session.stage),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
