@@ -50,6 +50,33 @@ void main() {
     );
   });
 
+  test('reports answer accuracy separately from quiz coverage', () {
+    final first = question().toMap();
+    final second = {
+      ...question().toMap(),
+      'id': 'math-q2',
+      'topic': 'تفریق',
+    };
+
+    final partial = scoreQuiz(
+      questions: [first, second],
+      answers: {'math-q1': 1},
+    );
+
+    expect(partial.correctCount, 1);
+    expect(partial.answeredCount, 1);
+    expect(partial.questionCount, 2);
+    expect(partial.percentage, 100);
+    expect(partial.coveragePercentage, 50);
+
+    final empty = scoreQuiz(
+      questions: [first, second],
+      answers: const {},
+    );
+    expect(empty.percentage, isNull);
+    expect(empty.coveragePercentage, 0);
+  });
+
   test('stores questions and attempts encrypted and reopens them', () async {
     final store = await EducationStore.open();
     await store.saveAssessmentQuestion(question());
