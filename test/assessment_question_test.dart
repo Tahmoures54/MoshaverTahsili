@@ -52,11 +52,7 @@ void main() {
 
   test('reports answer accuracy separately from quiz coverage', () {
     final first = question().toMap();
-    final second = {
-      ...question().toMap(),
-      'id': 'math-q2',
-      'topic': 'تفریق',
-    };
+    final second = {...question().toMap(), 'id': 'math-q2', 'topic': 'تفریق'};
 
     final partial = scoreQuiz(
       questions: [first, second],
@@ -69,10 +65,7 @@ void main() {
     expect(partial.percentage, 100);
     expect(partial.coveragePercentage, 50);
 
-    final empty = scoreQuiz(
-      questions: [first, second],
-      answers: const {},
-    );
+    final empty = scoreQuiz(questions: [first, second], answers: const {});
     expect(empty.percentage, isNull);
     expect(empty.coveragePercentage, 0);
   });

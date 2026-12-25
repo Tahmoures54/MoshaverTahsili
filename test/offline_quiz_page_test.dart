@@ -186,9 +186,7 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        MaterialApp(home: OfflineQuizPage(store: store)),
-      );
+      await tester.pumpWidget(MaterialApp(home: OfflineQuizPage(store: store)));
       await tester.tap(find.byKey(const Key('quiz_difficulty_filter')));
       await pumpQuizUi(tester);
       await tester.tap(find.text('دشوار').last);

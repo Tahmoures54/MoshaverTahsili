@@ -59,9 +59,11 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
 
   List<String> get _topics =>
       widget.store.assessmentQuestions
-          .where((q) =>
-              (_grade.isEmpty || q.grade == _grade) &&
-              (_subject.isEmpty || q.subject == _subject))
+          .where(
+            (q) =>
+                (_grade.isEmpty || q.grade == _grade) &&
+                (_subject.isEmpty || q.subject == _subject),
+          )
           .map((q) => q.topic)
           .where((v) => v.isNotEmpty)
           .toSet()
@@ -213,7 +215,9 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
               ? null
               : () => setState(() {
                   final missed = result.missedQuestionIds.toSet();
-                  _quiz = quiz.where((q) => missed.contains(q.id)).toList(growable: false);
+                  _quiz = quiz
+                      .where((q) => missed.contains(q.id))
+                      .toList(growable: false);
                   _answers.clear();
                   _result = null;
                 }),
@@ -386,15 +390,15 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                                   child: Text(faNumber(count) + ' سؤال'),
                                 ),
                             ],
-                            onChanged: (value) => setState(
-                              () => _questionCount = value ?? 10,
-                            ),
+                            onChanged: (value) =>
+                                setState(() => _questionCount = value ?? 10),
                           ),
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             key: const Key('start_quiz_button'),
-                            onPressed:
-                                questions.isEmpty || _saving ? null : _start,
+                            onPressed: questions.isEmpty || _saving
+                                ? null
+                                : _start,
                             icon: const Icon(Icons.play_arrow),
                             label: Text(
                               'شروع آزمون (' +
@@ -707,8 +711,9 @@ class _QuizResultView extends StatelessWidget {
                           (result.coveragePercentage == null
                               ? '—'
                               : faNumber(
-                                  result.coveragePercentage!.toStringAsFixed(1),
-                                ) +
+                                      result.coveragePercentage!
+                                          .toStringAsFixed(1),
+                                    ) +
                                     '٪'),
                     ),
                     Text(
