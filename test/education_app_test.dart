@@ -472,7 +472,9 @@ void main() {
     },
   );
 
-  testWidgets('planner edits a saved task and preserves completion metadata', (
+  testWidgets(
+    'planner edits a saved task and preserves completion metadata',
+    (
     tester,
   ) async {
     final store = await EducationStore.open();
@@ -497,8 +499,14 @@ void main() {
     await tester.tap(find.text('ویرایش'));
     await pumpUi(tester);
 
-    await tester.enterText(find.byKey(const Key('task_title_field')), 'حل تمرین جدید');
-    await tester.enterText(find.byKey(const Key('task_duration_field')), '۴۵');
+    await tester.enterText(
+      find.byKey(const Key('task_title_field')),
+      'حل تمرین جدید',
+    );
+    await tester.enterText(
+      find.byKey(const Key('task_duration_field')),
+      '۴۵',
+    );
     await tester.tap(find.text('ذخیره تغییرات'));
     await pumpUi(tester);
 
