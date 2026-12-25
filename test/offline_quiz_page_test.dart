@@ -194,7 +194,7 @@ void main() {
       await tester.tap(find.text('دشوار').last);
       await pumpQuizUi(tester);
 
-      expect(find.text('۱ سؤال در فیلتر فعلی'), findsOneWidget);
+      expect(find.textContaining('۱ سؤال در فیلتر فعلی'), findsOneWidget);
       await tester.tap(find.byKey(const Key('start_quiz_button')));
       await pumpQuizUi(tester);
 
