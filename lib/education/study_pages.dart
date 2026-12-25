@@ -411,7 +411,11 @@ class _PlannerPageState extends State<PlannerPage> {
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
+            Icon(
+              icon,
+              size: 19,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -2180,8 +2184,12 @@ class _TaskDialogState extends State<_TaskDialog> {
   void initState() {
     super.initState();
     final task = widget.initialTask;
-    title = TextEditingController(text: task?['title']?.toString() ?? '');
-    subject = TextEditingController(text: task?['subject']?.toString() ?? '');
+    title = TextEditingController(
+      text: task?['title']?.toString() ?? '',
+    );
+    subject = TextEditingController(
+      text: task?['subject']?.toString() ?? '',
+    );
     duration = TextEditingController(
       text: faNumber(task?['minutes'] ?? 30),
     );
@@ -2190,14 +2198,22 @@ class _TaskDialogState extends State<_TaskDialog> {
 
   Future<void> pickDate() async {
     final now = DateTime.now();
+    final firstDate = dueDate.isBefore(DateTime(now.year - 5))
+        ? DateTime(dueDate.year, 1, 1)
+        : DateTime(now.year - 5);
+    final lastDate = dueDate.isAfter(DateTime(now.year + 5))
+        ? DateTime(dueDate.year, 12, 31)
+        : DateTime(now.year + 5);
     final picked = await showDatePicker(
       context: context,
       initialDate: dueDate,
-      firstDate: DateTime(now.year - 5),
-      lastDate: DateTime(now.year + 5),
+      firstDate: firstDate,
+      lastDate: lastDate,
       helpText: 'موعد انجام برنامه',
     );
-    if (picked != null && mounted) setState(() => dueDate = picked);
+    if (picked != null && mounted) {
+      setState(() => dueDate = picked);
+    }
   }
 
   @override
