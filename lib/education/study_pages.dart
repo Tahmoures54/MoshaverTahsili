@@ -530,8 +530,10 @@ class _PlannerPageState extends State<PlannerPage> {
         .where((task) => task['done'] == true && taskDay(task) != todayKey)
         .toList();
 
-    int taskMinutes(List<Map<String, dynamic>> items) =>
-        items.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
+    int taskMinutes(List<Map<String, dynamic>> items) => items.fold<int>(
+      0,
+      (sum, task) => sum + _safeTaskMinutes(task),
+    );
     final todayCompleted = todayTasks
         .where((task) => task['done'] == true)
         .length;
