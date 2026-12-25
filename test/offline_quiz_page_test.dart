@@ -117,7 +117,7 @@ void main() {
   );
 
   testWidgets(
-    'keeps unanswered attempts distinct from wrong answers',
+    'keeps unanswered attempts separate from wrong answers',
     (tester) async {
       store = await openStore(tester);
       tester.view.physicalSize = const Size(1080, 1920);
