@@ -114,7 +114,7 @@ class AdvisorAnswerText extends StatelessWidget {
         TextSpan(
           children: [
             ..._inline(line),
-            const TextSpan(text: '\n'),
+            TextSpan(text: lineBreak),
           ],
         ),
       );
