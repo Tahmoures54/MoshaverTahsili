@@ -99,7 +99,14 @@ void main() {
         store.messages.singleWhere((item) => item['role'] == 'user')['status'],
         'completed',
       );
-      expect(find.text('پاسخ بازیابی‌شده از دفتر امن'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.textSpan?.toPlainText() == 'پاسخ بازیابی‌شده از دفتر امن',
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

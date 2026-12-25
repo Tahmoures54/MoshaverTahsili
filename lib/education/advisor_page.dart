@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ai_advisor_service.dart';
+import 'advisor_answer_text.dart';
 import 'ai_safety_policy.dart';
 import 'credit_shop_page.dart';
 import 'education_store.dart';
@@ -1445,116 +1446,198 @@ class _AdvisorPageState extends State<AdvisorPage> {
   Widget _buildHeader(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final session = _teachingSession;
+    final chatState = resolveSimorghChatState(busy: _busy, messages: _messages);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height < 600 ? 140 : 230,
+    final stateIcon = switch (chatState) {
+      SimorghChatState.thinking => Icons.psychology_alt_outlined,
+      SimorghChatState.empathetic => Icons.favorite_border_rounded,
+      SimorghChatState.happy => Icons.celebration_outlined,
+      SimorghChatState.guiding => Icons.lightbulb_outline_rounded,
+      SimorghChatState.listening => Icons.auto_awesome,
+    };
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 5, 12, 7),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: .7),
+          ),
+        ),
       ),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const ValueKey('simorgh-start-teaching'),
-                  onPressed: _canOperate ? _startTeaching : null,
-                  icon: const Icon(Icons.school_outlined),
-                  label: Text(
-                    session == null
-                        ? 'شروع تدریس با سیمرغ'
-                        : 'جلسه: ${session.topic}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Container(
+                  key: ValueKey(chatState),
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    shape: BoxShape.circle,
                   ),
+                  child: Icon(stateIcon, color: colors.primary, size: 22),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'سیمرغ',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _busy ? 'در حال فکر کردن…' : chatState.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ListenableBuilder(
+                listenable: widget.store,
+                builder: (context, _) => Tooltip(
+                  message:
+                      faNumber(widget.store.feathers) +
+                      ' پر سیمرغ · ' +
+                      faNumber(widget.store.freeAiUsesRemaining) +
+                      ' پرسش رایگان',
+                  child: IconButton(
+                    tooltip: 'کیف پرهای سیمرغ',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _canOperate ? _openShop : null,
+                    icon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.savings_outlined,
+                          color: colors.primary,
+                          size: 19,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          faNumber(widget.store.feathers),
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('simorgh-start-teaching'),
+                onPressed: _canOperate ? _startTeaching : null,
+                icon: Icon(
+                  session == null
+                      ? Icons.school_outlined
+                      : Icons.menu_book_rounded,
+                  size: 17,
+                ),
+                label: Text(
+                  session == null ? 'تدریس' : 'جلسه: ${session.topic}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: const TextStyle(fontSize: 12),
                 ),
               ),
               if (session != null)
                 IconButton(
                   tooltip: 'پایان جلسه آموزشی',
+                  visualDensity: VisualDensity.compact,
                   onPressed: _canOperate ? _endTeaching : null,
                   icon: const Icon(Icons.close),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          if (session != null) ...[
-            const SizedBox(height: 6),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'روش تدریس سیمرغ · '
-                      '${_teachingStageLabel(session.stage)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'پاسخ سؤال قبلی را در گفت‌وگو بنویس. '
-                      'اگر هنوز سؤالی دریافت نکرده‌ای، '
-                      'از آماده‌سازی گام آموزشی استفاده کن.',
-                    ),
-                    if (!session.isComplete)
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton.icon(
-                          onPressed: _canOperate
-                              ? () => _fillPrompt(
-                                  _preparePrompt(session),
-                                  preparation: true,
-                                )
-                              : null,
-                          icon: const Icon(Icons.play_arrow),
-                          label: const Text('آماده‌سازی گام آموزشی'),
-                        ),
+          if (session != null)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer.withValues(alpha: .55),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.school_outlined, size: 15, color: colors.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'روش تدریس سیمرغ · ' + _teachingStageLabel(session.stage),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onPrimaryContainer,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                  if (!session.isComplete)
+                    TextButton(
+                      onPressed: _canOperate
+                          ? () => _fillPrompt(
+                              _preparePrompt(session),
+                              preparation: true,
+                            )
+                          : null,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        minimumSize: const Size(0, 30),
+                      ),
+                      child: const Text('آماده‌سازی گام آموزشی'),
+                    ),
+                ],
               ),
             ),
-          ],
-          Card(
-            margin: EdgeInsets.zero,
-            color: colors.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: SimorghChatAvatar(
-                state: resolveSimorghChatState(
-                  busy: _busy,
-                  messages: _messages,
-                ),
-              ),
-            ),
-          ),
-          CreditSummary(
-            store: widget.store,
-            onShop: _canOperate ? _openShop : null,
-          ),
           if (widget.store.walletError != null)
-            NoticeCard(text: widget.store.walletError!, warning: true),
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: NoticeCard(text: widget.store.walletError!, warning: true),
+            ),
           if (!_service.isConfigured)
-            const NoticeCard(
-              text:
-                  'گفت‌وگوی آنلاین در حال حاضر پیکربندی نشده است. '
-                  'برنامه مطالعه، نمرات، مرور و راهنمای مطالعه '
-                  'همچنان به‌صورت آفلاین قابل استفاده‌اند.',
-              warning: true,
+            const Padding(
+              padding: EdgeInsets.only(top: 5),
+              child: NoticeCard(
+                text:
+                    'گفت‌وگوی آنلاین پیکربندی نشده است؛ امکانات آفلاین همچنان فعال‌اند.',
+                warning: true,
+              ),
             ),
-          if (_recovering)
-            const NoticeCard(
-              text: 'در حال بررسی و بازیابی درخواست‌های قبلی…',
-              icon: Icons.restore,
-            ),
-          if (!_busy && _storeHasActiveRequest)
-            const NoticeCard(
-              text:
-                  'یک درخواست مشاور در بخش دیگری از برنامه '
-                  'در حال اجراست. پس از پایان آن دوباره تلاش کن.',
-              icon: Icons.hourglass_top,
+          if (_recovering || (!_busy && _storeHasActiveRequest))
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                _recovering
+                    ? 'در حال بازیابی گفت‌وگوی قبلی…'
+                    : 'یک درخواست مشاور در بخش دیگری از برنامه در حال اجراست.',
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+              ),
             ),
         ],
       ),
@@ -1707,20 +1790,15 @@ class _AdvisorPageState extends State<AdvisorPage> {
     double availableWidth,
   ) {
     final colors = Theme.of(context).colorScheme;
-
     final user = message['role'] == 'user';
     final status = message['status']?.toString();
     final id = message['id'];
-
     final incomplete = status == 'failed' || status == 'pending';
     final content = message['content']?.toString() ?? '';
-
-    final background = user ? colors.primary : colors.surfaceContainerLow;
-
+    final background = user ? colors.primary : colors.surface;
     final foreground = user ? colors.onPrimary : colors.onSurface;
-
     final secondary = user
-        ? colors.onPrimary.withValues(alpha: .8)
+        ? colors.onPrimary.withValues(alpha: .78)
         : colors.onSurfaceVariant;
 
     return Align(
@@ -1728,55 +1806,114 @@ class _AdvisorPageState extends State<AdvisorPage> {
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: Container(
-        constraints: BoxConstraints(maxWidth: availableWidth * .88),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
+        constraints: BoxConstraints(
+          maxWidth: availableWidth * (user ? .84 : .98),
+        ),
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: EdgeInsets.symmetric(
+          horizontal: user ? 14 : 12,
+          vertical: user ? 11 : 12,
+        ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(18),
-          border: user ? null : Border.all(color: colors.outlineVariant),
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: const Radius.circular(18),
+            topEnd: const Radius.circular(18),
+            bottomStart: Radius.circular(user ? 18 : 5),
+            bottomEnd: Radius.circular(user ? 5 : 18),
+          ),
+          border: user
+              ? null
+              : Border.all(color: colors.outlineVariant.withValues(alpha: .75)),
+          boxShadow: user
+              ? null
+              : [
+                  BoxShadow(
+                    color: colors.shadow.withValues(alpha: .035),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              user ? 'پرسش تو' : 'سیمرغ',
-              style: TextStyle(
-                fontSize: 11,
-                color: secondary,
-                fontWeight: FontWeight.bold,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!user)
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.auto_awesome,
+                      size: 14,
+                      color: colors.primary,
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 16,
+                    color: secondary,
+                  ),
+                const SizedBox(width: 7),
+                Text(
+                  user ? 'پرسش تو' : 'سیمرغ',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: secondary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            if (user)
+              SelectableText(
+                content,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(color: foreground, height: 1.85, fontSize: 15),
+              )
+            else
+              AdvisorAnswerText(
+                text: content,
+                style: TextStyle(color: foreground, height: 1.95, fontSize: 15),
+                accent: colors.primary,
+                muted: colors.onSurfaceVariant,
               ),
-            ),
-            const SizedBox(height: 6),
-            SelectableText(
-              content,
-              style: TextStyle(color: foreground, height: 1.8),
-            ),
             if (!user && !incomplete && content.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
+              Divider(
+                color: colors.outlineVariant.withValues(alpha: .7),
+                height: 1,
+              ),
+              const SizedBox(height: 3),
               Wrap(
-                spacing: 4,
+                spacing: 2,
                 runSpacing: 0,
                 children: [
                   TextButton.icon(
-                    key: ValueKey('advisor-share-$id'),
+                    key: ValueKey('advisor-share-' + id.toString()),
                     onPressed: () => unawaited(_shareAnswer(content)),
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('اشتراک‌گذاری پاسخ'),
+                    icon: const Icon(Icons.share_outlined, size: 17),
+                    label: const Text('اشتراک'),
                   ),
                   TextButton.icon(
-                    key: ValueKey('advisor-copy-$id'),
+                    key: ValueKey('advisor-copy-' + id.toString()),
                     onPressed: () => unawaited(_copyAnswer(content)),
-                    icon: const Icon(Icons.copy_outlined, size: 18),
-                    label: const Text('کپی پاسخ'),
+                    icon: const Icon(Icons.copy_outlined, size: 17),
+                    label: const Text('کپی'),
                   ),
                 ],
               ),
               Text(
-                'فقط متن همین پاسخ و لینک نصب افزوده می‌شود؛ '
-                'پرسش‌ها و سوابق گفت‌وگو ارسال نمی‌شوند. '
-                'پیش از فرستادن، اطلاعات شخصی احتمالی را بررسی کن.',
-                style: TextStyle(color: secondary, fontSize: 11, height: 1.5),
+                'هنگام اشتراک‌گذاری، پیش از فرستادن اطلاعات شخصی را بررسی کن.',
+                style: TextStyle(color: secondary, fontSize: 10, height: 1.5),
               ),
             ],
             if (user && incomplete) ...[
@@ -1789,7 +1926,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
               ),
               if (id is String && id.isNotEmpty)
                 TextButton.icon(
-                  key: ValueKey('advisor-retry-$id'),
+                  key: ValueKey('advisor-retry-' + id),
                   style: TextButton.styleFrom(
                     foregroundColor: foreground,
                     disabledForegroundColor: foreground.withValues(alpha: .4),
