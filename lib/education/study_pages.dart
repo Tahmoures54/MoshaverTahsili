@@ -481,8 +481,8 @@ class _PlannerPageState extends State<PlannerPage> {
   }
 
   DateTime taskSortDate(Map<String, dynamic> task) =>
+      (task['done'] == true ? _parseDate(task['completedAt']) : null) ??
       _parseDate(task['dueDate']) ??
-      _parseDate(task['completedAt']) ??
       DateTime.now();
 
   @override
@@ -502,16 +502,13 @@ class _PlannerPageState extends State<PlannerPage> {
     final now = DateTime.now();
     final todayKey = isoDay(now);
     String taskDay(Map<String, dynamic> task) {
-      final dueDate = _parseDate(task['dueDate']);
-      if (dueDate != null) return isoDay(dueDate);
-
       if (task['done'] == true) {
         final completedAt = _parseDate(task['completedAt']);
         if (completedAt != null) return isoDay(completedAt);
-        return '0000-00-00';
       }
 
-      return todayKey;
+      final dueDate = _parseDate(task['dueDate']);
+      return dueDate == null ? todayKey : isoDay(dueDate);
     }
 
     final overdueTasks = tasks
