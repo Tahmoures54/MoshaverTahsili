@@ -143,7 +143,7 @@ class PlannerPage extends StatefulWidget {
 }
 
 class _PlannerPageState extends State<PlannerPage> {
-  static const dailyChoices = [60, 90, 120, 150];
+  static const dailyChoices = [30, 60, 90, 120, 150, 180, 240];
 
   bool saving = false;
 
@@ -203,6 +203,11 @@ class _PlannerPageState extends State<PlannerPage> {
       return;
     }
 
+    final dueDate = _parseDate(result['dueDate']);
+    if (dueDate == null) {
+      showMessage(context, 'تاریخ برنامه معتبر نیست.');
+      return;
+    }
     final now = DateTime.now();
 
     await mutate(
@@ -212,8 +217,47 @@ class _PlannerPageState extends State<PlannerPage> {
         'subject': subject.isEmpty ? 'عمومی' : subject,
         'minutes': minutes,
         'done': false,
-        'dueDate': isoDay(now),
+        'dueDate': isoDay(dueDate),
         'createdAt': now.toIso8601String(),
+      }),
+    );
+  }
+
+  Future<void> editTask(Map<String, dynamic> task) async {
+    if (saving) return;
+    final id = _recordId(task);
+    if (id.isEmpty) {
+      showMessage(context, 'شناسه برنامه معتبر نیست.');
+      return;
+    }
+
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (_) => _TaskDialog(initialTask: task),
+    );
+    if (result == null || !mounted) return;
+
+    final title = result['title']?.trim() ?? '';
+    final subject = result['subject']?.trim() ?? '';
+    final minutes = int.tryParse(
+      digitsToEnglish(result['minutes'] ?? '').trim(),
+    );
+    final dueDate = _parseDate(result['dueDate']);
+    if (title.isEmpty ||
+        minutes == null ||
+        minutes < 1 ||
+        minutes > _maxTaskMinutes ||
+        dueDate == null) {
+      showMessage(context, 'اطلاعات برنامه معتبر نیست. دوباره بررسی کن.');
+      return;
+    }
+
+    await mutate(
+      () => widget.store.updateTask(id, {
+        'title': title,
+        'subject': subject.isEmpty ? 'عمومی' : subject,
+        'minutes': minutes,
+        'dueDate': isoDay(dueDate),
       }),
     );
   }
@@ -353,6 +397,74 @@ class _PlannerPageState extends State<PlannerPage> {
     );
   }
 
+  List<Widget> _taskSection(
+    String title,
+    List<Map<String, dynamic>> items,
+    IconData icon,
+  ) {
+    if (items.isEmpty) return const [];
+    items.sort((a, b) => taskSortDate(a).compareTo(taskSortDate(b)));
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold))),
+            Text(faNumber(items.length), style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+      for (final task in items)
+        Card(
+          child: Row(
+            children: [
+              Checkbox(
+                value: task['done'] == true,
+                onChanged: saving || _recordId(task).isEmpty
+                    ? null
+                    : (_) => mutate(() => widget.store.toggleTask(_recordId(task))),
+              ),
+              Expanded(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    _safeLabel(task['title']),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      decoration: task['done'] == true ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${_safeLabel(task['subject'], fallback: 'عمومی')} · '
+                    '${faNumber(_safeTaskMinutes(task))} دقیقه · '
+                    '${_formatDate(task['dueDate'])}',
+                  ),
+                ),
+              ),
+              PopupMenuButton<String>(
+                key: ValueKey('task_actions_${_recordId(task)}'),
+                enabled: !saving,
+                tooltip: 'عملیات برنامه',
+                onSelected: (action) {
+                  if (action == 'edit') editTask(task);
+                  if (action == 'delete') deleteTask(task);
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                  PopupMenuItem(value: 'delete', child: Text('حذف')),
+                ],
+              ),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  DateTime taskSortDate(Map<String, dynamic> task) =>
+      _parseDate(task['dueDate']) ?? DateTime.now();
+
   @override
   Widget build(BuildContext context) {
     final tasks = widget.store.tasks;
@@ -367,10 +479,26 @@ class _PlannerPageState extends State<PlannerPage> {
 
     final pending = tasks.length - completed;
     final tasksError = widget.store.dataError('edu.tasks');
-    final topicEvidence = estimateTopicMastery(
-      widget.store.cards,
-      now: DateTime.now(),
-    );
+    final now = DateTime.now();
+    final todayKey = isoDay(now);
+    String taskDay(Map<String, dynamic> task) {
+      final date = _parseDate(task['dueDate']);
+      return date == null ? todayKey : isoDay(date);
+    }
+
+    final overdueTasks = tasks.where((task) =>
+        task['done'] != true && taskDay(task).compareTo(todayKey) < 0).toList();
+    final todayTasks = tasks.where((task) => taskDay(task) == todayKey).toList();
+    final upcomingTasks = tasks.where((task) =>
+        task['done'] != true && taskDay(task).compareTo(todayKey) > 0).toList();
+    final completedTasks = tasks.where((task) =>
+        task['done'] == true && taskDay(task) != todayKey).toList();
+
+    int taskMinutes(List<Map<String, dynamic>> items) =>
+        items.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
+    final todayCompleted = todayTasks.where((task) => task['done'] == true).length;
+    final todayPlannedMinutes = taskMinutes(todayTasks);
+    final topicEvidence = estimateTopicMastery(widget.store.cards, now: now);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -384,13 +512,43 @@ class _PlannerPageState extends State<PlannerPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
         children: [
-          NoticeCard(
-            text:
-                '${faNumber(minutes)} دقیقه زمان برای برنامه‌ها ثبت کرده‌ای؛ '
-                '${faNumber(completed)} کار انجام‌شده و '
-                '${faNumber(pending)} کار باقی‌مانده. '
-                'برنامه را متناسب با توان و زمان واقعی خودت نگه دار.',
-            icon: Icons.timer_outlined,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('نمای امروز', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      ),
+                      Text('${faNumber(todayCompleted)} از ${faNumber(todayTasks.length)} انجام‌شده'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: todayTasks.isEmpty ? 0 : todayCompleted / todayTasks.length,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    todayTasks.isEmpty
+                        ? 'برای امروز برنامه‌ای ثبت نشده است.'
+                        : '${faNumber(todayPlannedMinutes)} دقیقه برنامه برای امروز · '
+                            '${faNumber(overdueTasks.length)} کار عقب‌افتاده',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${faNumber(minutes)} دقیقه در کل برنامه‌ها · '
+                    '${faNumber(completed)} کار تکمیل‌شده · ${faNumber(pending)} کار باقی‌مانده',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
           ),
           if (tasksError != null) NoticeCard(text: tasksError, warning: true),
           if (topicEvidence.isNotEmpty)
@@ -534,37 +692,10 @@ class _PlannerPageState extends State<PlannerPage> {
               subtitle: 'اولین کار درسی‌ات را اضافه کن و پس از انجام، تیک بزن.',
               icon: Icons.event_note,
             ),
-          for (final task in tasks)
-            Card(
-              child: CheckboxListTile(
-                value: task['done'] == true,
-                onChanged: saving || _recordId(task).isEmpty
-                    ? null
-                    : (_) => mutate(
-                        () => widget.store.toggleTask(_recordId(task)),
-                      ),
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(
-                  _safeLabel(task['title']),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    decoration: task['done'] == true
-                        ? TextDecoration.lineThrough
-                        : null,
-                  ),
-                ),
-                subtitle: Text(
-                  '${_safeLabel(task['subject'], fallback: 'عمومی')} · '
-                  '${faNumber(_safeTaskMinutes(task))} دقیقه'
-                  '${task['dueDate'] == null ? '' : ' · ${_formatDate(task['dueDate'])}'}',
-                ),
-                secondary: IconButton(
-                  tooltip: 'حذف برنامه',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: saving ? null : () => deleteTask(task),
-                ),
-              ),
-            ),
+          ..._taskSection('عقب‌افتاده‌ها', overdueTasks, Icons.warning_amber_outlined),
+          ..._taskSection('برنامه امروز', todayTasks, Icons.today_outlined),
+          ..._taskSection('روزهای آینده', upcomingTasks, Icons.calendar_month_outlined),
+          ..._taskSection('انجام‌شده‌ها', completedTasks, Icons.check_circle_outline),
         ],
       ),
     );
@@ -1969,7 +2100,9 @@ class _StudyTipsPageState extends State<StudyTipsPage> {
 }
 
 class _TaskDialog extends StatefulWidget {
-  const _TaskDialog();
+  const _TaskDialog({this.initialTask});
+
+  final Map<String, dynamic>? initialTask;
 
   @override
   State<_TaskDialog> createState() => _TaskDialogState();
@@ -1977,9 +2110,34 @@ class _TaskDialog extends StatefulWidget {
 
 class _TaskDialogState extends State<_TaskDialog> {
   final form = GlobalKey<FormState>();
-  final title = TextEditingController();
-  final subject = TextEditingController();
-  final duration = TextEditingController(text: '۳۰');
+  late final TextEditingController title;
+  late final TextEditingController subject;
+  late final TextEditingController duration;
+  late DateTime dueDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.initialTask;
+    title = TextEditingController(text: task?['title']?.toString() ?? '');
+    subject = TextEditingController(text: task?['subject']?.toString() ?? '');
+    duration = TextEditingController(
+      text: faNumber(task?['minutes'] ?? 30),
+    );
+    dueDate = _parseDate(task?['dueDate']) ?? DateTime.now();
+  }
+
+  Future<void> pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: dueDate,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 5),
+      helpText: 'موعد انجام برنامه',
+    );
+    if (picked != null && mounted) setState(() => dueDate = picked);
+  }
 
   @override
   void dispose() {
@@ -2038,6 +2196,15 @@ class _TaskDialogState extends State<_TaskDialog> {
                       : null;
                 },
               ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event_outlined),
+                title: const Text('موعد انجام'),
+                subtitle: Text(_formatDate(isoDay(dueDate))),
+                trailing: const Icon(Icons.edit_calendar_outlined),
+                onTap: pickDate,
+              ),
             ],
           ),
         ),
@@ -2056,10 +2223,11 @@ class _TaskDialogState extends State<_TaskDialog> {
               'title': title.text.trim(),
               'subject': subject.text.trim(),
               'minutes': digitsToEnglish(duration.text.trim()),
+              'dueDate': isoDay(dueDate),
             });
           }
         },
-        child: const Text('افزودن'),
+        child: Text(widget.initialTask == null ? 'افزودن' : 'ذخیره تغییرات'),
       ),
     ],
   );
