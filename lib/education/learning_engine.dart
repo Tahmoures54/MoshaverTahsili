@@ -649,8 +649,14 @@ class QuizResult {
   final Map<String, double> topicAccuracy;
   final List<String> missedQuestionIds;
 
+  /// Accuracy among questions the learner actually answered.
   double? get percentage =>
       answeredCount == 0 ? null : correctCount / answeredCount * 100;
+
+  /// Coverage of the full assessment; unanswered questions are visible here
+  /// without being silently counted as incorrect in the accuracy metric.
+  double? get coveragePercentage =>
+      questionCount == 0 ? null : answeredCount / questionCount * 100;
 }
 
 /// Scores a locally authored multiple-choice assessment.
