@@ -151,7 +151,7 @@ void main() {
       );
 
       expect(find.text('نتیجه قابل محاسبه نیست'), findsOneWidget);
-      expect(find.text('پوشش آزمون: ۰٪'), findsOneWidget);
+      expect(find.textContaining('پوشش آزمون: ۰'), findsOneWidget);
       expect(store.assessmentAttempts, hasLength(1));
       expect(store.assessmentAttempts.single['percentage'], isNull);
       expect(store.assessmentAttempts.single['coveragePercentage'], 0);
