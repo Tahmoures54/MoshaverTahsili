@@ -50,6 +50,68 @@ void main() {
     EducationStore.secureCipherOverride = MemorySecureLocalCipher();
   });
 
+  test('flashcard subject filtering keeps legacy cards grouped separately', () {
+    final cards = <Map<String, dynamic>>[
+      {'id': 'math', 'subject': 'ریاضی'},
+      {'id': 'biology', 'subject': 'زیست‌شناسی'},
+      {'id': 'legacy'},
+      {'id': 'arabic-letters', 'subject': 'زيست‌شناسي'},
+    ];
+    expect(
+      filterFlashcardsBySubject(cards, 'ریاضی').map((card) => card['id']),
+      ['math'],
+    );
+    expect(
+      filterFlashcardsBySubject(
+        cards,
+        unassignedFlashcardSubject,
+      ).map((card) => card['id']),
+      ['legacy'],
+    );
+    expect(
+      filterFlashcardsBySubject(cards, allFlashcardSubjects),
+      hasLength(4),
+    );
+    expect(cards.first['subject'], 'ریاضی');
+    expect(cards[2].containsKey('subject'), isFalse);
+  });
+
+  testWidgets('flashcard screen filters cards by subject', (tester) async {
+    final store = await EducationStore.open();
+    await store.addCard({
+      'id': 'math-filter-card',
+      'q': 'حاصل ۲ در ۳؟',
+      'a': '۶',
+      'subject': 'ریاضی',
+      'topic': 'ضرب',
+      'interval': 0,
+      'ease': 2.5,
+      'reps': 0,
+      'lapses': 0,
+    });
+    await store.addCard({
+      'id': 'bio-filter-card',
+      'q': 'وظیفه میتوکندری؟',
+      'a': 'تولید انرژی',
+      'subject': 'زیست‌شناسی',
+      'topic': 'سلول',
+      'interval': 0,
+      'ease': 2.5,
+      'reps': 0,
+      'lapses': 0,
+    });
+    await tester.pumpWidget(frame(CardsPage(store: store, changed: () {})));
+    await pumpUi(tester);
+    expect(find.text('حاصل ۲ در ۳؟'), findsOneWidget);
+    expect(find.text('وظیفه میتوکندری؟'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('flashcard-subject-ریاضی')));
+    await pumpUi(tester);
+    expect(find.text('حاصل ۲ در ۳؟'), findsOneWidget);
+    expect(find.text('وظیفه میتوکندری؟'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'Persian welcome requires privacy acknowledgement before profile',
     (tester) async {

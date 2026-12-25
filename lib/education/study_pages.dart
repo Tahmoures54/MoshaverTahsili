@@ -959,6 +959,27 @@ String buildFlashcardShareText({
   return '$prefix$questionBlock$safeAnswer$suffix';
 }
 
+const String allFlashcardSubjects = 'همه درس‌ها';
+const String unassignedFlashcardSubject = 'بدون درس';
+String flashcardSubjectOf(Map<String, dynamic> card) {
+  final value = card['subject']?.toString().trim() ?? '';
+  return value.isEmpty || value == 'null'
+      ? unassignedFlashcardSubject
+      : value.replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+}
+
+List<Map<String, dynamic>> filterFlashcardsBySubject(
+  List<Map<String, dynamic>> cards,
+  String selectedSubject,
+) {
+  if (selectedSubject == allFlashcardSubjects) {
+    return List<Map<String, dynamic>>.unmodifiable(cards);
+  }
+  return List<Map<String, dynamic>>.unmodifiable(
+    cards.where((card) => flashcardSubjectOf(card) == selectedSubject),
+  );
+}
+
 class CardsPage extends StatefulWidget {
   const CardsPage({super.key, required this.store, required this.changed});
 
@@ -971,6 +992,8 @@ class CardsPage extends StatefulWidget {
 
 class _CardsPageState extends State<CardsPage> {
   String? revealed;
+  String selectedSubject = allFlashcardSubjects;
+  bool dueOnly = false;
   bool saving = false;
 
   Future<bool> mutate(Future<void> Function() action) async {
@@ -1067,8 +1090,8 @@ class _CardsPageState extends State<CardsPage> {
     final topic = result['topic']?.trim() ?? '';
     final subject = result['subject']?.trim() ?? '';
 
-    if (question.isEmpty || answer.isEmpty) {
-      showMessage(context, 'پرسش و پاسخ فلش‌کارت نباید خالی باشند.');
+    if (question.isEmpty || answer.isEmpty || subject.isEmpty) {
+      showMessage(context, 'پرسش، پاسخ و نام درس را کامل کن.');
       return;
     }
 
@@ -1078,7 +1101,7 @@ class _CardsPageState extends State<CardsPage> {
         'q': question,
         'a': answer,
         'topic': topic,
-        if (subject.isNotEmpty) 'subject': subject,
+        'subject': subject,
         'interval': 0,
         'ease': 2.5,
         'reps': 0,
@@ -1086,6 +1109,33 @@ class _CardsPageState extends State<CardsPage> {
         'dueAt': DateTime.now().toIso8601String(),
       }),
     );
+  }
+
+  Future<void> editCard(Map<String, dynamic> card) async {
+    if (saving) return;
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (_) => _CardDialog(card: card),
+    );
+    if (result == null || !mounted) return;
+    final id = _recordId(card);
+    final question = result['q']?.trim() ?? '';
+    final answer = result['a']?.trim() ?? '';
+    final subject = result['subject']?.trim() ?? '';
+    if (id.isEmpty || question.isEmpty || answer.isEmpty || subject.isEmpty) {
+      showMessage(context, 'پرسش، پاسخ و نام درس باید معتبر باشند.');
+      return;
+    }
+    // Keep the existing review schedule and complete SM-2 history intact.
+    final updated = <String, dynamic>{
+      ...card,
+      'q': question,
+      'a': answer,
+      'subject': subject,
+      'topic': result['topic']?.trim() ?? '',
+    };
+    final success = await mutate(() => widget.store.updateCard(updated));
+    if (mounted && success && revealed == id) setState(() => revealed = null);
   }
 
   /// SM-2 quality scale: 1 = forgot, 3 = hard, 4 = good, 5 = easy.
@@ -1150,10 +1200,17 @@ class _CardsPageState extends State<CardsPage> {
   Widget build(BuildContext context) {
     final cards = widget.store.cards;
     final now = DateTime.now();
-
     final due = cards.where((card) => isCardDue(card, now)).length;
-
-    final topicEvidence = estimateTopicMastery(cards);
+    final subjects = cards.map(flashcardSubjectOf).toSet().toList()
+      ..sort((a, b) {
+        if (a == unassignedFlashcardSubject) return 1;
+        if (b == unassignedFlashcardSubject) return -1;
+        return a.compareTo(b);
+      });
+    final filteredCards = filterFlashcardsBySubject(cards, selectedSubject);
+    final visibleCards = dueOnly
+        ? filteredCards.where((card) => isCardDue(card, now)).toList()
+        : filteredCards;
     final cardsError = widget.store.dataError('edu.cards');
 
     return Scaffold(
@@ -1167,78 +1224,107 @@ class _CardsPageState extends State<CardsPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
         children: [
-          NoticeCard(
-            text:
-                '${faNumber(cards.length)} فلش‌کارت داری؛ '
-                '${faNumber(due)} کارت آماده مرور است. '
-                'کارت‌های دشوار زودتر و کارت‌هایی که آسان‌تر '
-                'به یاد می‌آیند با فاصله بیشتر مرور می‌شوند.',
-            icon: Icons.psychology_alt_outlined,
-          ),
-          if (topicEvidence.isNotEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'شواهد یادآوری بر اساس مبحث',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: teal.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'این شاخص از مرورهای ثبت‌شده فلش‌کارت‌ها '
-                      'برآورد می‌شود؛ نتیجه امتحان یا '
-                      'اثبات تسلط کامل نیست.',
-                      style: TextStyle(fontSize: 12, height: 1.6),
-                    ),
-                    for (final item in topicEvidence)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    item.topic,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  '${faNumber((item.estimate * 100).round())}٪',
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 5),
-                            LinearProgressIndicator(
-                              value: item.estimate.clamp(0.0, 1.0).toDouble(),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '${faNumber(item.evidenceCount)} مرور · '
-                              '${item.confidence} · '
-                              'بازه تقریبی '
-                              '${faNumber((item.lowerBound * 100).round())} '
-                              'تا '
-                              '${faNumber((item.upperBound * 100).round())}٪',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.blueGrey,
-                              ),
-                            ),
-                          ],
+                    child: const Icon(Icons.style_rounded, color: teal),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'مرور فلش‌کارت‌ها',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${faNumber(cards.length)} کارت · ${faNumber(due)} آماده مرور',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (due > 0)
+                    FilledButton.tonal(
+                      onPressed: saving
+                          ? null
+                          : () => setState(() {
+                              dueOnly = true;
+                              selectedSubject = allFlashcardSubjects;
+                            }),
+                      child: const Text('شروع مرور'),
+                    ),
+                ],
               ),
             ),
+          ),
           if (cardsError != null) NoticeCard(text: cardsError, warning: true),
+          if (cards.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'فیلتر بر اساس درس',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final subject in [allFlashcardSubjects, ...subjects])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        key: ValueKey('flashcard-subject-$subject'),
+                        label: Text(
+                          subject == allFlashcardSubjects
+                              ? '$subject (${faNumber(cards.length)})'
+                              : '$subject (${faNumber(cards.where((item) => flashcardSubjectOf(item) == subject).length)})',
+                        ),
+                        selected: selectedSubject == subject,
+                        onSelected: saving
+                            ? null
+                            : (_) => setState(() {
+                                selectedSubject = subject;
+                                revealed = null;
+                              }),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                const Spacer(),
+                FilterChip(
+                  key: const Key('flashcard_due_filter'),
+                  avatar: const Icon(Icons.schedule, size: 17),
+                  label: const Text('آماده مرور'),
+                  selected: dueOnly,
+                  onSelected: saving
+                      ? null
+                      : (value) => setState(() {
+                          dueOnly = value;
+                          revealed = null;
+                        }),
+                ),
+              ],
+            ),
+          ],
+
           if (cards.isEmpty)
             const EmptyState(
               title: 'یادگیری را ماندگار کنیم',
@@ -1247,7 +1333,7 @@ class _CardsPageState extends State<CardsPage> {
                   'و در فاصله‌های مناسب مرور کن.',
               icon: Icons.style_outlined,
             ),
-          for (final card in cards)
+          for (final card in visibleCards)
             _FlashcardTile(
               key: _recordId(card).isEmpty
                   ? ObjectKey(card)
@@ -1258,6 +1344,7 @@ class _CardsPageState extends State<CardsPage> {
               onReveal: () => revealCard(card),
               onReview: (quality) => review(card, quality),
               onDelete: () => deleteCard(card),
+              onEdit: () => editCard(card),
               onShare: () => shareCard(card),
               onCopy: () => copyCard(card),
             ),
@@ -1276,6 +1363,7 @@ class _FlashcardTile extends StatelessWidget {
     required this.onReveal,
     required this.onReview,
     required this.onDelete,
+    required this.onEdit,
     required this.onShare,
     required this.onCopy,
   });
@@ -1286,6 +1374,7 @@ class _FlashcardTile extends StatelessWidget {
   final VoidCallback onReveal;
   final ValueChanged<int> onReview;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
   final VoidCallback onShare;
   final VoidCallback onCopy;
 
@@ -1303,6 +1392,44 @@ class _FlashcardTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: teal.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    flashcardSubjectOf(card),
+                    style: const TextStyle(
+                      color: teal,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (topic.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      topic,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey,
+                      ),
+                    ),
+                  ),
+                ] else
+                  const Spacer(),
+              ],
+            ),
+            const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1412,10 +1539,20 @@ class _FlashcardTile extends StatelessWidget {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: IconButton(
-                tooltip: 'حذف فلش‌کارت',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: saving ? null : onDelete,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'ویرایش فلش‌کارت',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: saving ? null : onEdit,
+                  ),
+                  IconButton(
+                    tooltip: 'حذف فلش‌کارت',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: saving ? null : onDelete,
+                  ),
+                ],
               ),
             ),
           ],
@@ -2057,7 +2194,8 @@ class _ExamDialogState extends State<_ExamDialog> {
 }
 
 class _CardDialog extends StatefulWidget {
-  const _CardDialog();
+  const _CardDialog({this.card});
+  final Map<String, dynamic>? card;
 
   @override
   State<_CardDialog> createState() => _CardDialogState();
@@ -2065,10 +2203,18 @@ class _CardDialog extends StatefulWidget {
 
 class _CardDialogState extends State<_CardDialog> {
   final form = GlobalKey<FormState>();
-  final q = TextEditingController();
-  final a = TextEditingController();
-  final topic = TextEditingController();
-  final subject = TextEditingController();
+  late final q = TextEditingController(
+    text: widget.card?['q']?.toString() ?? '',
+  );
+  late final a = TextEditingController(
+    text: widget.card?['a']?.toString() ?? '',
+  );
+  late final topic = TextEditingController(
+    text: widget.card?['topic']?.toString() ?? '',
+  );
+  late final subject = TextEditingController(
+    text: widget.card?['subject']?.toString() ?? '',
+  );
 
   @override
   void dispose() {
@@ -2081,7 +2227,7 @@ class _CardDialogState extends State<_CardDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('فلش‌کارت جدید'),
+    title: Text(widget.card == null ? 'فلش‌کارت جدید' : 'ویرایش فلش‌کارت'),
     content: SizedBox(
       width: 420,
       child: SingleChildScrollView(
@@ -2112,8 +2258,12 @@ class _CardDialogState extends State<_CardDialog> {
                 controller: subject,
                 maxLength: 80,
                 decoration: const InputDecoration(
-                  labelText: 'نام درس (اختیاری؛ برای برنامه‌ریزی هوشمند)',
+                  labelText: 'نام درس',
+                  hintText: 'مثلاً ریاضی یا زیست‌شناسی',
                 ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'نام درس را بنویس.'
+                    : null,
               ),
               TextFormField(
                 controller: topic,
