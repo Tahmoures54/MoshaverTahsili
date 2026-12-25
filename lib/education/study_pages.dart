@@ -403,19 +403,13 @@ class _PlannerPageState extends State<PlannerPage> {
     IconData icon,
   ) {
     if (items.isEmpty) return const [];
-    items.sort(
-      (a, b) => taskSortDate(a).compareTo(taskSortDate(b)),
-    );
+    items.sort((a, b) => taskSortDate(a).compareTo(taskSortDate(b)));
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 19,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -530,10 +524,8 @@ class _PlannerPageState extends State<PlannerPage> {
         .where((task) => task['done'] == true && taskDay(task) != todayKey)
         .toList();
 
-    int taskMinutes(List<Map<String, dynamic>> items) => items.fold<int>(
-      0,
-      (sum, task) => sum + _safeTaskMinutes(task),
-    );
+    int taskMinutes(List<Map<String, dynamic>> items) =>
+        items.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
     final todayCompleted = todayTasks
         .where((task) => task['done'] == true)
         .length;
@@ -570,9 +562,9 @@ class _PlannerPageState extends State<PlannerPage> {
                         ),
                       ),
                       Text(
-                    '${faNumber(todayCompleted)} از '
-                    '${faNumber(todayTasks.length)} انجام‌شده',
-                  ),
+                        '${faNumber(todayCompleted)} از '
+                        '${faNumber(todayTasks.length)} انجام‌شده',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -588,7 +580,7 @@ class _PlannerPageState extends State<PlannerPage> {
                     todayTasks.isEmpty
                         ? 'برای امروز برنامه‌ای ثبت نشده است.'
                         : '${faNumber(todayPlannedMinutes)} دقیقه برنامه برای امروز · '
-                  '${faNumber(overdueTasks.length)} کار عقب‌افتاده',
+                              '${faNumber(overdueTasks.length)} کار عقب‌افتاده',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 4),
@@ -2183,15 +2175,9 @@ class _TaskDialogState extends State<_TaskDialog> {
   void initState() {
     super.initState();
     final task = widget.initialTask;
-    title = TextEditingController(
-      text: task?['title']?.toString() ?? '',
-    );
-    subject = TextEditingController(
-      text: task?['subject']?.toString() ?? '',
-    );
-    duration = TextEditingController(
-      text: faNumber(task?['minutes'] ?? 30),
-    );
+    title = TextEditingController(text: task?['title']?.toString() ?? '');
+    subject = TextEditingController(text: task?['subject']?.toString() ?? '');
+    duration = TextEditingController(text: faNumber(task?['minutes'] ?? 30));
     dueDate = _parseDate(task?['dueDate']) ?? DateTime.now();
   }
 

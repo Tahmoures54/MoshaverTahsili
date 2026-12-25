@@ -1424,12 +1424,7 @@ class EducationStore extends ChangeNotifier {
         throw const LocalDataException('برنامه موردنظر پیدا نشد.');
       }
 
-      all[index] = {
-        ...all[index],
-        ...snapshot,
-        'id': id,
-        'updatedAt': _now(),
-      };
+      all[index] = {...all[index], ...snapshot, 'id': id, 'updatedAt': _now()};
       return all;
     });
   }
