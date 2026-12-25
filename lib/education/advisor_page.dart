@@ -1446,10 +1446,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
   Widget _buildHeader(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final session = _teachingSession;
-    final chatState = resolveSimorghChatState(
-      busy: _busy,
-      messages: _messages,
-    );
+    final chatState = resolveSimorghChatState(busy: _busy, messages: _messages);
 
     final stateIcon = switch (chatState) {
       SimorghChatState.thinking => Icons.psychology_alt_outlined,
@@ -1464,7 +1461,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border(
-          bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: .7)),
+          bottom: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: .7),
+          ),
         ),
       ),
       child: Column(
@@ -1513,7 +1512,8 @@ class _AdvisorPageState extends State<AdvisorPage> {
               ListenableBuilder(
                 listenable: widget.store,
                 builder: (context, _) => Tooltip(
-                  message: faNumber(widget.store.feathers) +
+                  message:
+                      faNumber(widget.store.feathers) +
                       ' پر سیمرغ · ' +
                       faNumber(widget.store.freeAiUsesRemaining) +
                       ' پرسش رایگان',
@@ -1524,7 +1524,11 @@ class _AdvisorPageState extends State<AdvisorPage> {
                     icon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.savings_outlined, color: colors.primary, size: 19),
+                        Icon(
+                          Icons.savings_outlined,
+                          color: colors.primary,
+                          size: 19,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           faNumber(widget.store.feathers),
@@ -1542,7 +1546,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
                 key: const ValueKey('simorgh-start-teaching'),
                 onPressed: _canOperate ? _startTeaching : null,
                 icon: Icon(
-                  session == null ? Icons.school_outlined : Icons.menu_book_rounded,
+                  session == null
+                      ? Icons.school_outlined
+                      : Icons.menu_book_rounded,
                   size: 17,
                 ),
                 label: Text(session == null ? 'تدریس' : 'جلسه'),
@@ -1577,7 +1583,10 @@ class _AdvisorPageState extends State<AdvisorPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'روش تدریس سیمرغ · ' + session.topic + ' · ' + _teachingStageLabel(session.stage),
+                      'روش تدریس سیمرغ · ' +
+                          session.topic +
+                          ' · ' +
+                          _teachingStageLabel(session.stage),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1614,7 +1623,8 @@ class _AdvisorPageState extends State<AdvisorPage> {
             const Padding(
               padding: EdgeInsets.only(top: 5),
               child: NoticeCard(
-                text: 'گفت‌وگوی آنلاین پیکربندی نشده است؛ امکانات آفلاین همچنان فعال‌اند.',
+                text:
+                    'گفت‌وگوی آنلاین پیکربندی نشده است؛ امکانات آفلاین همچنان فعال‌اند.',
                 warning: true,
               ),
             ),
@@ -1838,10 +1848,18 @@ class _AdvisorPageState extends State<AdvisorPage> {
                       color: colors.primaryContainer,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.auto_awesome, size: 14, color: colors.primary),
+                    child: Icon(
+                      Icons.auto_awesome,
+                      size: 14,
+                      color: colors.primary,
+                    ),
                   )
                 else
-                  Icon(Icons.person_outline_rounded, size: 16, color: secondary),
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 16,
+                    color: secondary,
+                  ),
                 const SizedBox(width: 7),
                 Text(
                   user ? 'پرسش تو' : 'سیمرغ',
@@ -1869,7 +1887,10 @@ class _AdvisorPageState extends State<AdvisorPage> {
               ),
             if (!user && !incomplete && content.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
-              Divider(color: colors.outlineVariant.withValues(alpha: .7), height: 1),
+              Divider(
+                color: colors.outlineVariant.withValues(alpha: .7),
+                height: 1,
+              ),
               const SizedBox(height: 3),
               Wrap(
                 spacing: 2,

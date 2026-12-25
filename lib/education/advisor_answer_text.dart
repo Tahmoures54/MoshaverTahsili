@@ -21,13 +21,17 @@ class AdvisorAnswerText extends StatelessWidget {
     var offset = 0;
     for (final match in pattern.allMatches(value)) {
       if (match.start > offset) {
-        result.add(TextSpan(text: value.substring(offset, match.start), style: style));
+        result.add(
+          TextSpan(text: value.substring(offset, match.start), style: style),
+        );
       }
       final token = match.group(0)!;
-      result.add(TextSpan(
-        text: token.substring(2, token.length - 2),
-        style: style.copyWith(fontWeight: FontWeight.w800, color: accent),
-      ));
+      result.add(
+        TextSpan(
+          text: token.substring(2, token.length - 2),
+          style: style.copyWith(fontWeight: FontWeight.w800, color: accent),
+        ),
+      );
       offset = match.end;
     }
     if (offset < value.length) {
@@ -38,7 +42,10 @@ class AdvisorAnswerText extends StatelessWidget {
 
   List<TextSpan> _formatted() {
     final spans = <TextSpan>[];
-    final lines = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+    final lines = text
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n')
+        .split('\n');
 
     for (final raw in lines) {
       final line = raw.trim();
@@ -50,23 +57,28 @@ class AdvisorAnswerText extends StatelessWidget {
       final heading = RegExp(r'^#{1,3}\s+').firstMatch(line);
       if (heading != null) {
         final title = line.substring(heading.end);
-        spans.add(TextSpan(
-          text: title + '\n',
-          style: style.copyWith(
-            fontSize: (style.fontSize ?? 15) + (line.startsWith('###') ? 1 : 3),
-            fontWeight: FontWeight.w900,
-            color: accent,
-            height: 2,
+        spans.add(
+          TextSpan(
+            text: title + '\n',
+            style: style.copyWith(
+              fontSize:
+                  (style.fontSize ?? 15) + (line.startsWith('###') ? 1 : 3),
+              fontWeight: FontWeight.w900,
+              color: accent,
+              height: 2,
+            ),
           ),
-        ));
+        );
         continue;
       }
 
       if (line == '---' || line == '***' || line == '___') {
-        spans.add(TextSpan(
-          text: '━━━━━━━━━━━━━━━━\n',
-          style: style.copyWith(color: muted.withValues(alpha: .6)),
-        ));
+        spans.add(
+          TextSpan(
+            text: '━━━━━━━━━━━━━━━━\n',
+            style: style.copyWith(color: muted.withValues(alpha: .6)),
+          ),
+        );
         continue;
       }
 
@@ -75,21 +87,32 @@ class AdvisorAnswerText extends StatelessWidget {
       final marker = bullet ?? numbered;
       if (marker != null) {
         final prefix = bullet != null ? '•  ' : line.substring(0, marker.end);
-        spans.add(TextSpan(children: [
+        spans.add(
           TextSpan(
-            text: prefix,
-            style: style.copyWith(color: accent, fontWeight: FontWeight.w900),
+            children: [
+              TextSpan(
+                text: prefix,
+                style: style.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              ..._inline(line.substring(marker.end)),
+              const TextSpan(text: '\n'),
+            ],
           ),
-          ..._inline(line.substring(marker.end)),
-          const TextSpan(text: '\n'),
-        ]));
+        );
         continue;
       }
 
-      spans.add(TextSpan(children: [
-        ..._inline(line),
-        const TextSpan(text: '\n'),
-      ]));
+      spans.add(
+        TextSpan(
+          children: [
+            ..._inline(line),
+            const TextSpan(text: '\n'),
+          ],
+        ),
+      );
     }
 
     while (spans.isNotEmpty && spans.last.text == '\n') {
