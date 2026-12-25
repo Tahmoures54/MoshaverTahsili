@@ -474,9 +474,7 @@ void main() {
 
   testWidgets(
     'planner edits a saved task and preserves completion metadata',
-    (
-    tester,
-  ) async {
+    (tester) async {
     final store = await EducationStore.open();
     final today = DateTime.now().toIso8601String().substring(0, 10);
     const completedAt = '2026-12-25T10:00:00.000';
