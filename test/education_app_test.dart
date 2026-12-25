@@ -62,8 +62,10 @@ void main() {
       ['math'],
     );
     expect(
-      filterFlashcardsBySubject(cards, unassignedFlashcardSubject)
-          .map((card) => card['id']),
+      filterFlashcardsBySubject(
+        cards,
+        unassignedFlashcardSubject,
+      ).map((card) => card['id']),
       ['legacy'],
     );
     expect(
@@ -77,14 +79,26 @@ void main() {
   testWidgets('flashcard screen filters cards by subject', (tester) async {
     final store = await EducationStore.open();
     await store.addCard({
-      'id': 'math-filter-card', 'q': 'حاصل ۲ در ۳؟', 'a': '۶',
-      'subject': 'ریاضی', 'topic': 'ضرب',
-      'interval': 0, 'ease': 2.5, 'reps': 0, 'lapses': 0,
+      'id': 'math-filter-card',
+      'q': 'حاصل ۲ در ۳؟',
+      'a': '۶',
+      'subject': 'ریاضی',
+      'topic': 'ضرب',
+      'interval': 0,
+      'ease': 2.5,
+      'reps': 0,
+      'lapses': 0,
     });
     await store.addCard({
-      'id': 'bio-filter-card', 'q': 'وظیفه میتوکندری؟', 'a': 'تولید انرژی',
-      'subject': 'زیست‌شناسی', 'topic': 'سلول',
-      'interval': 0, 'ease': 2.5, 'reps': 0, 'lapses': 0,
+      'id': 'bio-filter-card',
+      'q': 'وظیفه میتوکندری؟',
+      'a': 'تولید انرژی',
+      'subject': 'زیست‌شناسی',
+      'topic': 'سلول',
+      'interval': 0,
+      'ease': 2.5,
+      'reps': 0,
+      'lapses': 0,
     });
     await tester.pumpWidget(frame(CardsPage(store: store, changed: () {})));
     await pumpUi(tester);
@@ -97,7 +111,6 @@ void main() {
     expect(find.text('وظیفه میتوکندری؟'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets(
     'Persian welcome requires privacy acknowledgement before profile',
