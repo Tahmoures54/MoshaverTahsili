@@ -1,3 +1,5 @@
+import 'dart:math' show Random;
+
 import 'package:flutter/material.dart';
 
 import 'assessment_question.dart';
@@ -27,6 +29,9 @@ class OfflineQuizPage extends StatefulWidget {
 class _OfflineQuizPageState extends State<OfflineQuizPage> {
   String _subject = '';
   String _grade = '';
+  String _topic = '';
+  String _difficulty = 'همه سطح‌ها';
+  int _questionCount = 10;
   List<AssessmentQuestion>? _quiz;
   final Map<String, int> _answers = {};
   QuizResult? _result;
@@ -38,7 +43,9 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
             .where(
               (q) =>
                   (_subject.isEmpty || q.subject == _subject) &&
-                  (_grade.isEmpty || q.grade == _grade),
+                  (_grade.isEmpty || q.grade == _grade) &&
+                  (_topic.isEmpty || q.topic == _topic) &&
+                  (_difficulty == 'همه سطح‌ها' || q.difficulty == _difficulty),
             )
             .toList()
           ..sort((a, b) {
@@ -49,6 +56,17 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
           });
     return values;
   }
+
+  List<String> get _topics =>
+      widget.store.assessmentQuestions
+          .where((q) =>
+              (_grade.isEmpty || q.grade == _grade) &&
+              (_subject.isEmpty || q.subject == _subject))
+          .map((q) => q.topic)
+          .where((v) => v.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
 
   List<String> get _grades =>
       widget.store.assessmentQuestions
@@ -98,8 +116,11 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
       return;
     }
     if (available.isEmpty) return;
+    final randomized = List<AssessmentQuestion>.of(available)
+      ..shuffle(Random.secure());
+    final count = _questionCount.clamp(1, available.length);
     setState(() {
-      _quiz = available.take(10).toList(growable: false);
+      _quiz = randomized.take(count).toList(growable: false);
       _answers.clear();
       _result = null;
     });
@@ -155,6 +176,8 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
         'questionSnapshots': questions.map((q) => q.toMap()).toList(),
         'answers': Map<String, int>.from(_answers),
         'percentage': result.percentage,
+        'accuracyPercentage': result.percentage,
+        'coveragePercentage': result.coveragePercentage,
         'answeredCount': result.answeredCount,
         'correctCount': result.correctCount,
         'questionCount': result.questionCount,
@@ -263,6 +286,7 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                             onChanged: (value) => setState(() {
                               _grade = value ?? '';
                               if (!_subjects.contains(_subject)) _subject = '';
+                              if (!_topics.contains(_topic)) _topic = '';
                             }),
                           ),
                           const SizedBox(height: 10),
@@ -286,6 +310,51 @@ class _OfflineQuizPageState extends State<OfflineQuizPage> {
                             ],
                             onChanged: (value) =>
                                 setState(() => _subject = value ?? ''),
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
+                            key: const Key('quiz_topic_filter'),
+                            value: _topic,
+                            decoration: const InputDecoration(
+                              labelText: 'فصل یا مبحث',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              const DropdownMenuItem(value: '', child: Text('همه مباحث')),
+                              for (final topic in _topics)
+                                DropdownMenuItem(value: topic, child: Text(topic)),
+                            ],
+                            onChanged: (value) => setState(() => _topic = value ?? ''),
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
+                            key: const Key('quiz_difficulty_filter'),
+                            value: _difficulty,
+                            decoration: const InputDecoration(
+                              labelText: 'سطح دشواری',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'همه سطح‌ها', child: Text('ترکیبی')),
+                              DropdownMenuItem(value: 'آسان', child: Text('آسان')),
+                              DropdownMenuItem(value: 'متوسط', child: Text('متوسط')),
+                              DropdownMenuItem(value: 'دشوار', child: Text('دشوار')),
+                            ],
+                            onChanged: (value) => setState(() => _difficulty = value ?? 'همه سطح‌ها'),
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<int>(
+                            key: const Key('quiz_question_count'),
+                            value: _questionCount,
+                            decoration: const InputDecoration(
+                              labelText: 'تعداد سؤال',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [5, 10, 15, 20].map((count) => DropdownMenuItem(
+                              value: count,
+                              child: Text(faNumber(count) + ' سؤال'),
+                            )).toList(),
+                            onChanged: (value) => setState(() => _questionCount = value ?? 10),
                           ),
                           const SizedBox(height: 12),
                           FilledButton.icon(
@@ -440,6 +509,23 @@ class _QuizRunnerViewState extends State<_QuizRunnerView> {
               LinearProgressIndicator(
                 value: (_index + 1) / widget.questions.length,
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (var i = 0; i < widget.questions.length; i++)
+                    ChoiceChip(
+                      key: Key('quiz_question_jump_$i'),
+                      label: Text(faNumber(i + 1)),
+                      selected: _index == i,
+                      avatar: widget.answers.containsKey(widget.questions[i].id)
+                          ? const Icon(Icons.check, size: 16)
+                          : null,
+                      onSelected: widget.saving ? null : (_) => setState(() => _index = i),
+                    ),
+                ],
+              ),
               const SizedBox(height: 16),
               Card(
                 child: Padding(
@@ -552,6 +638,17 @@ class _QuizResultView extends StatelessWidget {
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     Text(
+                      'دقت پاسخ‌ها: ' +
+                          (percentage == null ? '—' : faNumber(percentage.toStringAsFixed(1)) + '٪'),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'پوشش آزمون: ' +
+                          (result.coveragePercentage == null
+                              ? '—'
+                              : faNumber(result.coveragePercentage!.toStringAsFixed(1)) + '٪'),
+                    ),
+                    Text(
                       faNumber(result.correctCount) +
                           ' پاسخ درست از ' +
                           faNumber(result.answeredCount) +
@@ -562,8 +659,9 @@ class _QuizResultView extends StatelessWidget {
                           ' سؤال بی‌پاسخ',
                     ),
                     const Text(
-                      'درصد بر اساس پاسخ‌های داده‌شده محاسبه شده است؛ '
-                      'سؤال بی‌پاسخ پاسخ غلط محسوب نمی‌شود.',
+                      'دقت فقط پاسخ‌های داده‌شده را می‌سنجد؛ پوشش نشان می‌دهد '
+                      'چه سهمی از کل آزمون پاسخ داده شده است. سؤال بی‌پاسخ '
+                      'در دقت غلط محسوب نمی‌شود.',
                       textAlign: TextAlign.center,
                     ),
                   ],
