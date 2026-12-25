@@ -472,6 +472,45 @@ void main() {
     },
   );
 
+  testWidgets('planner edits a saved task and preserves completion metadata', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    const completedAt = '2026-12-25T10:00:00.000';
+    await store.addTask({
+      'id': 'editable-task',
+      'title': 'مرور فصل اول',
+      'subject': 'ریاضی',
+      'minutes': 30,
+      'done': true,
+      'completedAt': completedAt,
+      'dueDate': today,
+    });
+
+    await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
+    await pumpUi(tester);
+    final actions = find.byKey(const ValueKey('task_actions_editable-task'));
+    await tester.ensureVisible(actions);
+    await tester.tap(actions);
+    await pumpUi(tester);
+    await tester.tap(find.text('ویرایش'));
+    await pumpUi(tester);
+
+    await tester.enterText(find.byKey(const Key('task_title_field')), 'حل تمرین جدید');
+    await tester.enterText(find.byKey(const Key('task_duration_field')), '۴۵');
+    await tester.tap(find.text('ذخیره تغییرات'));
+    await pumpUi(tester);
+
+    expect(store.tasks.single['title'], 'حل تمرین جدید');
+    expect(store.tasks.single['minutes'], 45);
+    expect(store.tasks.single['subject'], 'ریاضی');
+    expect(store.tasks.single['done'], isTrue);
+    expect(store.tasks.single['completedAt'], completedAt);
+    expect(store.tasks.single['dueDate'], today);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('adaptive planner previews changes and requires confirmation', (
     tester,
   ) async {
