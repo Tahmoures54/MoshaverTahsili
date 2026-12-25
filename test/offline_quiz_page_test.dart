@@ -131,12 +131,8 @@ void main() {
 
       await startQuiz(tester, 'علوم');
 
-      final submitButtonFinder = find.byKey(
-        const Key('submit_quiz_button'),
-      );
-      final submitButton = tester.widget<OutlinedButton>(
-        submitButtonFinder,
-      );
+      final submitButtonFinder = find.byKey(const Key('submit_quiz_button'));
+      final submitButton = tester.widget<OutlinedButton>(submitButtonFinder);
       expect(submitButton.onPressed, isNotNull);
       expect(
         find.text(
