@@ -19,7 +19,7 @@ List<TextSpan> _advisorInlineSpans(
   required Color accent,
 }) {
   final spans = <TextSpan>[];
-  final pattern = RegExp(r'(\\*\\*[^*]+\\*\\*|__[^_]+__)');
+  final pattern = RegExp(r'(\*\*[^*]+\*\*|__[^_]+__)');
   var offset = 0;
   for (final match in pattern.allMatches(text)) {
     if (match.start > offset) {
@@ -46,17 +46,17 @@ List<TextSpan> _advisorAnswerSpans(
   required Color muted,
 }) {
   final spans = <TextSpan>[];
-  final lines = source.replaceAll('\\r\\n', '\\n').replaceAll('\\r', '\\n').split('\\n');
+  final lines = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
   for (final raw in lines) {
     final line = raw.trimLeft().trimRight();
     if (line.isEmpty) {
-      spans.add(const TextSpan(text: '\\n'));
+      spans.add(const TextSpan(text: '\n'));
       continue;
     }
-    if (RegExp(r'^#{1,3}\\s+').hasMatch(line)) {
-      final heading = line.replaceFirst(RegExp(r'^#{1,3}\\s+'), '');
+    if (RegExp(r'^#{1,3}\s+').hasMatch(line)) {
+      final heading = line.replaceFirst(RegExp(r'^#{1,3}\s+'), '');
       spans.add(TextSpan(
-        text: '$heading\\n',
+        text: '$heading\n',
         style: base.copyWith(
           fontSize: (base.fontSize ?? 16) + (line.startsWith('###') ? 1 : 3),
           fontWeight: FontWeight.w900,
@@ -66,7 +66,7 @@ List<TextSpan> _advisorAnswerSpans(
       ));
       continue;
     }
-    if (RegExp(r'^([-*_])\\1{2,}\\s*
+    if (RegExp(r'^([-*_])\1{2,}\s*
   const _TeachingTurn({
     required this.feedback,
     required this.outcome,
@@ -1516,12 +1516,27 @@ class _AdvisorPageState extends State<AdvisorPage> {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 38,
-                height: 44,
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: SimorghChatAvatar(state: chatState),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: Container(
+                  key: ValueKey(chatState),
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    switch (chatState) {
+                      SimorghChatState.thinking => Icons.psychology_alt_outlined,
+                      SimorghChatState.empathetic => Icons.favorite_border_rounded,
+                      SimorghChatState.happy => Icons.celebration_outlined,
+                      SimorghChatState.guiding => Icons.lightbulb_outline_rounded,
+                      SimorghChatState.listening => Icons.flutter_dash_rounded,
+                    },
+                    color: colors.primary,
+                    size: 23,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -2112,29 +2127,29 @@ class _AdvisorPageState extends State<AdvisorPage> {
 }
 ).hasMatch(line)) {
       spans.add(TextSpan(
-        text: '━━━━━━━━━━━━━━━━\\n',
+        text: '━━━━━━━━━━━━━━━━\n',
         style: base.copyWith(color: muted.withValues(alpha: .55), height: 1.7),
       ));
       continue;
     }
-    final bullet = RegExp(r'^(?:[-*+]\\s+|•\\s+)').firstMatch(line);
-    final numbered = RegExp(r'^\\d+[.)،]\\s+').firstMatch(line);
+    final bullet = RegExp(r'^(?:[-*+]\s+|•\s+)').firstMatch(line);
+    final numbered = RegExp(r'^\d+[.)،]\s+').firstMatch(line);
     if (bullet != null || numbered != null) {
       final prefix = bullet != null ? '•  ' : numbered!.group(0)!;
       final body = line.substring((bullet ?? numbered!).end);
       spans.add(TextSpan(children: [
         TextSpan(text: prefix, style: base.copyWith(color: accent, fontWeight: FontWeight.w900)),
         ..._advisorInlineSpans(body, base: base, accent: accent),
-        const TextSpan(text: '\\n'),
+        const TextSpan(text: '\n'),
       ]));
       continue;
     }
     spans.add(TextSpan(children: [
       ..._advisorInlineSpans(line, base: base, accent: accent),
-      const TextSpan(text: '\\n'),
+      const TextSpan(text: '\n'),
     ]));
   }
-  while (spans.isNotEmpty && spans.last.text == '\\n') {
+  while (spans.isNotEmpty && spans.last.text == '\n') {
     spans.removeLast();
   }
   return spans;
