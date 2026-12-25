@@ -1610,7 +1610,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 7),
                         minimumSize: const Size(0, 30),
                       ),
-                      child: const Text('گام بعدی'),
+                      child: const Text('آماده‌سازی گام آموزشی'),
                     ),
                 ],
               ),
