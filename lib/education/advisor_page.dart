@@ -1538,14 +1538,19 @@ class _AdvisorPageState extends State<AdvisorPage> {
                   ),
                 ),
               ),
-              IconButton(
+              OutlinedButton.icon(
                 key: const ValueKey('simorgh-start-teaching'),
-                tooltip: session == null ? 'شروع تدریس با سیمرغ' : 'جلسه آموزشی فعال',
-                visualDensity: VisualDensity.compact,
                 onPressed: _canOperate ? _startTeaching : null,
                 icon: Icon(
                   session == null ? Icons.school_outlined : Icons.menu_book_rounded,
-                  color: colors.primary,
+                  size: 17,
+                ),
+                label: Text(session == null ? 'تدریس' : 'جلسه'),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: const TextStyle(fontSize: 12),
                 ),
               ),
               if (session != null)
@@ -1572,7 +1577,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      session.topic + ' · ' + _teachingStageLabel(session.stage),
+                      'روش تدریس سیمرغ · ' + session.topic + ' · ' + _teachingStageLabel(session.stage),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
