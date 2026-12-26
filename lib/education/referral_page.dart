@@ -88,7 +88,7 @@ class _ReferralPageState extends State<ReferralPage> {
 
           if (result == false) {
             _notify(
-              'اشتراک‌گذاری انجام نشد. '
+              'هم‌رسانی انجام نشد. '
               'می‌توانی متن معرفی یا لینک نصب را کپی کنی.',
             );
           }
@@ -99,17 +99,17 @@ class _ReferralPageState extends State<ReferralPage> {
           // A null result remains valid for native handlers that return void.
         } on MissingPluginException {
           _notify(
-            'اشتراک‌گذاری در این نسخه یا دستگاه در دسترس نیست. '
+            'هم‌رسانی در این نسخه یا دستگاه در دسترس نیست. '
             'متن معرفی یا لینک نصب را کپی کن.',
           );
         } on PlatformException {
           _notify(
-            'باز کردن پنجره اشتراک‌گذاری ممکن نشد. '
+            'باز کردن پنجره هم‌رسانی ممکن نشد. '
             'متن معرفی یا لینک نصب را کپی کن.',
           );
         }
       },
-      fallbackMessage: 'اشتراک‌گذاری ممکن نشد. لطفاً از گزینه کپی استفاده کن.',
+      fallbackMessage: 'هم‌رسانی ممکن نشد. لطفاً از گزینه کپی استفاده کن.',
     );
   }
 
@@ -287,7 +287,7 @@ class _ReferralPageState extends State<ReferralPage> {
           icon: _operationIcon(_ReferralOperation.share, Icons.share_outlined),
           label: Text(
             _operation == _ReferralOperation.share
-                ? 'در حال باز کردن اشتراک‌گذاری…'
+                ? 'در حال باز کردن هم‌رسانی…'
                 : 'معرفی به دوستان',
             textAlign: TextAlign.center,
           ),
@@ -331,7 +331,7 @@ class _ReferralPageState extends State<ReferralPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'چه چیزی به اشتراک گذاشته می‌شود؟',
+                    'چه چیزی هم‌رسانی می‌شود؟',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -339,7 +339,7 @@ class _ReferralPageState extends State<ReferralPage> {
                   const SizedBox(height: 6),
                   Text(
                     'این صفحه فقط متن معرفی بالا و لینک عمومی نصب '
-                    'را برای اشتراک‌گذاری به سیستم دستگاه می‌فرستد؛ '
+                    'را برای هم‌رسانی به سیستم دستگاه می‌فرستد؛ '
                     'شماره تماس، اطلاعات حساب یا سوابق تحصیلی تو '
                     'به این متن اضافه نمی‌شود. '
                     'انتخاب برنامه و گیرنده با خودت است و نحوه پردازش '
