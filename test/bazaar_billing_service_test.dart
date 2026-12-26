@@ -212,6 +212,9 @@ void main() {
           service.buy('credit_10'),
           throwsA(isA<BillingException>()),
         );
+        // Each malformed delivery leaves recovery required; reconcile the
+        // empty inventory before exercising the next invalid purchase shape.
+        await service.restorePurchases();
       }
       expect(store.credits, 5);
       expect(gateway.consumes, 0);
