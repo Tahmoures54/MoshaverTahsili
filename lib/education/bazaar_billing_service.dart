@@ -244,10 +244,10 @@ class PluginBazaarGateway implements BazaarGateway {
 class _BillingOperationState {
   bool busy = false;
 
-  /// Set when a payment may have occurred but its outcome is not reconciled.
+  /// In-memory mirror of the durable purchase-recovery flag in EducationStore.
   ///
-  /// This is not durable. Persist equivalent state in a production wallet or
-  /// backend if it must survive application termination.
+  /// The wallet flag survives app termination; this field coordinates services
+  /// that share the same store during the current process.
   bool recoveryRequired = false;
 
   /// Completes only when the original gateway Future actually completes.
