@@ -1772,8 +1772,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
         );
       }
     } on Object {
-      if (mounted)
-        showMessage(context, 'هم‌رسانی ممکن نشد. دوباره تلاش کن.');
+      if (mounted) showMessage(context, 'هم‌رسانی ممکن نشد. دوباره تلاش کن.');
     }
   }
 

@@ -987,9 +987,7 @@ class _EntryScreenState extends State<EntryScreen> {
                                       _accepted = value ?? false;
                                     });
                                   },
-                            title: const Text(
-                              'راهنمای استفاده را خواندم.',
-                            ),
+                            title: const Text('راهنمای استفاده را خواندم.'),
                           ),
                         ],
                       ),
