@@ -6,6 +6,7 @@ import 'education_store.dart';
 import 'offline_quiz_page.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
+import 'jalali_calendar.dart';
 import 'ui.dart';
 
 const simorghStudyDownloadUrl = 'https://cafebazaar.ir/app/ir.moshaver.tahsili';
@@ -54,11 +55,22 @@ DateTime? _parseDate(Object? value) {
   return DateTime.tryParse(text);
 }
 
-String _formatDate(Object? value) {
+DateTime? _calendarDate(Object? value) {
+  if (value is DateTime) return DateTime(value.year, value.month, value.day);
   final text = value?.toString().trim() ?? '';
-  if (text.isEmpty || text == 'null') return 'بدون تاریخ';
+  if (text.isEmpty || text == 'null') return null;
+  final match = RegExp(r'^(\\d{4})-(\\d{2})-(\\d{2})').firstMatch(text);
+  if (match != null) {
+    return DateTime(int.parse(match.group(1)!), int.parse(match.group(2)!), int.parse(match.group(3)!));
+  }
+  final parsed = DateTime.tryParse(text);
+  return parsed == null ? null : DateTime(parsed.year, parsed.month, parsed.day);
+}
 
-  return faNumber(text);
+String _formatDate(Object? value) {
+  final date = _calendarDate(value);
+  if (date == null) return 'بدون تاریخ';
+  return formatJalaliDate(date);
 }
 
 /// Maps flashcard topic evidence to a task subject when the card has one.
@@ -146,6 +158,7 @@ class _PlannerPageState extends State<PlannerPage> {
   static const dailyChoices = [30, 60, 90, 120, 150, 180, 240];
 
   bool saving = false;
+  DateTime selectedCalendarDate = DateTime.now();
 
   Future<void> mutate(Future<void> Function() action) async {
     if (!mounted || saving) return;
@@ -281,7 +294,7 @@ class _PlannerPageState extends State<PlannerPage> {
 
     final now = DateTime.now();
 
-    final picked = await showDatePicker(
+    final picked = await showJalaliDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(now.year - 10),
@@ -2189,7 +2202,7 @@ class _TaskDialogState extends State<_TaskDialog> {
     final lastDate = dueDate.isAfter(DateTime(now.year + 5))
         ? DateTime(dueDate.year, 12, 31)
         : DateTime(now.year + 5);
-    final picked = await showDatePicker(
+    final picked = await showJalaliDatePicker(
       context: context,
       initialDate: dueDate,
       firstDate: firstDate,
