@@ -114,18 +114,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!--
-                دریافت متن اشتراک‌گذاری‌شده از برنامه‌های دیگر.
-
-                فقط در صورتی نگه دارید که دریافت متن در کد
-                Flutter یا native نیز پیاده‌سازی شده باشد.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-
         </activity>
 
         <!-- Flutter Android Embedding v2 -->
