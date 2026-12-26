@@ -287,7 +287,8 @@ class BazaarBillingService {
     }
 
     _state = _states[store] ??= _BillingOperationState();
-    _state.recoveryRequired = store.purchaseRecoveryRequired;
+    _state.recoveryRequired =
+        _state.recoveryRequired || store.purchaseRecoveryRequired;
   }
 
   static final Expando<_BillingOperationState> _states =
