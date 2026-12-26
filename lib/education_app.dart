@@ -1507,7 +1507,7 @@ class _SettingsSheet extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.info_outline),
-                title: const Text('درباره برنامه و حریم خصوصی'),
+                title: const Text('درباره سیمرغ'),
                 subtitle: Text(faNumber(appVersionLabel)),
                 onTap: () => _select(context, 'about'),
               ),
