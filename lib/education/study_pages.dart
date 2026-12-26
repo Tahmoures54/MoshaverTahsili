@@ -493,142 +493,92 @@ class _PlannerPageState extends State<PlannerPage> {
     ];
   }
 
-  Widget _weekCalendar(List<Map<String, dynamic>> tasks) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final weekStart = today.subtract(Duration(days: (today.weekday + 1) % 7));
-    final selected = DateTime(
-      selectedCalendarDate.year,
-      selectedCalendarDate.month,
-      selectedCalendarDate.day,
-    );
-    final selectedKey = isoDay(selected);
-    final selectedTasks = tasks.where((task) {
-      if (task['done'] == true) {
-        final completed = _calendarDate(task['completedAt']);
-        if (completed != null) return isoDay(completed) == selectedKey;
-      }
-      final due = task['dueDate']?.toString() ?? '';
-      return due.length >= 10 && due.substring(0, 10) == selectedKey;
-    }).toList();
-    final selectedMinutes = selectedTasks.fold<int>(
-      0,
-      (sum, task) => sum + _safeTaskMinutes(task),
-    );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.calendar_month_outlined, size: 19),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'تقویم هفتگی',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Text(
-                  formatJalaliMonth(weekStart),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                for (var index = 0; index < 7; index++)
-                  Expanded(
-                    child: _weekDayCell(
-                      weekStart.add(Duration(days: index)),
-                      tasks,
-                      selected,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'برنامه ${formatJalaliDate(selected, includeWeekday: true)}: '
-              '${faNumber(selectedTasks.length)} کار · '
-              '${faNumber(selectedMinutes)} دقیقه',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-      ),
-    );
+  void _changeCalendarMonth(int delta) {
+    final current = JalaliDate.fromGregorian(selectedCalendarDate);
+    var year = current.year;
+    var month = current.month + delta;
+    if (month < 1) { year--; month = 12; }
+    else if (month > 12) { year++; month = 1; }
+    final day = current.day.clamp(1, JalaliDate.daysInMonth(year, month));
+    setState(() { selectedCalendarDate = jalaliToGregorian(year, month, day); });
   }
 
-  Widget _weekDayCell(
-    DateTime date,
-    List<Map<String, dynamic>> tasks,
-    DateTime selected,
-  ) {
+  List<Map<String, dynamic>> _tasksForCalendarDate(List<Map<String, dynamic>> tasks, DateTime date) {
     final key = isoDay(date);
-    final count = tasks.where((task) {
+    return tasks.where((task) {
       if (task['done'] == true) {
         final completed = _calendarDate(task['completedAt']);
         if (completed != null) return isoDay(completed) == key;
       }
       final due = task['dueDate']?.toString() ?? '';
       return due.length >= 10 && due.substring(0, 10) == key;
-    }).length;
-    final isSelected =
-        date.year == selected.year &&
-        date.month == selected.month &&
-        date.day == selected.day;
-    const weekdayLabels = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
-    final weekday = weekdayLabels[date.weekday - 1];
-    final day = JalaliDate.fromGregorian(date).day;
+    }).toList();
+  }
+
+  Widget _monthCalendar(List<Map<String, dynamic>> tasks) {
+    final selected = DateTime(selectedCalendarDate.year, selectedCalendarDate.month, selectedCalendarDate.day);
+    final jalaliMonth = JalaliDate.fromGregorian(selected);
+    final firstDay = jalaliToGregorian(jalaliMonth.year, jalaliMonth.month, 1);
+    final leading = (firstDay.weekday + 1) % 7;
+    final selectedTasks = _tasksForCalendarDate(tasks, selected);
+    final selectedMinutes = selectedTasks.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
+    const weekdayLabels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.calendar_month_outlined, size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text('تقویم شمسی', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold))),
+              IconButton(tooltip: 'ماه قبل', visualDensity: VisualDensity.compact, onPressed: () => _changeCalendarMonth(-1), icon: const Icon(Icons.chevron_right)),
+              Text(formatJalaliMonth(firstDay), style: const TextStyle(fontWeight: FontWeight.bold)),
+              IconButton(tooltip: 'ماه بعد', visualDensity: VisualDensity.compact, onPressed: () => _changeCalendarMonth(1), icon: const Icon(Icons.chevron_left)),
+            ]),
+            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => setState(() => selectedCalendarDate = DateTime.now()), child: const Text('رفتن به امروز'))),
+            const SizedBox(height: 4),
+            Row(children: [for (final label in weekdayLabels) Expanded(child: Center(child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold, color: colors.onSurfaceVariant))))]),
+            const SizedBox(height: 8),
+            GridView.count(
+              crossAxisCount: 7, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: 0.92,
+              children: [for (var index = 0; index < 42; index++) _monthDayCell(firstDay.add(Duration(days: index - leading)), jalaliMonth, tasks, selected)],
+            ),
+            const SizedBox(height: 10),
+            Text('برنامه ' + formatJalaliDate(selected, includeWeekday: true) + ': ' + faNumber(selectedTasks.length) + ' کار · ' + faNumber(selectedMinutes) + ' دقیقه', style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _monthDayCell(DateTime date, JalaliDate visibleMonth, List<Map<String, dynamic>> tasks, DateTime selected) {
+    final jalali = JalaliDate.fromGregorian(date);
+    final inMonth = jalali.year == visibleMonth.year && jalali.month == visibleMonth.month;
+    final isSelected = date.year == selected.year && date.month == selected.month && date.day == selected.day;
+    final now = DateTime.now();
+    final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+    final count = _tasksForCalendarDate(tasks, date).length;
     final colors = Theme.of(context).colorScheme;
     return Tooltip(
       message: formatJalaliDate(date, includeWeekday: true),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(11),
         onTap: () => setState(() => selectedCalendarDate = date),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
           decoration: BoxDecoration(
             color: isSelected ? colors.primaryContainer : null,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? colors.primary : colors.outlineVariant,
-            ),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: isSelected ? colors.primary : isToday ? colors.tertiary : colors.outlineVariant.withValues(alpha: 0.55), width: isSelected || isToday ? 1.4 : 0.7),
           ),
-          child: Column(
-            children: [
-              Text(
-                weekday,
-                style: Theme.of(context).textTheme.labelSmall,
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-              ),
-              const SizedBox(height: 5),
-              Text(
-                faNumber(day),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? colors.onPrimaryContainer : null,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: count > 0
-                      ? (isSelected ? colors.primary : colors.tertiary)
-                      : Colors.transparent,
-                ),
-              ),
-            ],
-          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(faNumber(jalali.day), style: TextStyle(fontWeight: isSelected || isToday ? FontWeight.bold : FontWeight.normal, color: !inMonth ? colors.onSurfaceVariant.withValues(alpha: 0.45) : isSelected ? colors.onPrimaryContainer : null)),
+            const SizedBox(height: 3),
+            Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: count > 0 ? (isSelected ? colors.primary : colors.tertiary) : Colors.transparent)),
+          ]),
         ),
       ),
     );
@@ -754,7 +704,7 @@ class _PlannerPageState extends State<PlannerPage> {
               ),
             ),
           ),
-          _weekCalendar(tasks),
+          _monthCalendar(tasks),
           if (tasksError != null) NoticeCard(text: tasksError, warning: true),
           if (topicEvidence.isNotEmpty)
             Card(
