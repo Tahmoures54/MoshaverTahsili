@@ -748,10 +748,7 @@ class BazaarBillingService {
       // Skipped records are not enough to safely reconcile an uncertain
       // payment. Require a clean restore before enabling another purchase.
       final recoveryRequired =
-          pending ||
-          failed > 0 ||
-          skipped > 0 ||
-          _state.pendingGateway != null;
+          pending || failed > 0 || skipped > 0 || _state.pendingGateway != null;
       if (recoveryRequired) _state.recoveryRequired = true;
       await store.setPurchaseRecoveryRequired(recoveryRequired);
       _state.recoveryRequired = recoveryRequired;
