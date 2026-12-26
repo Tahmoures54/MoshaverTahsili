@@ -491,7 +491,14 @@ void main() {
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     await pumpUi(tester);
     final actions = find.byKey(const ValueKey('task_actions_editable-task'));
-    await tester.ensureVisible(actions);
+    await tester.scrollUntilVisible(
+      actions,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('planner_list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(actions);
     await tester.pumpAndSettle();
@@ -529,7 +536,14 @@ void main() {
     });
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     final smartPlanButton = find.text('ساخت برنامه هوشمند');
-    await tester.ensureVisible(smartPlanButton);
+    await tester.scrollUntilVisible(
+      smartPlanButton,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('planner_list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await pumpUi(tester);
     await tester.tap(smartPlanButton);
     await pumpUi(tester);
@@ -539,7 +553,14 @@ void main() {
     await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
 
-    await tester.ensureVisible(smartPlanButton);
+    await tester.scrollUntilVisible(
+      smartPlanButton,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('planner_list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await pumpUi(tester);
     await tester.tap(smartPlanButton);
     await pumpUi(tester);
@@ -602,7 +623,14 @@ void main() {
     await pumpUi(tester);
     expect(store.tasks.single['minutes'], 45);
     final savedTask = find.text('حل تمرین ریاضی');
-    await tester.ensureVisible(savedTask);
+    await tester.scrollUntilVisible(
+      savedTask,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('planner_list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await pumpUi(tester);
     expect(savedTask, findsOneWidget);
 
