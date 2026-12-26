@@ -714,33 +714,64 @@ class _WelcomeFeaturePreview extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          for (final item in _items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth < 360 ? 1 : 2;
+              final itemWidth =
+                  (constraints.maxWidth - (columns - 1) * 10) / columns;
+
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
-                  Icon(item.$1, color: teal, size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.$2,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                  for (final item in _items)
+                    SizedBox(
+                      width: itemWidth,
+                      child: Container(
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest
+                              .withValues(alpha: .42),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant
+                                .withValues(alpha: .55),
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.$3,
-                          style: const TextStyle(height: 1.6, fontSize: 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(item.$1, color: teal, size: 22),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.$2,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.$3,
+                                    style: const TextStyle(
+                                      height: 1.55,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
                 ],
-              ),
-            ),
+              );
+            },
+          ),
           const SizedBox(height: 4),
           const Text(
             'برای توضیح کامل هر بخش، بعداً هم می‌توانی از دکمه '
