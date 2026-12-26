@@ -109,7 +109,7 @@ class EducationStore extends ChangeNotifier {
   static const encryptedPrefix = 'enc:v2:';
   static const walletKey = 'edu.ai.wallet';
 
-  static const currentWalletVersion = 3;
+  static const currentWalletVersion = 4;
 
   /// Retained only for wallets created before v3.
   static const freeUses = 2;
@@ -393,6 +393,7 @@ class EducationStore extends ChangeNotifier {
       'version': currentWalletVersion,
       'credits': 5,
       'successful_uses': 0,
+      'purchase_recovery_required': false,
       'purchase_tokens': <String, dynamic>{},
       'requests': <String, dynamic>{},
       'transactions': <Map<String, dynamic>>[
@@ -471,10 +472,16 @@ class EducationStore extends ChangeNotifier {
       throw const FormatException('Unsupported wallet version');
     }
 
+    final recoveryRequired = source['purchase_recovery_required'];
+    if (recoveryRequired != null && recoveryRequired is! bool) {
+      throw const FormatException('Invalid purchase recovery state');
+    }
+
     final result = <String, dynamic>{
       'version': version,
       'credits': _nonNegativeInt(source['credits'] ?? 0),
       'successful_uses': _nonNegativeInt(source['successful_uses'] ?? 0),
+      'purchase_recovery_required': recoveryRequired == true,
     };
 
     final tokens = <String, dynamic>{};
@@ -632,6 +639,26 @@ class EducationStore extends ChangeNotifier {
         .clamp(0, freeUses)
         .toInt();
   }
+
+  /// A pending/uncertain Bazaar purchase must be restored before another buy.
+  /// Fail closed if the local wallet cannot be read.
+  bool get purchaseRecoveryRequired =>
+      _walletError != null || _wallet['purchase_recovery_required'] == true;
+
+  /// Persists the purchase-recovery guard in the protected wallet, outside
+  /// workspace backup/import/clear operations.
+  Future<void> setPurchaseRecoveryRequired(bool required) =>
+      _serialized(() async {
+        if (_walletError != null) {
+          throw LocalDataException(_walletError!);
+        }
+
+        final wallet = _copyWallet()
+          ..['version'] = currentWalletVersion
+          ..['purchase_recovery_required'] = required;
+
+        await _saveWallet(wallet);
+      });
 
   bool get hasActiveAiRequests => _activeRequests.isNotEmpty;
 
