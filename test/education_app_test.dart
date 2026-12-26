@@ -491,11 +491,6 @@ void main() {
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     await pumpUi(tester);
     final actions = find.byKey(const ValueKey('task_actions_editable-task'));
-    await tester.scrollUntilVisible(
-      actions,
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
     await tester.ensureVisible(actions);
     await tester.pumpAndSettle();
     await tester.tap(actions);
@@ -533,7 +528,10 @@ void main() {
       'dueDate': '2020-01-01',
     });
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
-    await tester.tap(find.text('ساخت برنامه هوشمند'));
+    final smartPlanButton = find.text('ساخت برنامه هوشمند');
+    await tester.ensureVisible(smartPlanButton);
+    await pumpUi(tester);
+    await tester.tap(smartPlanButton);
     await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
     expect(find.text('اعمال برنامه'), findsOneWidget);
@@ -541,7 +539,9 @@ void main() {
     await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
 
-    await tester.tap(find.text('ساخت برنامه هوشمند'));
+    await tester.ensureVisible(smartPlanButton);
+    await pumpUi(tester);
+    await tester.tap(smartPlanButton);
     await pumpUi(tester);
     await tester.tap(find.text('اعمال برنامه'));
     await pumpUi(tester);
@@ -601,11 +601,10 @@ void main() {
     await tester.tap(find.text('افزودن'));
     await pumpUi(tester);
     expect(store.tasks.single['minutes'], 45);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+    final savedTask = find.text('حل تمرین ریاضی');
+    await tester.ensureVisible(savedTask);
     await pumpUi(tester);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await pumpUi(tester);
-    expect(find.text('حل تمرین ریاضی'), findsOneWidget);
+    expect(savedTask, findsOneWidget);
 
     await tester.pumpWidget(frame(ExamsPage(store: store, changed: () {})));
     await tester.tap(find.text('ثبت نمره'));
