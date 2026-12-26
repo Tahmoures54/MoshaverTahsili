@@ -296,12 +296,14 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
             const SizedBox(height: 8),
             const Row(
               children: [
-                'ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج',
-              ].map((label) => Expanded(
-                child: Center(
-                  child: Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              )).toList(),
+                Expanded(child: Center(child: Text('ش', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('ی', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('د', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('س', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('چ', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('پ', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(child: Center(child: Text('ج', style: TextStyle(fontWeight: FontWeight.bold)))),
+              ],
             ),
             const SizedBox(height: 6),
             GridView.count(
