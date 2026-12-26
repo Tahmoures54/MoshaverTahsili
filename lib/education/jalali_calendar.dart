@@ -157,7 +157,7 @@ String formatJalaliDate(
       : '${jalali.day} ${jalaliMonthNames[jalali.month - 1]}';
   final text = _persianDigits(dateText);
   if (!includeWeekday) return text;
-  return '${_jalaliWeekdayNames[date.weekday % 7 + 1 == 8 ? 0 : date.weekday - 1]}، $text';
+  return '${_jalaliWeekdayNames[date.weekday - 1]}، $text';
 }
 
 Future<DateTime?> showJalaliDatePicker(
@@ -237,7 +237,7 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
     setState(() {
       year = nextYear;
       month = nextMonth;
-      day = day.clamp(1, JalaliDate.daysInMonth(year, month));
+      day = day.clamp(1, JalaliDate.daysInMonth(year, month)).toInt();
     });
   }
 
