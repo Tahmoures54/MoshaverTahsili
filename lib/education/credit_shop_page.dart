@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'bazaar_billing_service.dart';
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'ui.dart';
 
 class CreditShopPage extends StatefulWidget {
@@ -639,8 +640,7 @@ class _CreditShopPageState extends State<CreditShopPage> {
       return value.toString().padLeft(2, '0');
     }
 
-    return 'میلادی: ${faNumber('${date.year}/${two(date.month)}/${two(date.day)} '
-    '${two(date.hour)}:${two(date.minute)}')}';
+    return '${formatJalaliDate(date)} · ${faNumber('${two(date.hour)}:${two(date.minute)}')}';
   }
 
   String _status(String status) {
