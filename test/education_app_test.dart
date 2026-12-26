@@ -494,10 +494,12 @@ void main() {
     await tester.scrollUntilVisible(
       actions,
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('planner_list')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(actions);
@@ -539,10 +541,12 @@ void main() {
     await tester.scrollUntilVisible(
       smartPlanButton,
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('planner_list')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await pumpUi(tester);
     await tester.tap(smartPlanButton);
@@ -556,10 +560,12 @@ void main() {
     await tester.scrollUntilVisible(
       smartPlanButton,
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('planner_list')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await pumpUi(tester);
     await tester.tap(smartPlanButton);
@@ -626,10 +632,12 @@ void main() {
     await tester.scrollUntilVisible(
       savedTask,
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('planner_list')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await pumpUi(tester);
     expect(savedTask, findsOneWidget);

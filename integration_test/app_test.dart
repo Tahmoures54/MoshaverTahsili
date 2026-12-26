@@ -90,10 +90,12 @@ void main() {
       await tester.scrollUntilVisible(
         savedTaskTitle,
         280,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('planner_list')),
-          matching: find.byType(Scrollable),
-        ).first,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('planner_list')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await _settleSafely(tester);
       await _pumpUntilFound(
