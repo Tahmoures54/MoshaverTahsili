@@ -46,11 +46,23 @@ class JalaliDate {
     final gm = date.month;
     final gd = date.day;
     const monthDays = <int>[
-      0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334,
+      0,
+      31,
+      59,
+      90,
+      120,
+      151,
+      181,
+      212,
+      243,
+      273,
+      304,
+      334,
     ];
 
     final gy2 = gm > 2 ? gy + 1 : gy;
-    var days = 355666 +
+    var days =
+        355666 +
         365 * gy +
         (gy2 + 3) ~/ 4 -
         (gy2 + 99) ~/ 100 +
@@ -94,17 +106,15 @@ class JalaliDate {
 
 /// Converts a Jalali date to a local Gregorian date without time-zone drift.
 DateTime jalaliToGregorian(int year, int month, int day) {
-  if (month < 1 || month > 12 ||
-      day < 1 || day > JalaliDate.daysInMonth(year, month)) {
+  if (month < 1 ||
+      month > 12 ||
+      day < 1 ||
+      day > JalaliDate.daysInMonth(year, month)) {
     throw ArgumentError('Invalid Jalali date: $year/$month/$day');
   }
 
   final jy = year + 1595;
-  var days = -355668 +
-      365 * jy +
-      (jy ~/ 33) * 8 +
-      ((jy % 33 + 3) ~/ 4) +
-      day;
+  var days = -355668 + 365 * jy + (jy ~/ 33) * 8 + ((jy % 33 + 3) ~/ 4) + day;
 
   if (month < 7) {
     days += (month - 1) * 31;
@@ -133,7 +143,16 @@ DateTime jalaliToGregorian(int year, int month, int day) {
   final monthLengths = <int>[
     31,
     _isGregorianLeapYear(gy) ? 29 : 28,
-    31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
   ];
   var gm = 1;
   while (gm <= 12 && gd > monthLengths[gm - 1]) {
@@ -254,7 +273,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
     final count = JalaliDate.daysInMonth(year, month);
     final selected = JalaliDate(year, month, day);
     final selectedDate = selected.toGregorian();
-    final isSelectedAllowed = !selectedDate.isBefore(widget.firstDate) &&
+    final isSelectedAllowed =
+        !selectedDate.isBefore(widget.firstDate) &&
         !selectedDate.isAfter(widget.lastDate);
     final theme = Theme.of(context);
 
@@ -269,10 +289,11 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
               children: [
                 IconButton(
                   tooltip: 'ماه قبل',
-                  onPressed: _monthAtOrAfter(
-                    JalaliDate(year, month, 1),
-                    JalaliDate(first.year, first.month, 1),
-                  )
+                  onPressed:
+                      _monthAtOrAfter(
+                        JalaliDate(year, month, 1),
+                        JalaliDate(first.year, first.month, 1),
+                      )
                       ? () => _moveMonth(-1)
                       : null,
                   icon: const Icon(Icons.chevron_right),
@@ -288,10 +309,11 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                 ),
                 IconButton(
                   tooltip: 'ماه بعد',
-                  onPressed: _monthAtOrBefore(
-                    JalaliDate(year, month, 1),
-                    JalaliDate(last.year, last.month, 1),
-                  )
+                  onPressed:
+                      _monthAtOrBefore(
+                        JalaliDate(year, month, 1),
+                        JalaliDate(last.year, last.month, 1),
+                      )
                       ? () => _moveMonth(1)
                       : null,
                   icon: const Icon(Icons.chevron_left),
@@ -301,13 +323,62 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
             const SizedBox(height: 8),
             const Row(
               children: [
-                Expanded(child: Center(child: Text('ش', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('ی', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('د', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('س', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('چ', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('پ', style: TextStyle(fontWeight: FontWeight.bold)))),
-                Expanded(child: Center(child: Text('ج', style: TextStyle(fontWeight: FontWeight.bold)))),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'ش',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'ی',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'د',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'س',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'چ',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'پ',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'ج',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -366,8 +437,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
             color: selected
                 ? theme.colorScheme.onPrimary
                 : disabled
-                    ? theme.disabledColor
-                    : theme.colorScheme.onSurface,
+                ? theme.disabledColor
+                : theme.colorScheme.onSurface,
             fontWeight: selected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
