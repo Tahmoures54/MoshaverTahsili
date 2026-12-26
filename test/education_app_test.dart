@@ -275,17 +275,9 @@ void main() {
     expect(find.text('مربی یادگیری من'), findsOneWidget);
     final coachAction = find.byKey(const Key('open_learning_coach'));
     expect(coachAction, findsOneWidget);
-    final coachTile = find.descendant(
-      of: coachAction,
-      matching: find.byType(ListTile),
-    );
-    expect(coachTile, findsOneWidget);
-    expect(tester.widget<ListTile>(coachTile).onTap, isNotNull);
-    // The title can become visible while the full ListTile remains partly
-    // outside the viewport. Bring the actual hit target into view before tap.
-    await tester.ensureVisible(coachTile);
+    await tester.ensureVisible(coachAction);
     await tester.pump();
-    await tester.tap(coachTile);
+    await tester.tap(coachAction);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('قدم بعدی را آگاهانه انتخاب کنیم'), findsOneWidget);
@@ -295,6 +287,10 @@ void main() {
     await tester.ensureVisible(find.text('برنامه مطالعه'));
     await pumpUi(tester);
     expect(find.text('برنامه مطالعه'), findsOneWidget);
+    await tester.ensureVisible(find.text('امکانات بیشتر'));
+    await pumpUi(tester);
+    await tester.tap(find.text('امکانات بیشتر'));
+    await pumpUi(tester);
     await tester.ensureVisible(find.text('روش‌های مؤثر مطالعه'));
     await pumpUi(tester);
     expect(find.text('روش‌های مؤثر مطالعه'), findsOneWidget);
