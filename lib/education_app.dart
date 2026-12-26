@@ -730,12 +730,15 @@ class _WelcomeFeaturePreview extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(11),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
                               .withValues(alpha: .42),
                           borderRadius: BorderRadius.circular(15),
                           border: Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant
-                                .withValues(alpha: .55),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.outlineVariant.withValues(alpha: .55),
                           ),
                         ),
                         child: Row(
@@ -1863,10 +1866,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               children: [
                 ..._dataNotices(store),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 4,
+                    bottom: 8,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 16, color: teal),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 16,
+                        color: teal,
+                      ),
                       const SizedBox(width: 7),
                       Text(
                         'امروز · ${_dateLabel(DateTime.now())}',
@@ -1944,7 +1954,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     _QuickActionGridCard(
                       icon: Icons.style_outlined,
                       title: 'مرور فلش‌کارت‌ها',
-                      subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
+                      subtitle:
+                          '${faNumber(snapshot.dueCards)} کارت آماده مرور',
                       onTap: () => widget.go(3),
                     ),
                   ],
