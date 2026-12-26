@@ -109,8 +109,8 @@ jobs:
       version: ${{ steps.config.outputs.version }}
       artifact_name: ${{ steps.artifact.outputs.name }}
 
-    # Only release-signing and Bazaar configuration are supplied to CI.
-    # AI credentials are user-owned BYOK values and never enter the build.
+    # The publisher's Hormouz key is provided only to protected main/tag builds.
+    # It is compiled into the APK and is extractable after distribution.
     env:
       BAZAAR_RSA_PUBLIC_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.BAZAAR_RSA_PUBLIC_KEY || '' }}
 
@@ -256,7 +256,7 @@ jobs:
       - name: Check release configuration without exposing values
         id: config
         env:
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_KEY || '' }}
         run: |
           set -euo pipefail
           umask 077
@@ -342,7 +342,7 @@ jobs:
         env:
           VERSION: ${{ steps.config.outputs.version }}
           PRODUCTION_READY: ${{ steps.config.outputs.production_ready }}
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_KEY || '' }}
           SIMORGH_HORMOUZ_MODEL: ${{ vars.SIMORGH_HORMOUZ_MODEL }}
         run: |
           set -euo pipefail
@@ -581,7 +581,7 @@ jobs:
             --apksigner "$signer" \
             | tee build/reports/android/signature.txt
 
-      - name: Scan signed APK for AI credentials
+      - name: Scan signed APK for legacy AI markers
         env:
           VERSION: ${{ steps.config.outputs.version }}
         run: |
@@ -618,6 +618,8 @@ jobs:
 
       - name: Redact known sensitive values from text reports
         if: always()
+        env:
+          AI_API_KEY: ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && secrets.AI_API_KEY || '' }}
         run: |
           set -euo pipefail
 
@@ -631,6 +633,7 @@ jobs:
               "RELEASE_KEYSTORE_BASE64",
               "RELEASE_KEYSTORE_PASSWORD",
               "RELEASE_KEY_PASSWORD",
+              "AI_API_KEY",
           )
 
           replacements = set()

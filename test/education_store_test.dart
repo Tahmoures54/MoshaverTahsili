@@ -525,6 +525,26 @@ void main() {
     },
   );
 
+  test(
+    'Bazaar purchase recovery guard survives reopen and workspace reset',
+    () async {
+      final store = await EducationStore.open();
+      await store.setPurchaseRecoveryRequired(true);
+
+      final reopened = await EducationStore.open(preferences: store.prefs);
+      expect(reopened.purchaseRecoveryRequired, isTrue);
+
+      await reopened.saveProfile({'grade': 'هفتم'});
+      await reopened.clear();
+      expect(reopened.purchaseRecoveryRequired, isTrue);
+
+      await reopened.setPurchaseRecoveryRequired(false);
+      expect(reopened.purchaseRecoveryRequired, isFalse);
+      final afterRestore = await EducationStore.open(preferences: store.prefs);
+      expect(afterRestore.purchaseRecoveryRequired, isFalse);
+    },
+  );
+
   test('workspace reset preserves wallet and financial history', () async {
     final store = await EducationStore.open();
     await store.grantProduct(

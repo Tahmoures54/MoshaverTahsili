@@ -98,6 +98,7 @@ class EducationStore extends ChangeNotifier {
     required this.cipher,
     @visibleForTesting Future<bool> Function(String key)? removePreference,
   }) : _wallet = _emptyWallet(),
+       _purchaseRecoveryRequired = _readPurchaseRecoveryRequired(prefs),
        _removePreference = removePreference ?? prefs.remove;
 
   final SharedPreferences prefs;
@@ -108,6 +109,7 @@ class EducationStore extends ChangeNotifier {
 
   static const encryptedPrefix = 'enc:v2:';
   static const walletKey = 'edu.ai.wallet';
+  static const purchaseRecoveryKey = 'edu.billing.purchase_recovery_required';
 
   static const currentWalletVersion = 3;
 
@@ -146,7 +148,17 @@ class EducationStore extends ChangeNotifier {
   Future<void> _tail = Future<void>.value();
 
   Map<String, dynamic> _wallet;
+  bool _purchaseRecoveryRequired;
   String? _walletError;
+
+  static bool _readPurchaseRecoveryRequired(SharedPreferences prefs) {
+    try {
+      return prefs.getBool(purchaseRecoveryKey) ?? false;
+    } on Object {
+      // An unreadable guard must block another purchase until restore.
+      return true;
+    }
+  }
 
   bool _disposed = false;
   bool _initialized = false;
@@ -632,6 +644,27 @@ class EducationStore extends ChangeNotifier {
         .clamp(0, freeUses)
         .toInt();
   }
+
+  /// A pending/uncertain Bazaar purchase must be restored before another buy.
+  /// Fail closed if the local wallet cannot be read.
+  bool get purchaseRecoveryRequired =>
+      _walletError != null || _purchaseRecoveryRequired;
+
+  /// Persists a non-sensitive recovery guard outside workspace backup/import/
+  /// clear. It is a local crash-recovery marker, not a tamper-proof ledger.
+  Future<void> setPurchaseRecoveryRequired(bool required) =>
+      _serialized(() async {
+        final saved = await prefs.setBool(purchaseRecoveryKey, required);
+        if (!saved) {
+          throw const LocalDataException(
+            'وضعیت بازیابی خرید در دستگاه ذخیره نشد. '
+            'پیش از پرداخت دوباره، وضعیت خرید را بررسی کن.',
+          );
+        }
+
+        _purchaseRecoveryRequired = required;
+        _emitChange();
+      });
 
   bool get hasActiveAiRequests => _activeRequests.isNotEmpty;
 
