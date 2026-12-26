@@ -56,7 +56,7 @@ jobs:
        github.event.pull_request.head.ref == 'feat/simorgh-learning-companion-rebuild-20261224' ||
        github.event.pull_request.head.ref == 'feat/simorgh-design-system-refresh-20261224' ||
        github.event.pull_request.head.ref == 'ui/chat-reading-experience-20261225' ||
-       github.event.pull_request.head.ref == 'feature/flashcard-review-experience-20261226' ||
+       github.event.pull_request.head.ref == 'feature/flashcard-review-experience-20261226'
       ) &&
       github.event.pull_request.head.repo.full_name == github.repository
     permissions:
