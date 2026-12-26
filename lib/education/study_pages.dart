@@ -775,6 +775,7 @@ class _PlannerPageState extends State<PlannerPage> {
         label: const Text('افزودن برنامه'),
       ),
       body: ListView(
+        key: const Key('planner_list'),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
         children: [
           Card(
