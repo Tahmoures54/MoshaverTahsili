@@ -146,6 +146,11 @@ DateTime jalaliToGregorian(int year, int month, int day) {
 bool _isGregorianLeapYear(int year) =>
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
 
+String formatJalaliMonth(DateTime date) {
+  final jalali = JalaliDate.fromGregorian(date);
+  return '${jalaliMonthNames[jalali.month - 1]} ${_persianDigits(jalali.year.toString())}';
+}
+
 String formatJalaliDate(
   DateTime date, {
   bool includeWeekday = false,
