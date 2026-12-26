@@ -748,7 +748,7 @@ class AnalyticsPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'از ${_jalaliDateText(week.start)}\nمیلادی',
+                'از ${_jalaliDateText(week.start)}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 11, height: 1.6),
               ),
