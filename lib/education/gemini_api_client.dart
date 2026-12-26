@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'ai_credential_validator.dart';
+
 /// Minimal, bounded Gemini REST client used to validate a user-owned key.
 /// Never includes credentials or raw provider error bodies in exceptions.
 class GeminiApiClient {
@@ -33,10 +35,8 @@ class GeminiApiClient {
   final Duration _timeout;
 
   Future<void> validateCredential(String credential) async {
-    final key = credential.trim();
-    if (key.isEmpty ||
-        key.length > 512 ||
-        RegExp(r'[\u0000-\u0020\u007F]').hasMatch(key)) {
+    final key = normalizeValidAiCredential(credential);
+    if (key == null) {
       throw const GeminiCredentialException(
         GeminiCredentialError.invalidInput,
         'کلید واردشده معتبر نیست.',

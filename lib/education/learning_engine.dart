@@ -205,9 +205,9 @@ double? examPercent(Entry exam) {
   final s = score.toDouble();
   final m = max.toDouble();
 
-  if (!s.isFinite || !m.isFinite || m <= 0 || s < 0 || s > m) {
-    return null;
-  }
+  // A zero or negative maximum is invalid, never a zero-percent exam.
+  if (!s.isFinite || !m.isFinite || m <= 0) return null;
+  if (s < 0 || s > m) return null;
 
   return s / m * 100;
 }
@@ -870,7 +870,14 @@ LearningReport buildLearningReport({
       });
 
       if (hasCertainChronology) {
-        final ordered = [...values]..sort((a, b) => a.date!.compareTo(b.date!));
+        final ordered = [...values]
+          ..sort((a, b) {
+            final aDate = a.date;
+            final bDate = b.date;
+            if (aDate == null) return bDate == null ? 0 : -1;
+            if (bDate == null) return 1;
+            return aDate.compareTo(bDate);
+          });
 
         final earlierSum = ordered
             .take(ordered.length - 1)
@@ -1140,7 +1147,11 @@ List<String> dailySuggestions({
           })
           .toList()
         ..sort((a, b) {
-          final dateOrder = a.date!.compareTo(b.date!);
+          final aDate = a.date;
+          final bDate = b.date;
+          if (aDate == null) return bDate == null ? 0 : -1;
+          if (bDate == null) return 1;
+          final dateOrder = aDate.compareTo(bDate);
           return dateOrder != 0 ? dateOrder : a.subject.compareTo(b.subject);
         });
 

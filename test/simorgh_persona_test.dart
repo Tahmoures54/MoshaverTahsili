@@ -122,5 +122,16 @@ void main() {
       expect(primary, contains('جمله‌ها کوتاه'));
       expect(university, contains('مقطع اعلام‌شده دانشگاهی است'));
     });
+
+    test('invalid or non-object profile JSON becomes an empty object', () {
+      for (final context in ['not json', '[]', 'null', '"text"']) {
+        final prompt = buildSimorghSystemPrompt(studentContext: context);
+        expect(
+          prompt,
+          contains('<student_profile_json>\n{}\n</student_profile_json>'),
+          reason: context,
+        );
+      }
+    });
   });
 }

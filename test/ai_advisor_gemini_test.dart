@@ -114,6 +114,56 @@ void main() {
     },
   );
 
+  test('Gemini mode rejects whitespace in a provider credential', () async {
+    var sent = false;
+    final service = AiAdvisorService(
+      useGeminiApi: true,
+      credentialProvider: () async => 'key with spaces',
+      client: MockClient((_) async {
+        sent = true;
+        return http.Response('{}', 200);
+      }),
+    );
+
+    await expectLater(
+      service.ask(profile: null, history: const [], question: 'یک پرسش آموزشی'),
+      throwsA(
+        isA<AiException>().having(
+          (error) => error.kind,
+          'kind',
+          AiErrorKind.configuration,
+        ),
+      ),
+    );
+    expect(sent, isFalse);
+    service.dispose();
+  });
+
+  test('Gemini mode rejects an empty candidates list before .first', () async {
+    var sent = false;
+    final service = AiAdvisorService(
+      useGeminiApi: true,
+      credentialProvider: () async => 'one-time-user-key',
+      client: MockClient((_) async {
+        sent = true;
+        return http.Response(jsonEncode({'candidates': <dynamic>[]}), 200);
+      }),
+    );
+
+    await expectLater(
+      service.ask(profile: null, history: const [], question: 'یک پرسش آموزشی'),
+      throwsA(
+        isA<AiException>().having(
+          (error) => error.kind,
+          'kind',
+          AiErrorKind.response,
+        ),
+      ),
+    );
+    expect(sent, isTrue);
+    service.dispose();
+  });
+
   test('Gemini mode rejects incomplete or blocked candidates', () async {
     final service = AiAdvisorService(
       useGeminiApi: true,

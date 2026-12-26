@@ -63,6 +63,7 @@ VERSION_VALUE_PATTERN = re.compile(
 
 TRUE_VALUES = {"true", "1", "yes", "on"}
 FALSE_VALUES = {"false", "0", "no", "off"}
+MAX_AI_CREDENTIAL_LENGTH = 512
 
 
 class ConfigurationError(Exception):
@@ -357,8 +358,13 @@ def build_configuration(root: Path) -> dict[str, object]:
 
     hormouz_api_key = environment_value("AI_API_KEY")
     if hormouz_api_key and (
-        any(ord(character) < 32 for character in hormouz_api_key)
-        or len(hormouz_api_key) > 4096
+        len(hormouz_api_key) > MAX_AI_CREDENTIAL_LENGTH
+        or any(
+            character.isspace()
+            or ord(character) < 32
+            or 127 <= ord(character) <= 159
+            for character in hormouz_api_key
+        )
     ):
         raise ConfigurationError("AI_API_KEY is invalid.")
 

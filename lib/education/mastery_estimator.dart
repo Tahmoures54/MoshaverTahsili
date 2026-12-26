@@ -526,8 +526,11 @@ List<TopicMastery> estimateTopicMastery(
       var weight = _qualityWeight(review.quality);
 
       if (halfLifeDays != null) {
-        // Option validation and filtering guarantee both values exist here.
-        final age = referenceTime!.difference(review.reviewedAt!);
+        final reference = referenceTime;
+        final reviewedAt = review.reviewedAt;
+        if (reference == null || reviewedAt == null) continue;
+
+        final age = reference.difference(reviewedAt);
         final ageDays = age.inMicroseconds / Duration.microsecondsPerDay;
 
         final decay = math.pow(0.5, ageDays / halfLifeDays).toDouble();

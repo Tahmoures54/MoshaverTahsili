@@ -669,14 +669,22 @@ class BazaarBillingService {
       var existing = 0;
       var skipped = 0;
       var failed = 0;
+      var unresolvedKnownProduct = false;
       var pending = false;
 
       final unique = <String, VerifiedPurchase>{};
       final conflictingTokens = <String>{};
 
       for (final purchase in purchases) {
+        final knownProduct = CreditCatalog.byId(purchase.productId) != null;
+
         if (!_isValidRestoredPurchase(purchase)) {
+          // Keep the public skip count compatible with existing callers. An
+          // unrelated SKU is harmless to our wallet, but a malformed record
+          // for one of OUR products still needs reconciliation and must keep
+          // the recovery guard engaged.
           skipped++;
+          if (knownProduct) unresolvedKnownProduct = true;
           continue;
         }
 
@@ -746,10 +754,15 @@ class BazaarBillingService {
         }
       }
 
-      // Skipped records are not enough to safely reconcile an uncertain
-      // payment. Require a clean restore before enabling another purchase.
+      // Unknown/non-catalog products (skipped) must not block new purchases;
+      // only unresolved attempts for OUR products keep the guard engaged.
+      // Keep skipped/failed result counters backward-compatible; the separate
+      // flag prevents a malformed known product from being hidden by a skip.
       final recoveryRequired =
-          pending || failed > 0 || skipped > 0 || _state.pendingGateway != null;
+          pending ||
+          failed > 0 ||
+          unresolvedKnownProduct ||
+          _state.pendingGateway != null;
       if (recoveryRequired) _state.recoveryRequired = true;
       await store.setPurchaseRecoveryRequired(recoveryRequired);
       _state.recoveryRequired = recoveryRequired;

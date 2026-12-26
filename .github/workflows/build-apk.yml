@@ -46,17 +46,22 @@ env:
     -Dorg.gradle.jvmargs=-Xmx3g
 
 jobs:
-  # One-time, narrowly scoped formatter repair for the trusted release PR.
-  # This job has write access only for this exact same-repository branch.
+  # Prefix-based formatter repair for trusted same-repository PR branches.
+  # This job has write access only for the exact same-repository head branch.
+  # New release/feature branches are auto-formatted without editing dated
+  # branch names here; the repository guard keeps write/push in-repo.
   format-release-branch:
     if: >-
       github.event_name == 'pull_request' &&
-      (github.event.pull_request.head.ref == 'release/prepare-v1' ||
-       github.event.pull_request.head.ref == 'security/byok-gemini' ||
-       github.event.pull_request.head.ref == 'feat/simorgh-learning-companion-rebuild-20261224' ||
-       github.event.pull_request.head.ref == 'feat/simorgh-design-system-refresh-20261224' ||
-       github.event.pull_request.head.ref == 'ui/chat-reading-experience-20261225' ||
-       github.event.pull_request.head.ref == 'feature/flashcard-review-experience-20261226'
+      (
+        startsWith(github.event.pull_request.head.ref, 'release/') ||
+        startsWith(github.event.pull_request.head.ref, 'feat/') ||
+        startsWith(github.event.pull_request.head.ref, 'feature/') ||
+        startsWith(github.event.pull_request.head.ref, 'ui/') ||
+        startsWith(github.event.pull_request.head.ref, 'security/') ||
+        startsWith(github.event.pull_request.head.ref, 'fix/') ||
+        startsWith(github.event.pull_request.head.ref, 'hotfix/') ||
+        startsWith(github.event.pull_request.head.ref, 'arena/')
       ) &&
       github.event.pull_request.head.repo.full_name == github.repository
     permissions:

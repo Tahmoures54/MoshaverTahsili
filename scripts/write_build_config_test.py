@@ -36,5 +36,22 @@ class WriteBuildConfigTests(unittest.TestCase):
             self.assertNotIn("canary-deepseek-secret", serialized)
             self.assertNotIn("AI_API_KEY", serialized)
 
+    def test_hormouz_key_rejects_internal_whitespace_without_leaking_it(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "config.json"
+            environment = os.environ.copy()
+            environment.update({
+                "AI_API_KEY": "canary key",
+                "SIMORGH_HORMOUZ_MODEL": "deepseek-chat",
+            })
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(output)],
+                cwd=SCRIPT.parent.parent, env=environment,
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists())
+            self.assertNotIn("canary key", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

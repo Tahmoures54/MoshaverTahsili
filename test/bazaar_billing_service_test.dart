@@ -234,8 +234,36 @@ void main() {
       expect(result.skipped, 3);
       expect(result.credited, 0);
       expect(result.message, contains('مورد نامعتبر یا نامرتبط پردازش نشد'));
+      expect(service.requiresPurchaseRecovery, isTrue);
       expect(store.credits, 5);
       expect(gateway.consumes, 0);
+    },
+  );
+
+  test('unknown catalog products do not block future purchases', () async {
+    final (store, gateway, service) = await setup();
+    await store.setPurchaseRecoveryRequired(true);
+    expect(service.requiresPurchaseRecovery, isTrue);
+
+    gateway.inventory = [verifiedPurchase(id: 'some-other-sku')];
+    final result = await service.restorePurchases();
+    expect(result.skipped, 1);
+    expect(result.credited, 0);
+    // The unrelated SKU must not keep the recovery guard engaged.
+    expect(service.requiresPurchaseRecovery, isFalse);
+    expect(store.purchaseRecoveryRequired, isFalse);
+    // A real purchase is still allowed afterwards.
+    expect((await service.buy('credit_10')).credited, 1);
+  });
+
+  test(
+    'known product with malformed metadata still requires restore',
+    () async {
+      final (store, gateway, service) = await setup();
+      gateway.inventory = [verifiedPurchase(package: 'other.app')];
+      final result = await service.restorePurchases();
+      expect(result.skipped, 1);
+      expect(service.requiresPurchaseRecovery, isTrue);
     },
   );
 

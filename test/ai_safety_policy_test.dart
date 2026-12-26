@@ -104,4 +104,24 @@ void main() {
       );
     },
   );
+
+  test('honors an explicit zero history limit and rejects invalid limits', () {
+    const history = [
+      {'role': 'user', 'content': 'می‌خوام خودمو بکشم'},
+    ];
+
+    expect(
+      AiSafetyPolicy.assessTurn(
+        'یک سؤال ریاضی دارم',
+        history,
+        maxPriorUserMessages: 0,
+      ).shouldBlockRemoteAi,
+      isFalse,
+    );
+    expect(
+      () =>
+          AiSafetyPolicy.assessRemoteHistory(history, maxPriorUserMessages: -2),
+      throwsArgumentError,
+    );
+  });
 }

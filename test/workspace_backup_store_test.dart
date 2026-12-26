@@ -62,6 +62,40 @@ void main() {
   });
 
   test(
+    'partial import failure rolls back already-written workspace sections',
+    () async {
+      final initial = await EducationStore.open();
+      await initial.saveProfile({'nickname': 'قدیمی'});
+      await initial.addTask({'id': 'old-task', 'title': 'کار قبلی'});
+
+      final prefs = initial.prefs;
+      final originalProfile = prefs.getString('edu.profile');
+      final originalTasks = prefs.getString('edu.tasks');
+      final store = await EducationStore.open(
+        preferences: prefs,
+        removePreference: (key) async {
+          if (key == 'edu.tasks') return false;
+          return prefs.remove(key);
+        },
+      );
+      final backup = WorkspaceBackup.encode({
+        'edu.profile': {'nickname': 'جدید'},
+      }, DateTime(2026, 12, 26));
+
+      // The profile write happens before the failing tasks removal. The
+      // rollback is best-effort, not a process-crash-safe transaction.
+      await expectLater(
+        store.importBackup(backup),
+        throwsA(isA<LocalDataException>()),
+      );
+      expect(prefs.getString('edu.profile'), originalProfile);
+      expect(prefs.getString('edu.tasks'), originalTasks);
+      expect(store.profile?['nickname'], 'قدیمی');
+      expect(store.tasks.single['id'], 'old-task');
+    },
+  );
+
+  test(
     'applyPlanDates stores planner dates on the matching tasks only',
     () async {
       final store = await EducationStore.open();

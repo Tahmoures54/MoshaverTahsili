@@ -686,6 +686,7 @@ class _QuizResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percentage = result.percentage;
+    final coveragePercentage = result.coveragePercentage;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -708,11 +709,10 @@ class _QuizResultView extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       'پوشش آزمون: ' +
-                          (result.coveragePercentage == null
+                          (coveragePercentage == null
                               ? '—'
                               : faNumber(
-                                      result.coveragePercentage!
-                                          .toStringAsFixed(1),
+                                      coveragePercentage.toStringAsFixed(1),
                                     ) +
                                     '٪'),
                     ),
@@ -870,7 +870,7 @@ class _QuestionEditorDialogState extends State<_QuestionEditorDialog> {
       value == null || value.trim().isEmpty ? 'این فیلد الزامی است.' : null;
 
   void _save() {
-    if (!_form.currentState!.validate()) return;
+    if (_form.currentState?.validate() != true) return;
     final question = AssessmentQuestion.fromMap({
       'id': _quizId('question'),
       'grade': _grade.text.trim(),

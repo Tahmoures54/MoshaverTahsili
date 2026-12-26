@@ -429,9 +429,10 @@ class _AdvisorPageState extends State<AdvisorPage> {
     }
 
     // Preserve request IDs so transcript retries cannot evaluate twice.
+    final previousAppliedRequestIds = previous?['appliedRequestIds'];
     final appliedIds = <String>{
-      if (previous?['appliedRequestIds'] is List)
-        ...(previous!['appliedRequestIds'] as List).whereType<String>(),
+      if (previousAppliedRequestIds is List)
+        ...previousAppliedRequestIds.whereType<String>(),
     };
 
     if (appliedRequestId != null) {
@@ -998,7 +999,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
     final generation = _generation;
 
     final session = _teachingSession;
-    final lessonActive = session != null && !session.isComplete;
+    final sessionId = _teachingSessionId;
+    final lessonActive =
+        session != null && sessionId != null && !session.isComplete;
 
     final preparation = lessonActive && _preparedPrompt == text;
 
@@ -1010,9 +1013,9 @@ class _AdvisorPageState extends State<AdvisorPage> {
       'content': text,
       'status': 'pending',
       'createdAt': DateTime.now().toIso8601String(),
-      if (lessonActive) ...{
-        'teachingSessionId': _teachingSessionId,
-        'teachingSnapshot': _sessionRecord(session, id: _teachingSessionId!),
+      if (session != null && sessionId != null && !session.isComplete) ...{
+        'teachingSessionId': sessionId,
+        'teachingSnapshot': _sessionRecord(session, id: sessionId),
         'teachingPreparation': preparation,
       },
     };
@@ -1213,9 +1216,10 @@ class _AdvisorPageState extends State<AdvisorPage> {
         );
       }
 
-      final profile = store.profile == null
+      final storedProfile = store.profile;
+      final profile = storedProfile == null
           ? null
-          : Map<String, dynamic>.from(store.profile!);
+          : Map<String, dynamic>.from(storedProfile);
 
       final answer = await service.ask(
         profile: profile,
