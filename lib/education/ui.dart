@@ -364,11 +364,7 @@ class SimorghHomeHero extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [
-                Color(0xFF168FA0),
-                Color(0xFF126F88),
-                Color(0xFF12465F),
-              ],
+              colors: [Color(0xFF168FA0), Color(0xFF126F88), Color(0xFF12465F)],
             ),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: simorghGold.withValues(alpha: .42)),
@@ -506,9 +502,7 @@ class NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = warning
-        ? const Color(0xFFFFF5E5)
-        : simorghSkyTint;
+    final background = warning ? const Color(0xFFFFF5E5) : simorghSkyTint;
 
     final foreground = warning ? const Color(0xFF8A4B12) : navy;
 
