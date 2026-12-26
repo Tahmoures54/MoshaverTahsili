@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart';
 import 'ui.dart';
 
@@ -224,7 +225,7 @@ String buildFamilyProgressReport({
           'و هفت روز آینده ثبت نشده است.',
     for (final entry in upcoming)
       '- ${_reportSubject(entry.item['subject'])}'
-          ' · ${faNumber(isoDay(entry.date!))}',
+          ' · ${formatJalaliDate(entry.date!)}',
     if (overdueDeadlines > 0)
       'امتحان‌های ثبت‌شده با تاریخ گذشته: '
           '${faNumber(overdueDeadlines)} مورد. '
