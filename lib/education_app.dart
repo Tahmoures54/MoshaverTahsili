@@ -2338,7 +2338,6 @@ class _QuickActionGridCard extends StatelessWidget {
 
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
-    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
