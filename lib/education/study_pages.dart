@@ -512,7 +512,7 @@ class _PlannerPageState extends State<PlannerPage> {
               const Icon(Icons.calendar_month_outlined, size: 19),
               const SizedBox(width: 8),
               const Expanded(child: Text('تقویم هفتگی', style: TextStyle(fontWeight: FontWeight.bold))),
-              Text(formatJalaliDate(weekStart, includeYear: false), style: Theme.of(context).textTheme.bodySmall),
+              Text(formatJalaliMonth(weekStart), style: Theme.of(context).textTheme.bodySmall),
             ]),
             const SizedBox(height: 12),
             Row(children: [
@@ -546,7 +546,9 @@ class _PlannerPageState extends State<PlannerPage> {
     final weekday = weekdayLabels[date.weekday - 1];
     final day = JalaliDate.fromGregorian(date).day;
     final colors = Theme.of(context).colorScheme;
-    return InkWell(
+    return Tooltip(
+      message: formatJalaliDate(date, includeWeekday: true),
+      child: InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => setState(() => selectedCalendarDate = date),
       child: Container(
@@ -564,6 +566,7 @@ class _PlannerPageState extends State<PlannerPage> {
           const SizedBox(height: 5),
           Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: count > 0 ? (isSelected ? colors.primary : colors.tertiary) : Colors.transparent)),
         ]),
+      ),
       ),
     );
   }
@@ -2282,7 +2285,7 @@ class _TaskDialogState extends State<_TaskDialog> {
         : DateTime(now.year - 5);
     final lastDate = dueDate.isAfter(DateTime(now.year + 5))
         ? DateTime(dueDate.year, 12, 31)
-        : DateTime(now.year + 5);
+        : DateTime(now.year + 5, 12, 31);
     final picked = await showJalaliDatePicker(
       context: context,
       initialDate: dueDate,
