@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'education_store.dart';
-import 'offline_quiz_page.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
-import 'jalali_calendar.dart';
+import 'offline_quiz_page.dart';
 import 'ui.dart';
 
 const simorghStudyDownloadUrl = 'https://cafebazaar.ir/app/ir.moshaver.tahsili';
@@ -301,7 +301,7 @@ class _PlannerPageState extends State<PlannerPage> {
     final now = DateTime.now();
 
     final picked = await showJalaliDatePicker(
-      context: context,
+      context,
       initialDate: now,
       firstDate: DateTime(now.year - 10),
       lastDate: DateTime(now.year + 5, 12, 31),
@@ -552,13 +552,9 @@ class _PlannerPageState extends State<PlannerPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              'برنامه ' +
-                  formatJalaliDate(selected, includeWeekday: true) +
-                  ': ' +
-                  faNumber(selectedTasks.length) +
-                  ' کار · ' +
-                  faNumber(selectedMinutes) +
-                  ' دقیقه',
+              'برنامه ${formatJalaliDate(selected, includeWeekday: true)}: '
+              '${faNumber(selectedTasks.length)} کار · '
+              '${faNumber(selectedMinutes)} دقیقه',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -2349,13 +2345,13 @@ class _TaskDialogState extends State<_TaskDialog> {
   Future<void> pickDate() async {
     final now = DateTime.now();
     final firstDate = dueDate.isBefore(DateTime(now.year - 5))
-        ? DateTime(dueDate.year, 1, 1)
+        ? DateTime(dueDate.year)
         : DateTime(now.year - 5);
     final lastDate = dueDate.isAfter(DateTime(now.year + 5))
         ? DateTime(dueDate.year, 12, 31)
         : DateTime(now.year + 5, 12, 31);
     final picked = await showJalaliDatePicker(
-      context: context,
+      context,
       initialDate: dueDate,
       firstDate: firstDate,
       lastDate: lastDate,
