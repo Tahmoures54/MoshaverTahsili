@@ -2,7 +2,7 @@
 
 > **وضعیت در main تا 2026-12-26:** این سند شرح مسیر BYOK/Gemini است و معماری فعال نسخه فعلی نیست. صفحه و کد Gemini در مخزن باقی مانده‌اند، اما مسیر فعال اپ از Hormouz با کلید ناشرِ تزریق‌شده در build استفاده می‌کند. کلید ناشر داخل APK قرار می‌گیرد و قابل استخراج است. این سند را به‌عنوان توصیف رفتار APK فعلی یا تضمین امنیت آن استفاده نکنید.
 
-Status: historical design reference. The client-side Gemini BYOK flow, settings UI, encrypted storage, request-time credential resolution, CI removal of shared AI build credentials, signed-APK marker scan, and automated widget coverage are implemented on `security/byok-gemini`. This PR remains draft until the real-device and release-signing gates below are closed.
+Status: archived reference. Some BYOK/Gemini implementation code and tests remain in the repository, but they are not the active AI connection used by the current main release. The current app uses the publisher's Hormouz key embedded at build time. The remaining sections below describe the historical BYOK design only; they are not evidence that the current APK is key-free.
 
 ## Goals and non-goals
 
