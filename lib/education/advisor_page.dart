@@ -1723,8 +1723,8 @@ class _AdvisorPageState extends State<AdvisorPage> {
         ),
         const SizedBox(height: 12),
         Text(
-          'متن پیام‌ها برای پاسخ‌گویی به سرویس بیرونی '
-          'ارسال می‌شود؛ اطلاعات شخصی یا حساس ننویس.',
+          'برای راهنمایی آنلاین، متن پرسش و بخش مرتبط گفت‌وگو به ابرهوش فرستاده می‌شود؛ '
+          'نام، شماره تماس یا اطلاعات شناسایی‌کننده وارد نکن.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: colors.onSurfaceVariant,
@@ -1754,26 +1754,25 @@ class _AdvisorPageState extends State<AdvisorPage> {
       if (result == false && mounted) {
         showMessage(
           context,
-          'اشتراک‌گذاری در دسترس نیست. از گزینه کپی استفاده کن.',
+          'هم‌رسانی در دسترس نیست. از گزینه کپی استفاده کن.',
         );
       }
     } on MissingPluginException {
       if (mounted) {
         showMessage(
           context,
-          'اشتراک‌گذاری در این نسخه در دسترس نیست. پاسخ را کپی کن.',
+          'هم‌رسانی در این نسخه در دسترس نیست. پاسخ را کپی کن.',
         );
       }
     } on PlatformException {
       if (mounted) {
         showMessage(
           context,
-          'باز کردن پنجره اشتراک‌گذاری ممکن نشد. پاسخ را کپی کن.',
+          'باز کردن پنجره هم‌رسانی ممکن نشد. پاسخ را کپی کن.',
         );
       }
     } on Object {
-      if (mounted)
-        showMessage(context, 'اشتراک‌گذاری ممکن نشد. دوباره تلاش کن.');
+      if (mounted) showMessage(context, 'هم‌رسانی ممکن نشد. دوباره تلاش کن.');
     }
   }
 
@@ -1916,7 +1915,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
                 ],
               ),
               Text(
-                'هنگام اشتراک‌گذاری، پیش از فرستادن اطلاعات شخصی را بررسی کن.',
+                'پیش از هم‌رسانی، محتوای پاسخ را مرور کن.',
                 style: TextStyle(color: secondary, fontSize: 10, height: 1.5),
               ),
             ],

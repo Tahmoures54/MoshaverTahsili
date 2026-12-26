@@ -9,7 +9,7 @@ class AiServiceInfoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('مشاور هوشمند سیمرغ')),
+      appBar: AppBar(title: const Text('ابرهوش سیمرغ')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -17,13 +17,13 @@ class AiServiceInfoPage extends StatelessWidget {
             Icon(Icons.cloud_done_outlined, size: 52, color: colors.primary),
             const SizedBox(height: 16),
             Text(
-              'اتصال هوش مصنوعی سیمرغ از طریق هرموز',
+              'راهنمایی آنلاین با ابرهوش سیمرغ',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             const Text(
-              'برای استفاده از مشاور، نیازی به ساخت حساب هرموز یا واردکردن API Key نداری. درخواست فقط هنگام انتخاب قابلیت مشاور، از طریق HTTPS به API هرموز ارسال می‌شود.',
+              'برای دریافت راهنمایی آنلاین، متن پرسش و بخش مرتبط گفت‌وگو از طریق اتصال امن برای پردازش فرستاده می‌شود. نیازی به ساخت حساب یا تنظیمات فنی نداری.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -35,23 +35,23 @@ class AiServiceInfoPage extends StatelessWidget {
                   children: const [
                     _InfoRow(
                       icon: Icons.key_off_outlined,
-                      title: 'بدون نیاز به کلید شخصی',
+                      title: 'بدون تنظیمات اضافه',
                       detail:
                           'کلید متعلق به ناشر است؛ برای استفاده از مشاور نیازی به دریافت یا واردکردن کلید نداری.',
                     ),
                     SizedBox(height: 16),
                     _InfoRow(
                       icon: Icons.lock_outline,
-                      title: 'ارسال آگاهانه به هرموز',
+                      title: 'ارسال فقط هنگام استفاده',
                       detail:
-                          'متن پرسش و زمینه لازم برای پاسخ به API هرموز فرستاده می‌شود؛ اطلاعات حساس را وارد نکن.',
+                          'فقط محتوای لازم برای پاسخ به ابرهوش فرستاده می‌شود؛ اطلاعات شناسایی‌کننده را در پیام ننویس.',
                     ),
                     SizedBox(height: 16),
                     _InfoRow(
                       icon: Icons.offline_bolt_outlined,
                       title: 'امکانات محلی همیشه در دسترس',
                       detail:
-                          'برنامه‌ریزی، ثبت نمره، آزمون و مرور بدون اتصال هوش مصنوعی نیز کار می‌کنند.',
+                          'برنامه‌ریزی، ثبت نمره، آزمون و مرور بدون ابرهوش هم کار می‌کنند.',
                     ),
                   ],
                 ),
@@ -59,7 +59,7 @@ class AiServiceInfoPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'کلید API ناشر داخل فایل نصب برنامه قرار دارد و ممکن است استخراج شود؛ ناشر باید سقف مصرف را در هرموز تنظیم و مصرف را پایش کند. پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. اطلاعات حساس مانند شماره تماس، نشانی و کد شناسایی را وارد نکن.',
+              'پاسخ‌های ابرهوش ممکن است اشتباه یا ناقص باشند؛ برای تصمیم‌های مهم، آن‌ها را با معلم یا منبع معتبر بررسی کن. شماره تماس، نشانی و اطلاعات شناسایی را در پیام ننویس.',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
