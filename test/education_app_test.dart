@@ -136,18 +136,36 @@ void main() {
       await tester.tap(privacyDetails);
       await pumpUi(tester);
       expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
-      await tester.ensureVisible(find.text('بزن بریم'));
-      await pumpUi(tester);
-      await tester.tap(find.text('بزن بریم'));
+      final startButton = find.byKey(const Key('start_button'));
+      await tester.dragUntilVisible(
+        startButton,
+        find.byType(Scrollable).first,
+        const Offset(0, -300),
+      );
+      await tester.pump();
+      expect(tester.widget<FilledButton>(startButton).onPressed, isNull);
+      await tester.tap(startButton);
       await pumpUi(tester);
       expect(find.text('پایه تحصیلی'), findsNothing);
-      await tester.ensureVisible(find.byType(CheckboxListTile));
+
+      final consentCheckbox = find.byType(CheckboxListTile);
+      await tester.dragUntilVisible(
+        consentCheckbox,
+        find.byType(Scrollable).first,
+        const Offset(0, -300),
+      );
+      await tester.pump();
+      await tester.tap(consentCheckbox);
       await pumpUi(tester);
-      await tester.tap(find.byType(CheckboxListTile));
-      await pumpUi(tester);
-      await tester.ensureVisible(find.text('بزن بریم'));
-      await pumpUi(tester);
-      await tester.tap(find.text('بزن بریم'));
+
+      await tester.dragUntilVisible(
+        startButton,
+        find.byType(Scrollable).first,
+        const Offset(0, -300),
+      );
+      await tester.pump();
+      expect(tester.widget<FilledButton>(startButton).onPressed, isNotNull);
+      await tester.tap(startButton);
       await pumpUi(tester);
       expect(find.text('مقطع تحصیلی'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, 'سارا احمدی');
