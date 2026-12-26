@@ -10,6 +10,7 @@ import 'education/backup_page.dart';
 import 'education/credit_shop_page.dart';
 import 'education/education_store.dart';
 import 'education/learning_coach_page.dart';
+import 'education/jalali_calendar.dart';
 import 'education/ai_service_info_page.dart';
 import 'education/learning_engine.dart';
 import 'education/help_center_page.dart';
@@ -85,12 +86,7 @@ DateTime _startOfDay(DateTime value) {
 }
 
 String _dateLabel(DateTime date) {
-  final local = date.toLocal();
-  final month = local.month.toString().padLeft(2, '0');
-  final day = local.day.toString().padLeft(2, '0');
-
-  // This is a Gregorian date, not a Jalali conversion.
-  return faNumber('${local.year}/$month/$day');
+  return formatJalaliDate(date.toLocal());
 }
 
 String? _validateFullName(String? value) {
@@ -2293,7 +2289,7 @@ class _LocalProgressPage extends StatelessWidget {
                   ),
                   const SimorghSectionTitle(
                     title: 'زمان ثبت‌شده روزانه',
-                    subtitle: 'تاریخ‌ها میلادی هستند.',
+                    subtitle: 'تاریخ‌ها شمسی هستند.',
                   ),
                   Card(
                     child: Padding(
