@@ -542,7 +542,8 @@ class _PlannerPageState extends State<PlannerPage> {
       return due.length >= 10 && due.substring(0, 10) == key;
     }).length;
     final isSelected = date.year == selected.year && date.month == selected.month && date.day == selected.day;
-    final weekday = formatJalaliDate(date, includeWeekday: true).split('،').first;
+    const weekdayLabels = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    final weekday = weekdayLabels[date.weekday - 1];
     final day = JalaliDate.fromGregorian(date).day;
     final colors = Theme.of(context).colorScheme;
     return InkWell(
