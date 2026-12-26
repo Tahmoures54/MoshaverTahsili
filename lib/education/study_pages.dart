@@ -497,13 +497,23 @@ class _PlannerPageState extends State<PlannerPage> {
     final current = JalaliDate.fromGregorian(selectedCalendarDate);
     var year = current.year;
     var month = current.month + delta;
-    if (month < 1) { year--; month = 12; }
-    else if (month > 12) { year++; month = 1; }
+    if (month < 1) {
+      year--;
+      month = 12;
+    } else if (month > 12) {
+      year++;
+      month = 1;
+    }
     final day = current.day.clamp(1, JalaliDate.daysInMonth(year, month));
-    setState(() { selectedCalendarDate = jalaliToGregorian(year, month, day); });
+    setState(() {
+      selectedCalendarDate = jalaliToGregorian(year, month, day);
+    });
   }
 
-  List<Map<String, dynamic>> _tasksForCalendarDate(List<Map<String, dynamic>> tasks, DateTime date) {
+  List<Map<String, dynamic>> _tasksForCalendarDate(
+    List<Map<String, dynamic>> tasks,
+    DateTime date,
+  ) {
     final key = isoDay(date);
     return tasks.where((task) {
       if (task['done'] == true) {
@@ -516,12 +526,19 @@ class _PlannerPageState extends State<PlannerPage> {
   }
 
   Widget _monthCalendar(List<Map<String, dynamic>> tasks) {
-    final selected = DateTime(selectedCalendarDate.year, selectedCalendarDate.month, selectedCalendarDate.day);
+    final selected = DateTime(
+      selectedCalendarDate.year,
+      selectedCalendarDate.month,
+      selectedCalendarDate.day,
+    );
     final jalaliMonth = JalaliDate.fromGregorian(selected);
     final firstDay = jalaliToGregorian(jalaliMonth.year, jalaliMonth.month, 1);
     final leading = (firstDay.weekday + 1) % 7;
     final selectedTasks = _tasksForCalendarDate(tasks, selected);
-    final selectedMinutes = selectedTasks.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
+    final selectedMinutes = selectedTasks.fold<int>(
+      0,
+      (sum, task) => sum + _safeTaskMinutes(task),
+    );
     const weekdayLabels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
     final colors = Theme.of(context).colorScheme;
     return Card(
@@ -530,37 +547,112 @@ class _PlannerPageState extends State<PlannerPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              const Icon(Icons.calendar_month_outlined, size: 20),
-              const SizedBox(width: 8),
-              Expanded(child: Text('تقویم شمسی', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold))),
-              IconButton(tooltip: 'ماه قبل', visualDensity: VisualDensity.compact, onPressed: () => _changeCalendarMonth(-1), icon: const Icon(Icons.chevron_right)),
-              Text(formatJalaliMonth(firstDay), style: const TextStyle(fontWeight: FontWeight.bold)),
-              IconButton(tooltip: 'ماه بعد', visualDensity: VisualDensity.compact, onPressed: () => _changeCalendarMonth(1), icon: const Icon(Icons.chevron_left)),
-            ]),
-            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => setState(() => selectedCalendarDate = DateTime.now()), child: const Text('رفتن به امروز'))),
+            Row(
+              children: [
+                const Icon(Icons.calendar_month_outlined, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'تقویم شمسی',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'ماه قبل',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _changeCalendarMonth(-1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+                Text(
+                  formatJalaliMonth(firstDay),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                IconButton(
+                  tooltip: 'ماه بعد',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _changeCalendarMonth(1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => selectedCalendarDate = DateTime.now()),
+                child: const Text('رفتن به امروز'),
+              ),
+            ),
             const SizedBox(height: 4),
-            Row(children: [for (final label in weekdayLabels) Expanded(child: Center(child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold, color: colors.onSurfaceVariant))))]),
+            Row(
+              children: [
+                for (final label in weekdayLabels)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
             GridView.count(
-              crossAxisCount: 7, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: 0.92,
-              children: [for (var index = 0; index < 42; index++) _monthDayCell(firstDay.add(Duration(days: index - leading)), jalaliMonth, tasks, selected)],
+              crossAxisCount: 7,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 5,
+              crossAxisSpacing: 5,
+              childAspectRatio: 0.92,
+              children: [
+                for (var index = 0; index < 42; index++)
+                  _monthDayCell(
+                    firstDay.add(Duration(days: index - leading)),
+                    jalaliMonth,
+                    tasks,
+                    selected,
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
-            Text('برنامه ' + formatJalaliDate(selected, includeWeekday: true) + ': ' + faNumber(selectedTasks.length) + ' کار · ' + faNumber(selectedMinutes) + ' دقیقه', style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'برنامه ' +
+                  formatJalaliDate(selected, includeWeekday: true) +
+                  ': ' +
+                  faNumber(selectedTasks.length) +
+                  ' کار · ' +
+                  faNumber(selectedMinutes) +
+                  ' دقیقه',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _monthDayCell(DateTime date, JalaliDate visibleMonth, List<Map<String, dynamic>> tasks, DateTime selected) {
+  Widget _monthDayCell(
+    DateTime date,
+    JalaliDate visibleMonth,
+    List<Map<String, dynamic>> tasks,
+    DateTime selected,
+  ) {
     final jalali = JalaliDate.fromGregorian(date);
-    final inMonth = jalali.year == visibleMonth.year && jalali.month == visibleMonth.month;
-    final isSelected = date.year == selected.year && date.month == selected.month && date.day == selected.day;
+    final inMonth =
+        jalali.year == visibleMonth.year && jalali.month == visibleMonth.month;
+    final isSelected =
+        date.year == selected.year &&
+        date.month == selected.month &&
+        date.day == selected.day;
     final now = DateTime.now();
-    final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
     final count = _tasksForCalendarDate(tasks, date).length;
     final colors = Theme.of(context).colorScheme;
     return Tooltip(
@@ -572,13 +664,44 @@ class _PlannerPageState extends State<PlannerPage> {
           decoration: BoxDecoration(
             color: isSelected ? colors.primaryContainer : null,
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: isSelected ? colors.primary : isToday ? colors.tertiary : colors.outlineVariant.withValues(alpha: 0.55), width: isSelected || isToday ? 1.4 : 0.7),
+            border: Border.all(
+              color: isSelected
+                  ? colors.primary
+                  : isToday
+                  ? colors.tertiary
+                  : colors.outlineVariant.withValues(alpha: 0.55),
+              width: isSelected || isToday ? 1.4 : 0.7,
+            ),
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(faNumber(jalali.day), style: TextStyle(fontWeight: isSelected || isToday ? FontWeight.bold : FontWeight.normal, color: !inMonth ? colors.onSurfaceVariant.withValues(alpha: 0.45) : isSelected ? colors.onPrimaryContainer : null)),
-            const SizedBox(height: 3),
-            Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: count > 0 ? (isSelected ? colors.primary : colors.tertiary) : Colors.transparent)),
-          ]),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                faNumber(jalali.day),
+                style: TextStyle(
+                  fontWeight: isSelected || isToday
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: !inMonth
+                      ? colors.onSurfaceVariant.withValues(alpha: 0.45)
+                      : isSelected
+                      ? colors.onPrimaryContainer
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: count > 0
+                      ? (isSelected ? colors.primary : colors.tertiary)
+                      : Colors.transparent,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
