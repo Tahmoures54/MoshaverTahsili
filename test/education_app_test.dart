@@ -491,11 +491,8 @@ void main() {
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
     await pumpUi(tester);
     final actions = find.byKey(const ValueKey('task_actions_editable-task'));
-    await tester.scrollUntilVisible(
-      actions,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(actions);
+    await tester.pumpAndSettle();
     await tester.tap(actions);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش'));
