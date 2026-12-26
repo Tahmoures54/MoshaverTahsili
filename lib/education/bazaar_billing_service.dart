@@ -728,11 +728,13 @@ class BazaarBillingService {
           failed++;
         } on LocalDataException {
           _state.recoveryRequired = true;
+          await store.setPurchaseRecoveryRequired(true);
 
           // Stop on wallet persistence failure.
           rethrow;
         } on Object {
           _state.recoveryRequired = true;
+          await store.setPurchaseRecoveryRequired(true);
 
           // Unexpected grant errors are not treated as harmless skips.
           throw const BillingException(
