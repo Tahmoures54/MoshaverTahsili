@@ -287,6 +287,7 @@ class BazaarBillingService {
     }
 
     _state = _states[store] ??= _BillingOperationState();
+    _state.recoveryRequired = store.purchaseRecoveryRequired;
   }
 
   static final Expando<_BillingOperationState> _states =
@@ -318,7 +319,8 @@ class BazaarBillingService {
         _disconnecting != null;
   }
 
-  bool get requiresPurchaseRecovery => _state.recoveryRequired;
+  bool get requiresPurchaseRecovery =>
+      _state.recoveryRequired || store.purchaseRecoveryRequired;
 
   bool get isConfigured {
     return publicKey.isNotEmpty && catalogConfirmed && supportedPlatform;
@@ -603,7 +605,7 @@ class BazaarBillingService {
         throw const BillingException('بسته پر سیمرغ ناشناخته یا نامعتبر است.');
       }
 
-      if (_state.recoveryRequired) {
+      if (requiresPurchaseRecovery) {
         throw const BillingException(
           'وضعیت خرید قبلی هنوز کامل بررسی نشده است. '
           'پیش از پرداخت دوباره، بازیابی خریدها را اجرا کن.',
@@ -612,7 +614,9 @@ class BazaarBillingService {
 
       await _safe<void>(_connect);
 
-      // From this point onward a payment might have occurred.
+      // Persist before opening the payment flow. If the process is killed,
+      // the next app launch must restore purchases before another charge.
+      await store.setPurchaseRecoveryRequired(true);
       _state.recoveryRequired = true;
 
       VerifiedPurchase purchase;
@@ -623,6 +627,7 @@ class BazaarBillingService {
         );
       } on BillingException catch (error) {
         if (error.cancelled) {
+          await store.setPurchaseRecoveryRequired(false);
           _state.recoveryRequired = false;
         }
 
@@ -634,7 +639,10 @@ class BazaarBillingService {
       // Storage failures propagate. Recovery remains required.
       final result = await _creditAndConsume(purchase, productId);
 
-      _state.recoveryRequired = !result.consumed;
+      final recoveryRequired = !result.consumed;
+      if (recoveryRequired) _state.recoveryRequired = true;
+      await store.setPurchaseRecoveryRequired(recoveryRequired);
+      _state.recoveryRequired = recoveryRequired;
 
       return BillingResult(
         credited: result.credited ? 1 : 0,
@@ -737,8 +745,11 @@ class BazaarBillingService {
 
       // Skipped records are not enough to safely reconcile an uncertain
       // payment. Require a clean restore before enabling another purchase.
-      _state.recoveryRequired =
+      final recoveryRequired =
           pending || failed > 0 || skipped > 0 || _state.pendingGateway != null;
+      if (recoveryRequired) _state.recoveryRequired = true;
+      await store.setPurchaseRecoveryRequired(recoveryRequired);
+      _state.recoveryRequired = recoveryRequired;
 
       return BillingResult(
         credited: credited,
