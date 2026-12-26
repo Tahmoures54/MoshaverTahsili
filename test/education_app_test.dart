@@ -129,13 +129,13 @@ void main() {
       expect(find.text('مشاور هوشمند'), findsOneWidget);
       expect(find.text('فلش‌کارت و مرور'), findsOneWidget);
       expect(find.text('سخنی با اولیا و دانش‌آموزان گرامی'), findsOneWidget);
-      expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
-      final privacyDetails = find.text('جزئیات حریم خصوصی و نکات مهم');
+      expect(find.text('جزئیات داده‌ها و راهنمای استفاده'), findsOneWidget);
+      final privacyDetails = find.text('جزئیات داده‌ها و راهنمای استفاده');
       await tester.ensureVisible(privacyDetails);
       await pumpUi(tester);
       await tester.tap(privacyDetails);
       await pumpUi(tester);
-      expect(find.text('جزئیات حریم خصوصی و نکات مهم'), findsOneWidget);
+      expect(find.text('جزئیات داده‌ها و راهنمای استفاده'), findsOneWidget);
       final startButton = find.byKey(const Key('start_button'));
       await tester.dragUntilVisible(
         startButton,
