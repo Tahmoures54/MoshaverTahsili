@@ -64,7 +64,7 @@ README و اسناد آمادگی انتشار، BYOK Gemini یا gateway بدو
 
 **اصلاح این شاخه:** وضعیت بازیابی اکنون در wallet رمزنگاری‌شده و خارج از workspace backup/clear ذخیره می‌شود؛ پیش از شروع پنجره پرداخت ثبت و پس از restore موفق پاک می‌شود. تست بازگشایی store/service و بازیابی توکن اضافه شده است.
 
-### 6. پیگیری محصولی — پیشرفت راهنمای مطالعه در backup/clear نیست
+### 7. پیگیری محصولی — پیشرفت راهنمای مطالعه در backup/clear نیست
 
 صفحه `StudyTipsPage` سه مقدار پیشرفت را در SharedPreferences جدا از `EducationStore` ذخیره می‌کند: روش انتخاب‌شده، تمرین‌های تکمیل‌شده و بازخورد. این مقادیر در workspace backup/export نیستند و `EducationStore.clear()` نیز آن‌ها را حذف نمی‌کند.
 
