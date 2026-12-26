@@ -61,7 +61,8 @@ jobs:
         startsWith(github.event.pull_request.head.ref, 'security/') ||
         startsWith(github.event.pull_request.head.ref, 'fix/') ||
         startsWith(github.event.pull_request.head.ref, 'hotfix/') ||
-        startsWith(github.event.pull_request.head.ref, 'arena/')
+        startsWith(github.event.pull_request.head.ref, 'arena/') ||
+        startsWith(github.event.pull_request.head.ref, 'design/')
       ) &&
       github.event.pull_request.head.repo.full_name == github.repository
     permissions:
