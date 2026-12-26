@@ -1894,10 +1894,12 @@ class EducationStore extends ChangeNotifier {
     return data.length;
   });
 
-  /// Deletes only the study workspace.
+  /// Deletes only the study workspace through [clear].
   ///
   /// Wallet balance, purchase tokens and financial history are not deleted.
-  /// Caught failures trigger best-effort rollback of all workspace keys.
+  /// Caught failures trigger best-effort rollback of all workspace keys. This
+  /// is not an atomic transaction: process termination between key removals
+  /// can leave a partially cleared workspace until the next explicit restore.
   Future<void> clear() => _serialized(() async {
     final previousStored = _snapshotStoredWorkspace();
     final previousSecure = _snapshotSecureWorkspace();

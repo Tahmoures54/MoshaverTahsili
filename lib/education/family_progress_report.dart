@@ -134,7 +134,11 @@ String buildFamilyProgressReport({
           })
           .toList()
         ..sort((a, b) {
-          final dateOrder = a.date!.compareTo(b.date!);
+          final aDate = a.date;
+          final bDate = b.date;
+          if (aDate == null) return bDate == null ? 0 : -1;
+          if (bDate == null) return 1;
+          final dateOrder = aDate.compareTo(bDate);
 
           if (dateOrder != 0) return dateOrder;
 

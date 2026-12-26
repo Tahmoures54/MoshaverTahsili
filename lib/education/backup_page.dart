@@ -52,7 +52,8 @@ class _BackupInputFormatter extends TextInputFormatter {
 /// - EducationStore.importBackup must validate independently.
 /// - Wallet, purchase history and protected service ledger data must not
 ///   be imported from user-controlled backups.
-/// - Import should be atomic or support reliable rollback.
+/// - Import supports best-effort rollback for caught failures, but is not an
+///   atomic transaction after process termination.
 /// - Native openBackup must enforce file-size limits before loading the file.
 class BackupPage extends StatefulWidget {
   const BackupPage({super.key, required this.store});

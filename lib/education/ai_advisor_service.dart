@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'ai_credential_store.dart';
+import 'ai_credential_validator.dart';
 import 'ai_safety_policy.dart';
 import 'education_store.dart';
 import 'simorgh_persona.dart';
@@ -173,8 +174,7 @@ class AiAdvisorService {
 
   void _validateConfiguration() {
     if ((apiKey.isEmpty && credentialProvider == null) ||
-        apiKey.contains('\r') ||
-        apiKey.contains('\n') ||
+        (apiKey.isNotEmpty && normalizeValidAiCredential(apiKey) == null) ||
         model.isEmpty ||
         model.length > 200 ||
         (useGeminiApi && !RegExp(r'^gemini-[a-z0-9.-]+$').hasMatch(model)) ||
@@ -446,8 +446,9 @@ class AiAdvisorService {
     try {
       _checkCancelled(abort);
 
-      if (ledger?.walletError != null) {
-        throw LocalDataException(ledger!.walletError!);
+      final walletError = ledger?.walletError;
+      if (walletError != null) {
+        throw LocalDataException(walletError);
       }
 
       // Recover a durable answer without requiring network configuration
@@ -493,12 +494,10 @@ class AiAdvisorService {
         );
       }
 
-      final credential = credentialProvider == null
-          ? apiKey
-          : (await credentialProvider!())?.trim() ?? '';
-      if (credential.isEmpty ||
-          credential.contains('\r') ||
-          credential.contains('\n')) {
+      final provider = credentialProvider;
+      final rawCredential = provider == null ? apiKey : await provider();
+      final credential = normalizeValidAiCredential(rawCredential ?? '');
+      if (credential == null) {
         throw const AiException(
           AiErrorKind.configuration,
           'برای گفت‌وگوی آنلاین، کلید شخصی Gemini را در تنظیمات ثبت کن.',

@@ -280,7 +280,11 @@ LearningCoachPlan buildLearningCoachPlan({
           return days >= 0 && days <= 3;
         },
       ).toList()..sort((a, b) {
-        final dateOrder = a.date!.compareTo(b.date!);
+        final aDate = a.date;
+        final bDate = b.date;
+        if (aDate == null) return bDate == null ? 0 : -1;
+        if (bDate == null) return 1;
+        final dateOrder = aDate.compareTo(bDate);
         if (dateOrder != 0) return dateOrder;
 
         return _cleanCoachText(
@@ -630,8 +634,9 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       }
 
       final snapshot = _readCoachSnapshot(widget.store, now);
+      final plan = snapshot.plan;
 
-      if (!snapshot.isUsable) {
+      if (snapshot.errors.isNotEmpty || plan == null) {
         showMessage(context, 'اطلاعات فعلی قابل بررسی نیست؛ قدمی اضافه نشد.');
         return;
       }
@@ -640,7 +645,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       // An exam, card or task may no longer justify the displayed action.
       LearningCoachStep? currentStep;
 
-      for (final step in snapshot.plan!.steps) {
+      for (final step in plan.steps) {
         if (_coachStepKey(step) == key &&
             step.minutes == displayedStep.minutes) {
           currentStep = step;
@@ -711,12 +716,23 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
       cards: widget.store.cards,
       now: now,
     );
+    final adherence = report.adherence;
     final theme = Theme.of(context);
     final maxCompleted = report.weeks.fold<int>(
       0,
       (maximum, week) =>
           week.completedMinutes > maximum ? week.completedMinutes : maximum,
     );
+
+    String trendLabel(double? trend, int examCount) {
+      if (trend == null) {
+        return 'بر پایه ${faNumber(examCount)} آزمون؛ '
+            'روند زمانی هنوز قابل محاسبه نیست.';
+      }
+
+      return 'تغییر آخرین نمره نسبت به میانگین آزمون‌های قبلی: '
+          '${trend >= 0 ? '+' : ''}${faNumber(trend.round())} واحد درصد';
+    }
 
     return [
       const SizedBox(height: 20),
@@ -780,10 +796,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    subject.trend == null
-                        ? 'بر پایه ${faNumber(subject.examCount)} آزمون؛ روند زمانی هنوز قابل محاسبه نیست.'
-                        : 'تغییر آخرین نمره نسبت به میانگین آزمون‌های قبلی: '
-                              '${subject.trend! >= 0 ? '+' : ''}${faNumber(subject.trend!.round())} واحد درصد',
+                    trendLabel(subject.trend, subject.examCount),
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 10),
@@ -844,12 +857,12 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
           ),
         ),
       ),
-      if (report.adherenceSample >= 3 && report.adherence != null)
+      if (report.adherenceSample >= 3 && adherence != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
             'از ${faNumber(report.adherenceSample)} کار دارای موعد در ۱۴ روز گذشته، '
-            '${faNumber((report.adherence! * 100).round())}٪ تکمیل شده است.',
+            '${faNumber((adherence * 100).round())}٪ تکمیل شده است.',
             style: theme.textTheme.bodySmall,
           ),
         ),
@@ -952,7 +965,9 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
     _CoachSnapshot snapshot,
     String displayedDay,
   ) {
-    final plan = snapshot.plan!;
+    final plan = snapshot.plan;
+    if (plan == null) return _buildErrorContent(context, snapshot);
+
     final colors = Theme.of(context).colorScheme;
 
     final progress = (plan.plannedMinutes / snapshot.dailyMinutes)

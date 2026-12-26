@@ -376,10 +376,13 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     _grade = gradeYears.containsKey(storedGrade) ? storedGrade : 'متوسطه اول';
 
     final storedYear = _storedText(current['year']);
+    final years = gradeYears[_grade] ?? const <String>['هفتم'];
 
-    _year = gradeYears[_grade]!.contains(storedYear)
-        ? storedYear
-        : gradeYears[_grade]!.first;
+    if (years.contains(storedYear)) {
+      _year = storedYear;
+    } else {
+      _year = years.isEmpty ? 'هفتم' : years.first;
+    }
   }
 
   @override
@@ -545,9 +548,12 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                           : (value) {
                               if (value == null) return;
 
+                              final years = gradeYears[value];
+                              if (years == null || years.isEmpty) return;
+
                               setState(() {
                                 _grade = value;
-                                _year = gradeYears[value]!.first;
+                                _year = years.first;
                               });
                             },
                     ),
@@ -560,7 +566,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                         labelText: 'پایه یا ترم تحصیلی',
                       ),
                       items: [
-                        for (final value in gradeYears[_grade]!)
+                        for (final value in gradeYears[_grade] ?? const <String>[])
                           DropdownMenuItem(value: value, child: Text(value)),
                       ],
                       onChanged: _saving
@@ -2057,6 +2063,7 @@ class _DailySuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nextExamDate = snapshot.nextExamDate;
     final suggestions = <Widget>[
       if (snapshot.overdueTasks > 0)
         _QuickAction(
@@ -2067,12 +2074,12 @@ class _DailySuggestions extends StatelessWidget {
               'یکی را انتخاب کن یا زمانش را جابه‌جا کن.',
           onTap: () => go(1),
         ),
-      if (snapshot.nextExamDate != null)
+      if (nextExamDate != null)
         _QuickAction(
           icon: Icons.flag_outlined,
           title: 'آمادگی برای امتحان ${snapshot.nextExamSubject}',
           subtitle:
-              'امتحان پیش‌رو در ${_dateLabel(snapshot.nextExamDate!)}؛ '
+              'امتحان پیش‌رو در ${_dateLabel(nextExamDate)}؛ '
               'یک مرور یا نمونه‌سؤال کوتاه شروع خوبی است.',
           onTap: () => go(1),
         ),
@@ -2394,6 +2401,7 @@ class _LocalProgressPage extends StatelessWidget {
           animation: store,
           builder: (context, _) {
             final snapshot = _LearningSnapshot.fromStore(store, DateTime.now());
+            final average = snapshot.average;
 
             final subjects = snapshot.subjectAverages.entries.toList()
               ..sort((a, b) => a.key.compareTo(b.key));
@@ -2490,9 +2498,9 @@ class _LocalProgressPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            snapshot.average == null
+                            average == null
                                 ? 'هنوز داده معتبری نداریم'
-                                : '${faNumber(snapshot.average!.toStringAsFixed(1))}٪',
+                                : '${faNumber(average.toStringAsFixed(1))}٪',
                             style: const TextStyle(
                               fontSize: 25,
                               fontWeight: FontWeight.w800,

@@ -55,6 +55,7 @@ void main() {
 
     await expectLater(store.save('  '), throwsFormatException);
     await expectLater(store.save('key with spaces'), throwsFormatException);
+    await expectLater(store.save('key\u00a0with-nbsp'), throwsFormatException);
     expect(await store.hasCredential, isFalse);
   });
 

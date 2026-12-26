@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ai_credential_validator.dart';
 import 'education_store.dart';
 
 /// Stores a user-owned provider credential separately from student records.
@@ -13,7 +14,6 @@ class AiCredentialStore {
 
   static const storageKey = 'edu.ai.byok.gemini.v1';
   static const preferenceKey = 'simorgh.ai.byok.gemini.v1';
-  static const _maxCredentialLength = 512;
 
   final SharedPreferences? _preferences;
   final SecureLocalCipher _cipher;
@@ -39,10 +39,11 @@ class AiCredentialStore {
 
     try {
       final plaintext = await _cipher.decrypt(ciphertext, key: storageKey);
-      if (!_isValidCredential(plaintext)) {
+      final normalized = normalizeValidAiCredential(plaintext);
+      if (normalized == null) {
         throw const AiCredentialUnavailableException();
       }
-      return plaintext;
+      return normalized;
     } on AiCredentialUnavailableException {
       rethrow;
     } on Object {
@@ -54,8 +55,8 @@ class AiCredentialStore {
   ///
   /// A failed encryption leaves the previous credential untouched.
   Future<void> save(String credential) async {
-    final normalized = credential.trim();
-    if (!_isValidCredential(normalized)) {
+    final normalized = normalizeValidAiCredential(credential);
+    if (normalized == null) {
       throw const FormatException('کلید واردشده معتبر نیست.');
     }
 
@@ -75,11 +76,6 @@ class AiCredentialStore {
   Future<void> delete() async {
     final prefs = await _prefs;
     await prefs.remove(preferenceKey);
-  }
-
-  static bool _isValidCredential(String value) {
-    if (value.isEmpty || value.length > _maxCredentialLength) return false;
-    return !RegExp(r'[\u0000-\u001F\u007F\s]').hasMatch(value);
   }
 }
 

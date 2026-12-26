@@ -105,11 +105,36 @@ void main() {
       }),
     );
 
-    await expectLater(
-      client.validateCredential('key with spaces'),
-      throwsA(isA<GeminiCredentialException>()),
-    );
+    for (final invalid in ['key with spaces', 'key\u00a0with-nbsp']) {
+      await expectLater(
+        client.validateCredential(invalid),
+        throwsA(isA<GeminiCredentialException>()),
+      );
+    }
     expect(sent, isFalse);
+    client.dispose();
+  });
+
+  test('rejects an empty candidates list as an invalid response', () async {
+    final client = GeminiApiClient(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'candidates': <dynamic>[]}),
+          200,
+        ),
+      ),
+    );
+
+    await expectLater(
+      client.validateCredential('user-secret-key'),
+      throwsA(
+        isA<GeminiCredentialException>().having(
+          (error) => error.kind,
+          'kind',
+          GeminiCredentialError.response,
+        ),
+      ),
+    );
     client.dispose();
   });
 

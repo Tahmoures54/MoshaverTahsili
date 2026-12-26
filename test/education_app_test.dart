@@ -627,6 +627,12 @@ void main() {
     },
   );
 
+  test('examPercentage rejects a zero maximum instead of dividing by zero', () {
+    expect(examPercentage({'score': 0, 'max': 0}), isNull);
+    expect(examPercentage({'score': 1, 'max': 0}), isNull);
+    expect(examPercentage({'score': 1, 'max': -1}), isNull);
+  });
+
   testWidgets('study task and exam forms validate and persist input', (
     tester,
   ) async {
