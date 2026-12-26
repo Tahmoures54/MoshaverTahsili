@@ -90,8 +90,9 @@ void main() {
       await tester.scrollUntilVisible(
         savedTaskTitle,
         280,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.byType(Scrollable).last,
       );
+      await _settleSafely(tester);
       await _pumpUntilFound(
         tester,
         savedTaskTitle,
