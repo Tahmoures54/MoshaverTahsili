@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart';
 import 'mastery_estimator.dart';
 import 'ui.dart';
@@ -71,15 +72,7 @@ String _minutesText(int? minutes) {
       : '${faNumber(minutes)} دقیقه';
 }
 
-/// The underlying engine uses Gregorian DateTime values.
-/// Keep this label explicit rather than implying a Jalali conversion.
-String _gregorianDateText(DateTime date) {
-  final year = date.year.toString().padLeft(4, '0');
-  final month = date.month.toString().padLeft(2, '0');
-  final day = date.day.toString().padLeft(2, '0');
-
-  return faNumber('$year/$month/$day');
-}
+String _jalaliDateText(DateTime date) => formatJalaliDate(date);
 
 // ---------------------------------------------------------------------------
 // Page
@@ -719,7 +712,7 @@ class AnalyticsPage extends StatelessWidget {
     return Semantics(
       label:
           'بازه ${faNumber(number)}، '
-          'از ${_gregorianDateText(week.start)} میلادی',
+          'از ${_jalaliDateText(week.start)}',
       value:
           'برنامه‌ریزی‌شده: ${_minutesText(planned)}، '
           'انجام‌شده: ${_minutesText(completed)}',
@@ -755,7 +748,7 @@ class AnalyticsPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'از ${_gregorianDateText(week.start)}\nمیلادی',
+                'از ${_jalaliDateText(week.start)}\nمیلادی',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 11, height: 1.6),
               ),
