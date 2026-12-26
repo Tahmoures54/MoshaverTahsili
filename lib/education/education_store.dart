@@ -1414,6 +1414,21 @@ class EducationStore extends ChangeNotifier {
     return _mutateList('edu.tasks', (all) => [snapshot, ...all]);
   }
 
+  Future<void> updateTask(String id, Map<String, dynamic> value) {
+    _validateId(id, limit: 512);
+    final snapshot = _detachedMap(value);
+
+    return _mutateList('edu.tasks', (all) {
+      final index = all.indexWhere((item) => item['id']?.toString() == id);
+      if (index < 0) {
+        throw const LocalDataException('برنامه موردنظر پیدا نشد.');
+      }
+
+      all[index] = {...all[index], ...snapshot, 'id': id, 'updatedAt': _now()};
+      return all;
+    });
+  }
+
   Future<void> toggleTask(String id) {
     _validateId(id, limit: 512);
 

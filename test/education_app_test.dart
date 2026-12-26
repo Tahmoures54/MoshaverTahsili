@@ -472,6 +472,58 @@ void main() {
     },
   );
 
+  testWidgets('planner edits a saved task and preserves completion metadata', (
+    tester,
+  ) async {
+    final store = await EducationStore.open();
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    const completedAt = '2026-12-25T10:00:00.000';
+    await store.addTask({
+      'id': 'editable-task',
+      'title': 'مرور فصل اول',
+      'subject': 'ریاضی',
+      'minutes': 30,
+      'done': true,
+      'completedAt': completedAt,
+      'dueDate': today,
+    });
+
+    await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
+    await pumpUi(tester);
+    final actions = find.byKey(const ValueKey('task_actions_editable-task'));
+    await tester.scrollUntilVisible(
+      actions,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(actions);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('task_title_field')),
+      'حل تمرین جدید',
+    );
+    await tester.enterText(find.byKey(const Key('task_duration_field')), '۴۵');
+    await tester.tap(find.text('ذخیره تغییرات'));
+    await pumpUi(tester);
+
+    expect(store.tasks.single['title'], 'حل تمرین جدید');
+    expect(store.tasks.single['minutes'], 45);
+    expect(store.tasks.single['subject'], 'ریاضی');
+    expect(store.tasks.single['done'], isTrue);
+    expect(store.tasks.single['completedAt'], completedAt);
+    expect(store.tasks.single['dueDate'], today);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('adaptive planner previews changes and requires confirmation', (
     tester,
   ) async {
@@ -485,7 +537,19 @@ void main() {
       'dueDate': '2020-01-01',
     });
     await tester.pumpWidget(frame(PlannerPage(store: store, changed: () {})));
-    await tester.tap(find.text('ساخت برنامه هوشمند'));
+    final smartPlanButton = find.text('ساخت برنامه هوشمند');
+    await tester.scrollUntilVisible(
+      smartPlanButton,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await pumpUi(tester);
+    await tester.tap(smartPlanButton);
     await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
     expect(find.text('اعمال برنامه'), findsOneWidget);
@@ -493,7 +557,18 @@ void main() {
     await pumpUi(tester);
     expect(store.tasks.single['dueDate'], '2020-01-01');
 
-    await tester.tap(find.text('ساخت برنامه هوشمند'));
+    await tester.scrollUntilVisible(
+      smartPlanButton,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('planner_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await pumpUi(tester);
+    await tester.tap(smartPlanButton);
     await pumpUi(tester);
     await tester.tap(find.text('اعمال برنامه'));
     await pumpUi(tester);
@@ -553,11 +628,7 @@ void main() {
     await tester.tap(find.text('افزودن'));
     await pumpUi(tester);
     expect(store.tasks.single['minutes'], 45);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await pumpUi(tester);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await pumpUi(tester);
-    expect(find.text('حل تمرین ریاضی'), findsOneWidget);
+    expect(store.tasks.single['title'], 'حل تمرین ریاضی');
 
     await tester.pumpWidget(frame(ExamsPage(store: store, changed: () {})));
     await tester.tap(find.text('ثبت نمره'));

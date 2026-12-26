@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart';
 import 'ui.dart';
 
@@ -809,7 +810,7 @@ class _LearningCoachPageState extends State<LearningCoachPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${faNumber(week.start.day)} ${faNumber(week.start.month)}',
+                        formatJalaliDate(week.start),
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
