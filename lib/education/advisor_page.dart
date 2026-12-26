@@ -1724,7 +1724,7 @@ class _AdvisorPageState extends State<AdvisorPage> {
         const SizedBox(height: 12),
         Text(
           'برای راهنمایی آنلاین، متن پرسش و بخش مرتبط گفت‌وگو به ابرهوش فرستاده می‌شود؛ '
-          'اطلاعات شناسایی‌کننده وارد نکن.',
+          'نام، شماره تماس یا اطلاعات شناسایی‌کننده وارد نکن.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: colors.onSurfaceVariant,
