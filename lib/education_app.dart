@@ -714,33 +714,67 @@ class _WelcomeFeaturePreview extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          for (final item in _items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth < 360 ? 1 : 2;
+              final itemWidth =
+                  (constraints.maxWidth - (columns - 1) * 10) / columns;
+
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
-                  Icon(item.$1, color: teal, size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.$2,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                  for (final item in _items)
+                    SizedBox(
+                      width: itemWidth,
+                      child: Container(
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: .42),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.outlineVariant.withValues(alpha: .55),
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.$3,
-                          style: const TextStyle(height: 1.6, fontSize: 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(item.$1, color: teal, size: 22),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.$2,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.$3,
+                                    style: const TextStyle(
+                                      height: 1.55,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
                 ],
-              ),
-            ),
+              );
+            },
+          ),
           const SizedBox(height: 4),
           const Text(
             'برای توضیح کامل هر بخش، بعداً هم می‌توانی از دکمه '
@@ -1831,6 +1865,36 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ..._dataNotices(store),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 4,
+                    bottom: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 16,
+                        color: teal,
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          'امروز · ${_dateLabel(DateTime.now())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 SimorghHomeHero(
                   nickname: nickname,
                   gradeLine: _profileGradeLine(profile),
@@ -1862,62 +1926,93 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       'مطالعه یا اثبات کیفیت یادگیری نیستند.',
                   icon: Icons.timer_outlined,
                 ),
-                const SimorghSectionTitle(title: 'دسترسی سریع'),
-                _QuickAction(
-                  key: const Key('open_learning_coach'),
-                  icon: Icons.auto_awesome_outlined,
-                  title: 'مربی یادگیری من',
-                  subtitle:
-                      'قدم‌های کوتاه بر اساس نمره‌ها، برنامه‌ها و مرورهای ثبت‌شده',
-                  onTap: () => _open(LearningCoachPage(store: store)),
+                const SimorghSectionTitle(
+                  title: 'دسترسی سریع',
+                  subtitle: 'چهار بخش اصلی همیشه در دسترس‌اند.',
                 ),
-                _QuickAction(
-                  icon: Icons.calendar_month_outlined,
-                  title: 'برنامه مطالعه',
-                  subtitle: 'افزودن کار و تنظیم برنامه هوشمند',
-                  onTap: () => widget.go(1),
+                GridView.count(
+                  key: const Key('home_primary_actions'),
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 360
+                      ? 0.7
+                      : 0.9,
+                  children: [
+                    _QuickActionGridCard(
+                      key: const Key('open_learning_coach'),
+                      icon: Icons.auto_awesome_outlined,
+                      title: 'مربی یادگیری من',
+                      subtitle: 'قدم بعدی بر اساس روند ثبت‌شده',
+                      onTap: () => _open(LearningCoachPage(store: store)),
+                    ),
+                    _QuickActionGridCard(
+                      icon: Icons.calendar_month_outlined,
+                      title: 'برنامه مطالعه',
+                      subtitle: 'ثبت و تنظیم کارهای روزانه',
+                      onTap: () => widget.go(1),
+                    ),
+                    _QuickActionGridCard(
+                      icon: Icons.assessment_outlined,
+                      title: 'آزمون‌ها و نمره‌ها',
+                      subtitle: 'ثبت نتیجه و بررسی پیشرفت',
+                      onTap: () => widget.go(2),
+                    ),
+                    _QuickActionGridCard(
+                      icon: Icons.style_outlined,
+                      title: 'مرور فلش‌کارت‌ها',
+                      subtitle:
+                          '${faNumber(snapshot.dueCards)} کارت آماده مرور',
+                      onTap: () => widget.go(3),
+                    ),
+                  ],
                 ),
-                _QuickAction(
-                  icon: Icons.assessment_outlined,
-                  title: 'ثبت و بررسی نمره‌ها',
-                  subtitle: 'نتیجه‌ها را ثبت کن و تغییرها را دنبال کن',
-                  onTap: () => widget.go(2),
-                ),
-                _QuickAction(
-                  icon: Icons.style_outlined,
-                  title: 'مرور فلش‌کارت‌ها',
-                  subtitle: '${faNumber(snapshot.dueCards)} کارت آماده مرور',
-                  onTap: () => widget.go(3),
-                ),
-                _QuickAction(
-                  icon: Icons.insights_outlined,
-                  title: 'گزارش محلی پیشرفت',
-                  subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
-                  onTap: () => _open(_LocalProgressPage(store: store)),
-                ),
-                _QuickAction(
-                  icon: Icons.menu_book_outlined,
-                  title: 'روش‌های مؤثر مطالعه',
-                  subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
-                  onTap: () => _open(const StudyTipsPage()),
-                ),
-                _QuickAction(
-                  icon: Icons.share_outlined,
-                  title: 'معرفی سیمرغ به دوستان',
-                  subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
-                  onTap: () => _open(const ReferralPage()),
-                ),
-                _QuickAction(
-                  icon: Icons.history_edu_outlined,
-                  title: 'تاریخچه مشاوره‌ها',
-                  subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
-                  onTap: () => _open(ReportsPage(store: store)),
-                ),
-                _QuickAction(
-                  icon: Icons.backup_outlined,
-                  title: 'پشتیبان‌گیری',
-                  subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
-                  onTap: () => _open(BackupPage(store: store)),
+                const SizedBox(height: 8),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: ExpansionTile(
+                    key: const PageStorageKey<String>('home_more_actions'),
+                    leading: const Icon(Icons.apps_outlined, color: blue),
+                    title: const Text(
+                      'امکانات بیشتر',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text('گزارش‌ها، راهنما و ابزارهای تکمیلی'),
+                    children: [
+                      _QuickAction(
+                        icon: Icons.insights_outlined,
+                        title: 'گزارش محلی پیشرفت',
+                        subtitle: 'آمار برنامه‌ها و درصد آزمون‌ها؛ بدون ارسال',
+                        onTap: () => _open(_LocalProgressPage(store: store)),
+                      ),
+                      _QuickAction(
+                        icon: Icons.menu_book_outlined,
+                        title: 'روش‌های مؤثر مطالعه',
+                        subtitle: 'مطالعه فعال، مرور فاصله‌دار و تمرکز',
+                        onTap: () => _open(const StudyTipsPage()),
+                      ),
+                      _QuickAction(
+                        icon: Icons.share_outlined,
+                        title: 'معرفی سیمرغ به دوستان',
+                        subtitle: 'اشتراک تجربه یادگیری و لینک نصب کافه‌بازار',
+                        onTap: () => _open(const ReferralPage()),
+                      ),
+                      _QuickAction(
+                        icon: Icons.history_edu_outlined,
+                        title: 'تاریخچه مشاوره‌ها',
+                        subtitle: 'بازگشت به گزارش‌ها و پاسخ‌های قبلی',
+                        onTap: () => _open(ReportsPage(store: store)),
+                      ),
+                      _QuickAction(
+                        icon: Icons.backup_outlined,
+                        title: 'پشتیبان‌گیری',
+                        subtitle: 'پیش از حذف یا جابه‌جایی اطلاعات بررسی کن',
+                        onTap: () => _open(BackupPage(store: store)),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -2184,9 +2279,74 @@ class _DailyGoalCard extends StatelessWidget {
   }
 }
 
+class _QuickActionGridCard extends StatelessWidget {
+  const _QuickActionGridCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(9),
+                  child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
-    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
