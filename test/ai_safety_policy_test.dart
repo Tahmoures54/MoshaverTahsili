@@ -119,10 +119,8 @@ void main() {
       isFalse,
     );
     expect(
-      () => AiSafetyPolicy.assessRemoteHistory(
-        history,
-        maxPriorUserMessages: -2,
-      ),
+      () =>
+          AiSafetyPolicy.assessRemoteHistory(history, maxPriorUserMessages: -2),
       throwsArgumentError,
     );
   });

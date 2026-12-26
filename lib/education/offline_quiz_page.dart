@@ -712,9 +712,9 @@ class _QuizResultView extends StatelessWidget {
                           (coveragePercentage == null
                               ? '—'
                               : faNumber(
-                                    coveragePercentage.toStringAsFixed(1),
-                                  ) +
-                                  '٪'),
+                                      coveragePercentage.toStringAsFixed(1),
+                                    ) +
+                                    '٪'),
                     ),
                     Text(
                       faNumber(result.correctCount) +

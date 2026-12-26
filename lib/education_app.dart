@@ -566,7 +566,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                         labelText: 'پایه یا ترم تحصیلی',
                       ),
                       items: [
-                        for (final value in gradeYears[_grade] ?? const <String>[])
+                        for (final value
+                            in gradeYears[_grade] ?? const <String>[])
                           DropdownMenuItem(value: value, child: Text(value)),
                       ],
                       onChanged: _saving

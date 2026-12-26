@@ -3,7 +3,10 @@ import 'package:moshaver_tahsili/education/ai_credential_validator.dart';
 
 void main() {
   test('normalizes surrounding whitespace without changing the key', () {
-    expect(normalizeValidAiCredential('  user-secret-key\n'), 'user-secret-key');
+    expect(
+      normalizeValidAiCredential('  user-secret-key\n'),
+      'user-secret-key',
+    );
   });
 
   test('rejects empty, overlong, whitespace and control-character keys', () {
@@ -21,7 +24,9 @@ void main() {
     }
 
     expect(
-      normalizeValidAiCredential(List.filled(maxAiCredentialLength, 'x').join()),
+      normalizeValidAiCredential(
+        List.filled(maxAiCredentialLength, 'x').join(),
+      ),
       isNotNull,
     );
   });

@@ -240,24 +240,21 @@ void main() {
     },
   );
 
-  test(
-    'unknown catalog products do not block future purchases',
-    () async {
-      final (store, gateway, service) = await setup();
-      await store.setPurchaseRecoveryRequired(true);
-      expect(service.requiresPurchaseRecovery, isTrue);
+  test('unknown catalog products do not block future purchases', () async {
+    final (store, gateway, service) = await setup();
+    await store.setPurchaseRecoveryRequired(true);
+    expect(service.requiresPurchaseRecovery, isTrue);
 
-      gateway.inventory = [verifiedPurchase(id: 'some-other-sku')];
-      final result = await service.restorePurchases();
-      expect(result.skipped, 1);
-      expect(result.credited, 0);
-      // The unrelated SKU must not keep the recovery guard engaged.
-      expect(service.requiresPurchaseRecovery, isFalse);
-      expect(store.purchaseRecoveryRequired, isFalse);
-      // A real purchase is still allowed afterwards.
-      expect((await service.buy('credit_10')).credited, 1);
-    },
-  );
+    gateway.inventory = [verifiedPurchase(id: 'some-other-sku')];
+    final result = await service.restorePurchases();
+    expect(result.skipped, 1);
+    expect(result.credited, 0);
+    // The unrelated SKU must not keep the recovery guard engaged.
+    expect(service.requiresPurchaseRecovery, isFalse);
+    expect(store.purchaseRecoveryRequired, isFalse);
+    // A real purchase is still allowed afterwards.
+    expect((await service.buy('credit_10')).credited, 1);
+  });
 
   test(
     'known product with malformed metadata still requires restore',

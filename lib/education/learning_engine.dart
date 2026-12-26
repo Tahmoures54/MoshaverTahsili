@@ -870,13 +870,14 @@ LearningReport buildLearningReport({
       });
 
       if (hasCertainChronology) {
-        final ordered = [...values]..sort((a, b) {
-          final aDate = a.date;
-          final bDate = b.date;
-          if (aDate == null) return bDate == null ? 0 : -1;
-          if (bDate == null) return 1;
-          return aDate.compareTo(bDate);
-        });
+        final ordered = [...values]
+          ..sort((a, b) {
+            final aDate = a.date;
+            final bDate = b.date;
+            if (aDate == null) return bDate == null ? 0 : -1;
+            if (bDate == null) return 1;
+            return aDate.compareTo(bDate);
+          });
 
         final earlierSum = ordered
             .take(ordered.length - 1)

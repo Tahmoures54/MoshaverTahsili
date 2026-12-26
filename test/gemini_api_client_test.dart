@@ -118,10 +118,8 @@ void main() {
   test('rejects an empty candidates list as an invalid response', () async {
     final client = GeminiApiClient(
       client: MockClient(
-        (_) async => http.Response(
-          jsonEncode({'candidates': <dynamic>[]}),
-          200,
-        ),
+        (_) async =>
+            http.Response(jsonEncode({'candidates': <dynamic>[]}), 200),
       ),
     );
 

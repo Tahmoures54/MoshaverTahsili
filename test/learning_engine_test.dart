@@ -22,22 +22,25 @@ void main() {
   final today = DateTime(2026, 11, 18); // Wednesday
 
   group('exam percentage validation', () {
-    test('zero, negative and non-finite maximums never produce a percentage', () {
-      for (final exam in <Map<String, dynamic>>[
-        {'score': 0, 'max': 0},
-        {'score': 1, 'max': 0},
-        {'score': 1, 'max': -20},
-        {'score': 1, 'max': double.nan},
-        {'score': 1, 'max': double.infinity},
-        {'score': -1, 'max': 20},
-        {'score': 21, 'max': 20},
-      ]) {
-        expect(examPercent(exam), isNull, reason: exam.toString());
-      }
+    test(
+      'zero, negative and non-finite maximums never produce a percentage',
+      () {
+        for (final exam in <Map<String, dynamic>>[
+          {'score': 0, 'max': 0},
+          {'score': 1, 'max': 0},
+          {'score': 1, 'max': -20},
+          {'score': 1, 'max': double.nan},
+          {'score': 1, 'max': double.infinity},
+          {'score': -1, 'max': 20},
+          {'score': 21, 'max': 20},
+        ]) {
+          expect(examPercent(exam), isNull, reason: exam.toString());
+        }
 
-      expect(examPercent({'score': 0, 'max': 20}), 0);
-      expect(examPercent({'score': 10, 'max': 20}), 50);
-    });
+        expect(examPercent({'score': 0, 'max': 20}), 0);
+        expect(examPercent({'score': 10, 'max': 20}), 50);
+      },
+    );
 
     test('learning analytics ignore an exam with a zero maximum', () {
       final report = buildLearningReport(
