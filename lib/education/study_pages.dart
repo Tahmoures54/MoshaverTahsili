@@ -487,6 +487,85 @@ class _PlannerPageState extends State<PlannerPage> {
     ];
   }
 
+  Widget _weekCalendar(List<Map<String, dynamic>> tasks) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekStart = today.subtract(Duration(days: (today.weekday + 1) % 7));
+    final selected = DateTime(selectedCalendarDate.year, selectedCalendarDate.month, selectedCalendarDate.day);
+    final selectedKey = isoDay(selected);
+    final selectedTasks = tasks.where((task) {
+      if (task['done'] == true) {
+        final completed = _calendarDate(task['completedAt']);
+        if (completed != null) return isoDay(completed) == selectedKey;
+      }
+      final due = task['dueDate']?.toString() ?? '';
+      return due.length >= 10 && due.substring(0, 10) == selectedKey;
+    }).toList();
+    final selectedMinutes = selectedTasks.fold<int>(0, (sum, task) => sum + _safeTaskMinutes(task));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.calendar_month_outlined, size: 19),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('تقویم هفتگی', style: TextStyle(fontWeight: FontWeight.bold))),
+              Text(formatJalaliDate(weekStart, includeYear: false), style: Theme.of(context).textTheme.bodySmall),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              for (var index = 0; index < 7; index++)
+                Expanded(child: _weekDayCell(weekStart.add(Duration(days: index)), tasks, selected)),
+            ]),
+            const SizedBox(height: 10),
+            Text(
+              'برنامه ' + formatJalaliDate(selected, includeWeekday: true) + ': ' +
+                  faNumber(selectedTasks.length) + ' کار · ' + faNumber(selectedMinutes) + ' دقیقه',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _weekDayCell(DateTime date, List<Map<String, dynamic>> tasks, DateTime selected) {
+    final key = isoDay(date);
+    final count = tasks.where((task) {
+      if (task['done'] == true) {
+        final completed = _calendarDate(task['completedAt']);
+        if (completed != null) return isoDay(completed) == key;
+      }
+      final due = task['dueDate']?.toString() ?? '';
+      return due.length >= 10 && due.substring(0, 10) == key;
+    }).length;
+    final isSelected = date.year == selected.year && date.month == selected.month && date.day == selected.day;
+    final weekday = formatJalaliDate(date, includeWeekday: true).split('،').first;
+    final day = JalaliDate.fromGregorian(date).day;
+    final colors = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => selectedCalendarDate = date),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
+        decoration: BoxDecoration(
+          color: isSelected ? colors.primaryContainer : null,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: isSelected ? colors.primary : colors.outlineVariant),
+        ),
+        child: Column(children: [
+          Text(weekday, style: Theme.of(context).textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.clip),
+          const SizedBox(height: 5),
+          Text(faNumber(day), style: TextStyle(fontWeight: FontWeight.bold, color: isSelected ? colors.onPrimaryContainer : null)),
+          const SizedBox(height: 5),
+          Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: count > 0 ? (isSelected ? colors.primary : colors.tertiary) : Colors.transparent)),
+        ]),
+      ),
+    );
+  }
   DateTime taskSortDate(Map<String, dynamic> task) =>
       (task['done'] == true ? _parseDate(task['completedAt']) : null) ??
       _parseDate(task['dueDate']) ??
@@ -607,6 +686,7 @@ class _PlannerPageState extends State<PlannerPage> {
               ),
             ),
           ),
+          _weekCalendar(tasks),
           if (tasksError != null) NoticeCard(text: tasksError, warning: true),
           if (topicEvidence.isNotEmpty)
             Card(
