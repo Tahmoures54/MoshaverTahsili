@@ -1878,11 +1878,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         color: teal,
                       ),
                       const SizedBox(width: 7),
-                      Text(
-                        'امروز · ${_dateLabel(DateTime.now())}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'امروز · ${_dateLabel(DateTime.now())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -1930,7 +1934,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   mainAxisSpacing: 10,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.12,
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 360
+                      ? 0.7
+                      : 0.9,
                   children: [
                     _QuickActionGridCard(
                       key: const Key('open_learning_coach'),
@@ -2308,7 +2314,7 @@ class _QuickActionGridCard extends StatelessWidget {
                   child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 8),
               Text(
                 title,
                 maxLines: 2,
