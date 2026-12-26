@@ -6,16 +6,18 @@ import 'ai_advisor_service.dart';
 import 'bazaar_billing_service.dart';
 import 'education_store.dart';
 
-const navy = Color(0xFF142D4E);
-const blue = Color(0xFF236B9A);
+const navy = Color(0xFF15364B);
+const blue = Color(0xFF167D91);
 
-/// Accessible deep teal for primary actions and text on white surfaces.
-const primaryTeal = Color(0xFF087F79);
+/// Accessible sky-turquoise for primary actions and text on light surfaces.
+const primaryTeal = Color(0xFF087F86);
 
-/// Brighter brand teal for accents, selected states, and visual highlights.
-const simorghAccentTeal = Color(0xFF079E98);
-const teal = Color(0xFF20B8AE);
-const pale = Color(0xFFF5F8FC);
+/// Brighter Iranian-sky turquoise for accents and selected states.
+const simorghAccentTeal = Color(0xFF18A7B2);
+const teal = Color(0xFF42BCC4);
+const pale = Color(0xFFF2FAFC);
+const simorghSkyTint = Color(0xFFE2F5F7);
+const simorghOutline = Color(0xFFD7E9ED);
 const simorghGold = Color(0xFFF2BE58);
 
 const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
@@ -120,7 +122,7 @@ ThemeData buildAppTheme() {
     secondary: simorghAccentTeal,
     onSecondary: navy,
     tertiary: simorghGold,
-    surface: const Color(0xFFFCFDFE),
+    surface: Colors.white,
     brightness: Brightness.light,
   );
 
@@ -190,7 +192,7 @@ ThemeData buildAppTheme() {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFE3EAF2)),
+        side: const BorderSide(color: simorghOutline),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -199,11 +201,11 @@ ThemeData buildAppTheme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFD8E2ED)),
+        borderSide: const BorderSide(color: simorghOutline),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFD8E2ED)),
+        borderSide: const BorderSide(color: simorghOutline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -248,7 +250,7 @@ ThemeData buildAppTheme() {
           fontFamily: 'Vazirmatn',
           fontWeight: FontWeight.w700,
         ),
-        side: const BorderSide(color: Color(0xFFD5E0EA)),
+        side: const BorderSide(color: simorghOutline),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
@@ -274,7 +276,7 @@ ThemeData buildAppTheme() {
       showCloseIcon: true,
     ),
     dividerTheme: const DividerThemeData(
-      color: Color(0xFFE5EBF1),
+      color: simorghOutline,
       thickness: 1,
       space: 1,
     ),
@@ -284,7 +286,7 @@ ThemeData buildAppTheme() {
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: primaryTeal,
-      linearTrackColor: Color(0xFFE5EEF3),
+      linearTrackColor: simorghSkyTint,
     ),
   );
 }
@@ -362,7 +364,7 @@ class SimorghHomeHero extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [Color(0xFF1D4770), Color(0xFF142D4E), Color(0xFF10233F)],
+              colors: [Color(0xFF168FA0), Color(0xFF126F88), Color(0xFF12465F)],
             ),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: simorghGold.withValues(alpha: .42)),
@@ -500,9 +502,7 @@ class NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = warning
-        ? const Color(0xFFFFF5E5)
-        : const Color(0xFFEAF6F4);
+    final background = warning ? const Color(0xFFFFF5E5) : simorghSkyTint;
 
     final foreground = warning ? const Color(0xFF8A4B12) : navy;
 

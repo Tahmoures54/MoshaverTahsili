@@ -30,8 +30,10 @@ void main() {
       final theme = buildAppTheme();
       final buttonStyle = theme.filledButtonTheme.style!;
 
-      expect(theme.colorScheme.primary, const Color(0xFF087F79));
-      expect(theme.colorScheme.secondary, const Color(0xFF079E98));
+      expect(theme.colorScheme.primary, const Color(0xFF087F86));
+      expect(theme.colorScheme.secondary, const Color(0xFF18A7B2));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF2FAFC));
+      expect(theme.cardTheme.color, Colors.white);
       expect(theme.colorScheme.onPrimary, Colors.white);
       expect(
         _contrastRatio(theme.colorScheme.onPrimary, theme.colorScheme.primary),
