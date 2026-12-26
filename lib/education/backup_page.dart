@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart';
 import 'ui.dart';
 
@@ -339,9 +340,10 @@ class _BackupPageState extends State<BackupPage> {
 
       final now = DateTime.now();
 
-      final year = now.year.toString().padLeft(4, '0');
-      final month = now.month.toString().padLeft(2, '0');
-      final day = now.day.toString().padLeft(2, '0');
+      final jalaliNow = JalaliDate.fromGregorian(now);
+      final year = jalaliNow.year.toString().padLeft(4, '0');
+      final month = jalaliNow.month.toString().padLeft(2, '0');
+      final day = jalaliNow.day.toString().padLeft(2, '0');
       final hour = now.hour.toString().padLeft(2, '0');
       final minute = now.minute.toString().padLeft(2, '0');
       final second = now.second.toString().padLeft(2, '0');
