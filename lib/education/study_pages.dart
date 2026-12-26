@@ -59,7 +59,7 @@ DateTime? _calendarDate(Object? value) {
   if (value is DateTime) return DateTime(value.year, value.month, value.day);
   final text = value?.toString().trim() ?? '';
   if (text.isEmpty || text == 'null') return null;
-  final match = RegExp(r'^(\\d{4})-(\\d{2})-(\\d{2})').firstMatch(text);
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
   if (match != null) {
     return DateTime(int.parse(match.group(1)!), int.parse(match.group(2)!), int.parse(match.group(3)!));
   }
@@ -298,7 +298,7 @@ class _PlannerPageState extends State<PlannerPage> {
       context: context,
       initialDate: now,
       firstDate: DateTime(now.year - 10),
-      lastDate: DateTime(now.year + 5),
+      lastDate: DateTime(now.year + 5, 12, 31),
       helpText: 'تاریخ امتحان',
     );
 
