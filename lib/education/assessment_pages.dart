@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'ai_advisor_service.dart';
 import 'credit_shop_page.dart';
 import 'education_store.dart';
+import 'jalali_calendar.dart';
 import 'learning_engine.dart' show examPercent;
 import 'study_pages.dart';
 import 'ui.dart';
@@ -52,12 +53,7 @@ String _reportDateText(Object? value) {
   if (parsed == null) return '';
 
   final date = parsed.toLocal();
-
-  final year = date.year.toString().padLeft(4, '0');
-  final month = date.month.toString().padLeft(2, '0');
-  final day = date.day.toString().padLeft(2, '0');
-
-  return '${faNumber('$year/$month/$day')} میلادی';
+  return formatJalaliDate(date);
 }
 
 typedef _SubjectSummary = ({double average, int count});
