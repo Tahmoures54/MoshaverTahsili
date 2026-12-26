@@ -155,38 +155,43 @@ void main() {
     },
   );
 
-  test('uncertain purchase requires restore after store recreation', () async {
-    final (store, gateway, service) = await setup();
-    gateway.purchaseError = PlatformException(
-      code: 'PURCHASE_RESULT_UNKNOWN',
-      message: 'raw platform details',
-    );
+  test(
+    'uncertain purchase requires restore after store recreation',
+    () async {
+      final (store, gateway, service) = await setup();
+      gateway.purchaseError = PlatformException(
+        code: 'PURCHASE_RESULT_UNKNOWN',
+        message: 'raw platform details',
+      );
 
-    await expectLater(
-      service.buy('credit_10'),
-      throwsA(isA<BillingException>()),
-    );
-    expect(store.purchaseRecoveryRequired, isTrue);
+      await expectLater(
+        service.buy('credit_10'),
+        throwsA(isA<BillingException>()),
+      );
+      expect(store.purchaseRecoveryRequired, isTrue);
 
-    final reopenedStore = await EducationStore.open(preferences: store.prefs);
-    final reopenedService = BazaarBillingService(
-      reopenedStore,
-      gateway: gateway,
-      publicKey: 'test-public-key',
-      catalogConfirmed: true,
-      supportedPlatform: true,
-    );
-    expect(reopenedService.requiresPurchaseRecovery, isTrue);
+      final reopenedStore = await EducationStore.open(
+        preferences: store.prefs,
+      );
+      final reopenedService = BazaarBillingService(
+        reopenedStore,
+        gateway: gateway,
+        publicKey: 'test-public-key',
+        catalogConfirmed: true,
+        supportedPlatform: true,
+      );
+      expect(reopenedService.requiresPurchaseRecovery, isTrue);
 
-    gateway.purchaseError = null;
-    gateway.inventory = [verifiedPurchase()];
-    final restored = await reopenedService.restorePurchases();
+      gateway.purchaseError = null;
+      gateway.inventory = [verifiedPurchase()];
+      final restored = await reopenedService.restorePurchases();
 
-    expect(restored.credited, 1);
-    expect(reopenedStore.credits, 105);
-    expect(reopenedStore.purchaseRecoveryRequired, isFalse);
-    expect(reopenedService.requiresPurchaseRecovery, isFalse);
-  });
+      expect(restored.credited, 1);
+      expect(reopenedStore.credits, 105);
+      expect(reopenedStore.purchaseRecoveryRequired, isFalse);
+      expect(reopenedService.requiresPurchaseRecovery, isFalse);
+    },
+  );
 
   test('duplicate direct delivery is not credited twice', () async {
     final (store, gateway, service) = await setup();
