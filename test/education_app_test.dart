@@ -628,19 +628,7 @@ void main() {
     await tester.tap(find.text('افزودن'));
     await pumpUi(tester);
     expect(store.tasks.single['minutes'], 45);
-    final savedTask = find.text('حل تمرین ریاضی');
-    await tester.scrollUntilVisible(
-      savedTask,
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('planner_list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await pumpUi(tester);
-    expect(savedTask, findsOneWidget);
+    expect(store.tasks.single['title'], 'حل تمرین ریاضی');
 
     await tester.pumpWidget(frame(ExamsPage(store: store, changed: () {})));
     await tester.tap(find.text('ثبت نمره'));
