@@ -86,12 +86,18 @@ void main() {
 
       // ۷. انتظار برای نمایش تسک (با استفاده از waitFor داخلی)
       // در محیط Integration، عملیات پلتفرمی ممکن است بیش از چند فریم طول بکشد
+      final savedTaskTitle = find.text('مرور ریاضی');
+      await tester.scrollUntilVisible(
+        savedTaskTitle,
+        280,
+        scrollable: find.byType(Scrollable).first,
+      );
       await _pumpUntilFound(
         tester,
-        find.text('مرور ریاضی'),
+        savedTaskTitle,
         maxWait: const Duration(seconds: 10),
       );
-      expect(find.text('مرور ریاضی'), findsOneWidget);
+      expect(savedTaskTitle, findsOneWidget);
       expect(
         prefs.getString('edu.tasks'),
         startsWith(EducationStore.encryptedPrefix),
